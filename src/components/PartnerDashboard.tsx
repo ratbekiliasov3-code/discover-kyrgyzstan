@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { DEMO_PARTNER } from "./AuthForm";
-import { fill, href, money, plural } from "@/i18n";
+import { fill, href, money, plural, formatDate } from "@/i18n";
 import { getListing, getPartnerListings } from "@/lib/api";
 import { storage } from "@/lib/storage";
 import type { PartnerListing } from "@/lib/types";
@@ -57,7 +57,7 @@ export function PartnerDashboard() {
   const offset = (new Date(2027, 5, 1).getDay() + 6) % 7;
   const r = rnd(5);
   const seats = Array.from({ length: 30 }, () => Math.max(0, Math.round(10 - r() * 9)));
-  const fmtDate = (s: string) => new Date(s + "T12:00").toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const fmtDate = (s: string) => formatDate(s, locale, "short");
   const own = [getListing("song-kul-nomads")!, getListing("shyrdak-workshop")!];
   const statusLabel = { live: p.live, review: p.review, draft: p.draft };
 
@@ -117,7 +117,7 @@ export function PartnerDashboard() {
           <div className="mylist">
             {mine.map((m) => (
               <div className="myl" key={m.id}>
-                <div><b>{locale === "ru" && m.titleRu ? m.titleRu : m.titleEn}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[m.cat]} · {money(m.price, locale)} {t.units[m.unit]}</span></div>
+                <div><b>{locale !== "en" && m.titleRu ? m.titleRu : m.titleEn}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[m.cat]} · {money(m.price, locale)} {t.units[m.unit]}</span></div>
                 <span className={`st ${m.status === "review" ? "rv-s" : m.status === "live" ? "ok" : "dr"}`}>{statusLabel[m.status]}</span>
               </div>
             ))}

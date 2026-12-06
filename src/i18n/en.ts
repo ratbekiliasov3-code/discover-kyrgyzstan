@@ -123,6 +123,7 @@ const en = {
     toDash: "Go to dashboard", another: "Add another offer", previewCard: "How travellers will see it",
     proto: "Prototype: the offer is stored only in this browser.",
   },
+  place: { home: "Home", height: "Altitude", road: "Getting there", todo: "What to do", offers: "Offers here" },
   footer: {
     about: "Tours, stays, guides, transfers and experiences from verified local hosts, booked in one place.",
     support: "Support: +996 555 000 000 (sample)", travel: "Travel", destinations: "Destinations", partners: "Partners",

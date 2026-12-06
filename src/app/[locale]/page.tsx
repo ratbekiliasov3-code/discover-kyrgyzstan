@@ -3,7 +3,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { CatIcon } from "@/components/Icons";
 import { Rail } from "@/components/Rail";
 import { ArrowI } from "@/components/Icons";
-import { DESTINATIONS } from "@/lib/data";
+import { PLACES } from "@/lib/places";
 import { getListings } from "@/lib/api";
 import { buildPlan } from "@/lib/planner";
 import { fill, getDict, href, isLocale, money, plural } from "@/i18n";
@@ -41,16 +41,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="wrap">
           <div className="sh"><h2>{t.home.whereToGo}</h2></div>
           <Rail className="dest" label={t.home.whereToGo}>
-            {DESTINATIONS.map((d, i) => {
-              const n = all.filter((x) => x.region === d.region).length;
-              return (
-                <Link key={d.name.en} role="listitem" className={`dest-i p${i % 5}`} href={href(locale, `/explore?region=${d.region}`)}>
-                  <h3>{d.name[locale]}</h3>
-                  <span className="dd">{d.desc[locale]}</span>
-                  <span className="dfoot"><span className="dn"><CatIcon cat="tour" />{n} {plural(locale, n, t.pl.offer)}</span><span className="go" aria-hidden="true"><ArrowI /></span></span>
-                </Link>
-              );
-            })}
+            {PLACES.map((d, i) => (
+              <Link key={d.slug} role="listitem" className={`dest-i p${i % 5}`} href={href(locale, `/place/${d.slug}`)}>
+                <h3>{d.name[locale]}</h3>
+                <span className="dd">{d.short[locale]}</span>
+                <span className="dfoot"><span className="dn"><CatIcon cat="tour" />{d.offers.length} {plural(locale, d.offers.length, t.pl.offer)}</span><span className="go" aria-hidden="true"><ArrowI /></span></span>
+              </Link>
+            ))}
           </Rail>
         </div>
       </section>

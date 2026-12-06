@@ -34,7 +34,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
     };
     return getListings()
       .filter((x) => (f.cat === "all" || x.cat === f.cat) && (f.region === "all" || x.region === f.region) && x.price <= f.max && x.rating >= f.rating && (!f.verified || x.v.length >= 2) && (!savedOnly || saved.has(x.id)))
-      .filter((x) => !q || [x.title.en, x.title.ru, x.place.en, x.place.ru, x.desc[locale], x.host].join(" ").toLowerCase().includes(q))
+      .filter((x) => !q || [x.title.en, x.title.ru, x.title.ky, x.place.en, x.place.ru, x.place.ky, x.desc[locale], x.host].join(" ").toLowerCase().includes(q))
       .sort(sorters[f.sort]);
   }, [f, savedOnly, saved, locale]);
 

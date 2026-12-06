@@ -119,7 +119,7 @@ export function ListingForm() {
           <svg width="32" height="32" viewBox="0 0 20 20" fill="var(--ok)"><path d="M8 14.2 3.8 10l1.4-1.4L8 11.4l6.8-6.8 1.4 1.4z" /></svg>
         </div>
         <h1 className="page-h">{sent === "review" ? f.successH : t.partner.draft}</h1>
-        <p className="lead mute">{sent === "review" ? f.successP : (locale === "ru" ? d.titleRu : d.titleEn) || f.title}</p>
+        <p className="lead mute">{sent === "review" ? f.successP : (locale === "en" ? d.titleEn : d.titleRu) || f.title}</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
           <Link className="btn" href={href(locale, "/partner")}>{f.toDash}</Link>
           <button className="btn ghost" onClick={() => { setD(EMPTY); setPhotos([]); setAgree(false); setSent(null); setStep(0); setMaxSeen(0); }}>{f.another}</button>
@@ -145,7 +145,7 @@ export function ListingForm() {
   );
 
   const rate = COMMISSION[d.cat], sample = d.price > 0 ? d.price : 100;
-  const title = (locale === "ru" ? d.titleRu : d.titleEn) || f.title;
+  const title = (locale === "en" ? d.titleEn : d.titleRu) || f.title;
   const docs: [DocKey, string][] = [["id", f.docId], ["registration", f.docReg], ["licence", f.docLic], ["insurance", f.docIns]];
 
   return (

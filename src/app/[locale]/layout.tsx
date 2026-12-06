@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { default: t.meta.title, template: "%s · Discover Kyrgyzstan" },
     description: t.meta.desc,
-    alternates: { languages: { en: "/en", ru: "/ru" } },
+    alternates: { languages: { en: "/en", ru: "/ru", ky: "/ky" } },
   };
 }
 

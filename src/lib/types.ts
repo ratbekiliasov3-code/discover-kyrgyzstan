@@ -1,4 +1,4 @@
-export type Locale = "en" | "ru";
+export type Locale = "en" | "ru" | "ky";
 export type LStr = Record<Locale, string>;
 export type LList = Record<Locale, string[]>;
 

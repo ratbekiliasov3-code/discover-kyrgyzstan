@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useApp } from "./Providers";
 import { CheckBadge, Heart } from "./Icons";
 import { href, money, plural } from "@/i18n";
+import { PHOTOS } from "@/lib/photos";
 import type { Listing } from "@/lib/types";
 
 export function Stars({ l }: { l: Listing }) {
@@ -30,6 +31,7 @@ export function ListingCard({ l }: { l: Listing }) {
   const url = href(locale, `/listing/${l.id}`);
   return (
     <article className="card">
+      {PHOTOS[l.id] && <Link className="card-photo" href={url} tabIndex={-1} aria-hidden="true"><img src={PHOTOS[l.id]} alt="" loading="lazy" /></Link>}
       {l.v.length >= 2 && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
       <HeartButton id={l.id} label={l.title[locale]} />
       <div className="cb">

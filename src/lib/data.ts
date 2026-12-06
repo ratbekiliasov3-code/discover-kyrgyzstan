@@ -1,4 +1,5 @@
-import type { Listing, LStr, Region, SceneOpts } from "./types";
+import type { Listing, LStr } from "./types";
+import { KY } from "./data-ky";
 
 /**
  * SAMPLE DATA for the prototype. Replace with the backend (see lib/api.ts).
@@ -9,7 +10,12 @@ const ALL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const SUMMER = [5, 6, 7, 8];
 const WARM = [4, 5, 6, 7, 8, 9];
 
-export const LISTINGS: Listing[] = [
+type Two<T> = { en: T; ru: T };
+type Source = Omit<Listing, "title" | "place" | "desc" | "inc" | "itin"> & {
+  title: Two<string>; place: Two<string>; desc: Two<string>; inc: Two<string[]>; itin?: Two<string[]>;
+};
+
+const SOURCE: Source[] = [
   {
     id: "song-kul-nomads", cat: "tour", region: "naryn", price: 240, unit: "per_person", days: 3, rating: 4.9, reviews: 128,
     v: ["id", "biz", "docs"], host: "Nomad Trails KG", lang: "EN, RU", tags: ["lakes", "nomad", "horses"], season: SUMMER, stayIncl: true,
@@ -231,19 +237,23 @@ export const LISTINGS: Listing[] = [
   },
 ];
 
-export const DESTINATIONS: { name: LStr; desc: LStr; region: Region; sc: SceneOpts }[] = [
-  { name: { en: "Issyk-Kul", ru: "Иссык-Куль" }, desc: { en: "Lake, beaches, Karakol", ru: "Озеро, пляжи, Каракол" }, region: "issyk-kul", sc: { k: "lake", t: "day", s: 5 } },
-  { name: { en: "Song-Kul", ru: "Сон-Куль" }, desc: { en: "Yurts at 3,016 m", ru: "Юрты на высоте 3016 м" }, region: "naryn", sc: { k: "lake", it: "yurts", t: "dusk", s: 7 } },
-  { name: { en: "Ala-Kul", ru: "Ала-Куль" }, desc: { en: "Glacial lake trek", ru: "Трек к ледниковому озеру" }, region: "issyk-kul", sc: { k: "peaks", t: "dawn", s: 17, n: 5 } },
-  { name: { en: "Karakol", ru: "Каракол" }, desc: { en: "Treks and skiing", ru: "Треки и лыжи" }, region: "issyk-kul", sc: { k: "peaks", t: "winter", s: 27 } },
-  { name: { en: "Arslanbob", ru: "Арсланбоб" }, desc: { en: "Walnut forest", ru: "Ореховый лес" }, region: "jalal-abad", sc: { k: "forest", t: "day", s: 37 } },
-];
+export const LISTINGS: Listing[] = SOURCE.map((x) => {
+  const k = KY[x.id];
+  return {
+    ...x,
+    title: { ...x.title, ky: k.title },
+    place: { ...x.place, ky: k.place },
+    desc: { ...x.desc, ky: k.desc },
+    inc: { ...x.inc, ky: k.inc },
+    itin: x.itin && { ...x.itin, ky: k.itin ?? x.itin.ru },
+  };
+});
 
 export const SAMPLE_REVIEWS: { name: LStr; text: LStr }[] = [
-  { name: { en: "Laura, Germany", ru: "Лаура, Германия" }, text: { en: "Everything matched the listing. The host met us on time and the food was excellent.", ru: "Всё совпало с описанием. Хозяин встретил вовремя, еда была отличной." } },
-  { name: { en: "Kenji, Japan", ru: "Кэндзи, Япония" }, text: { en: "Well organised and honest about the weather. Would book this host again.", ru: "Хорошая организация и честно предупредили о погоде. Забронирую снова." } },
-  { name: { en: "Amira, UAE", ru: "Амира, ОАЭ" }, text: { en: "Clean, safe and friendly. Paying by card through the platform was easy.", ru: "Чисто, безопасно и дружелюбно. Оплатить картой через платформу было просто." } },
-  { name: { en: "Tom, UK", ru: "Том, Великобритания" }, text: { en: "Great value. The guide spoke good English and knew every family on the way.", ru: "Отличное соотношение цены и качества. Гид хорошо говорит по-английски и знает всех по пути." } },
+  { name: { en: "Laura, Germany", ru: "Лаура, Германия", ky: "Лаура, Германия" }, text: { en: "Everything matched the listing. The host met us on time and the food was excellent.", ru: "Всё совпало с описанием. Хозяин встретил вовремя, еда была отличной.", ky: "Баары сүрөттөмөгө туура келди. Кожоюн убагында тосуп алды, тамак эң сонун болду." } },
+  { name: { en: "Kenji, Japan", ru: "Кэндзи, Япония", ky: "Кэндзи, Япония" }, text: { en: "Well organised and honest about the weather. Would book this host again.", ru: "Хорошая организация и честно предупредили о погоде. Забронирую снова.", ky: "Жакшы уюштурулган, аба ырайы тууралуу чынын айтышты. Дагы брондойм." } },
+  { name: { en: "Amira, UAE", ru: "Амира, ОАЭ", ky: "Амира, БАЭ" }, text: { en: "Clean, safe and friendly. Paying by card through the platform was easy.", ru: "Чисто, безопасно и дружелюбно. Оплатить картой через платформу было просто.", ky: "Таза, коопсуз жана достук маанай. Платформа аркылуу карта менен төлөө оңой болду." } },
+  { name: { en: "Tom, UK", ru: "Том, Великобритания", ky: "Том, Улуу Британия" }, text: { en: "Great value. The guide spoke good English and knew every family on the way.", ru: "Отличное соотношение цены и качества. Гид хорошо говорит по-английски и знает всех по пути.", ky: "Баасына татыктуу. Гид англисче жакшы сүйлөйт жана жолдогу ар бир үй-бүлөнү тааныйт." } },
 ];
 
 export const tr = (s: LStr, locale: keyof LStr) => s[locale];

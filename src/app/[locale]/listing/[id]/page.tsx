@@ -6,6 +6,7 @@ import { HeartButton } from "@/components/ListingCard";
 import { CheckBadge } from "@/components/Icons";
 import { SAMPLE_REVIEWS, seasonText } from "@/lib/data";
 import { getListing, getListings } from "@/lib/api";
+import { PHOTOS } from "@/lib/photos";
 import { LOCALES, fill, getDict, href, isLocale, plural } from "@/i18n";
 import type { Locale } from "@/lib/types";
 
@@ -42,6 +43,7 @@ export default async function ListingPage({ params }: { params: Params }) {
         <span className="star">★</span> <b>{l.rating.toFixed(1)}</b> <span className="mute">({l.reviews} {plural(locale, l.reviews, t.pl.review)})</span>
         {" "}· {l.place[locale]}, {t.regionShort[l.region]} · {t.listing.season}: {seasonText(l, t.months, t.common.allYear)}
       </p>
+      {PHOTOS[l.id] && <img className="place-photo" src={PHOTOS[l.id]} alt={l.title[locale]} />}
       <div className="det">
         <div>
           <div className="vlist">

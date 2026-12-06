@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
-import { fill, money, plural } from "@/i18n";
+import { fill, money, plural, formatDate } from "@/i18n";
 import { createBooking } from "@/lib/api";
 import { seasonText } from "@/lib/data";
 import type { Listing } from "@/lib/types";
@@ -37,7 +37,7 @@ export function BookingBox({ l }: { l: Listing }) {
   const total = l.price * qty;
   const month = date ? new Date(date + "T12:00").getMonth() : -1;
   const offSeason = month >= 0 && !l.season.includes(month);
-  const dateTxt = date ? new Date(date + "T12:00").toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : t.modal.notSet;
+  const dateTxt = date ? formatDate(date, locale) : t.modal.notSet;
 
   const reserve = async () => {
     setBusy(true);

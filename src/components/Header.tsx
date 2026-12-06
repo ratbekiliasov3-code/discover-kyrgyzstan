@@ -34,7 +34,7 @@ export function Header() {
   const { locale, t, saved, user, ready, signOut } = useApp();
   const path = usePathname() || "/";
   const router = useRouter();
-  const rest = path.replace(/^\/(en|ru)(?=\/|$)/, "");
+  const rest = path.replace(/^\/(en|ru|ky)(?=\/|$)/, "");
   const [q, setQ] = useState("");
   const [region, setRegion] = useState("all");
 
