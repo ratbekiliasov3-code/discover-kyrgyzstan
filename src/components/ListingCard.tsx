@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useApp } from "./Providers";
-import { Scene } from "./Scene";
 import { CheckBadge, Heart } from "./Icons";
 import { href, money, plural } from "@/i18n";
 import type { Listing } from "@/lib/types";
@@ -31,10 +30,7 @@ export function ListingCard({ l }: { l: Listing }) {
   const url = href(locale, `/listing/${l.id}`);
   return (
     <article className="card">
-      <Link className="ph" href={url} aria-label={l.title[locale]}>
-        <Scene o={l.sc} />
-        {l.v.length >= 2 && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
-      </Link>
+      {l.v.length >= 2 && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
       <HeartButton id={l.id} label={l.title[locale]} />
       <div className="cb">
         <p className="meta">{t.cats[l.cat]} · {l.place[locale]}</p>

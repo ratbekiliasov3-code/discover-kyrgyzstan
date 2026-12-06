@@ -1,40 +1,78 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "./Providers";
-import { Logo } from "./Icons";
+import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, UserI } from "./Icons";
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
-import type { Locale } from "@/lib/types";
+import type { Category, Locale } from "@/lib/types";
+
+const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp"];
+
+function Tabs({ rest }: { rest: string }) {
+  const { locale, t } = useApp();
+  const sp = useSearchParams();
+  const onExplore = rest === "/explore";
+  const cat = sp.get("cat");
+  const is = (p: string) => (rest === p || rest.startsWith(p + "/") ? "page" : undefined);
+  const tab = (key: string, label: string, to: string, icon: React.ReactNode, on: boolean) => (
+    <Link key={key} href={href(locale, to)} className="tab" aria-current={on ? "page" : undefined}>{icon}<span>{label}</span></Link>
+  );
+  return (
+    <nav className="tabs" aria-label="Main">
+      {tab("all", t.home.everything, "/explore", <AllI />, onExplore && !cat)}
+      {CATS.map((c) => tab(c, t.catsPlural[c], `/explore?cat=${c}`, <CatIcon cat={c} />, onExplore && cat === c))}
+      <span className="tabs-sep" aria-hidden="true" />
+      {tab("plan", t.nav.planner, "/planner", <RouteI />, !!is("/planner"))}
+      {tab("biz", t.nav.business, "/partner", <BizI />, !!is("/partner"))}
+      <Link className="filt" href={href(locale, "/explore")}><FilterI />{t.explore.filters}</Link>
+    </nav>
+  );
+}
 
 export function Header() {
   const { locale, t, saved, user, ready, signOut } = useApp();
   const path = usePathname() || "/";
   const router = useRouter();
   const rest = path.replace(/^\/(en|ru)(?=\/|$)/, "");
-  const is = (p: string) => (rest === p || rest.startsWith(p + "/") ? "page" : undefined);
+  const [q, setQ] = useState("");
+  const [region, setRegion] = useState("all");
 
   const switchTo = (l: Locale) => router.push(href(l, rest || ""));
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push(href(locale, `/explore${q.trim() ? "?q=" + encodeURIComponent(q.trim()) : ""}`));
+  };
 
   return (
     <header className="site">
       <div className="wrap hd">
         <Link className="logo" href={href(locale)} aria-label="Discover Kyrgyzstan">
-          <Logo />
-          <span>Discover<br />Kyrgyzstan<small>{t.tagline}</small></span>
+          <span>discover</span><i className="dot" /><span>kyrgyzstan</span>
         </Link>
-        <nav className="main" aria-label="Main">
-          <Link href={href(locale, "/explore")} aria-current={is("/explore")}>{t.nav.explore}</Link>
-          <Link href={href(locale, "/planner")} aria-current={is("/planner")}>{t.nav.planner}</Link>
-          <Link href={href(locale, "/partner")} aria-current={is("/partner")}>{t.nav.business}</Link>
-          <Link href={href(locale, "/saved")} aria-current={is("/saved")}>
-            {t.nav.saved}{ready && <span className="savedn">{saved.size}</span>}
-          </Link>
-        </nav>
+        <label className="sr" htmlFor="hreg">{t.home.where}</label>
+        <span className="regw">
+          <PinI />
+          <select id="hreg" value={region} onChange={(e) => { setRegion(e.target.value); router.push(href(locale, e.target.value === "all" ? "/explore" : `/explore?region=${e.target.value}`)); }}>
+            {(["all", "issyk-kul", "naryn", "jalal-abad", "chuy"] as const).map((r) => <option key={r} value={r}>{r === "all" ? t.regions.all : t.regionShort[r]}</option>)}
+          </select>
+        </span>
+        <form className="hsearch" role="search" onSubmit={submit}>
+          <SearchI />
+          <label className="sr" htmlFor="hq">{t.explore.search}</label>
+          <input id="hq" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.explore.searchPh} />
+        </form>
         <div className="hd-end">
           <label className="sr" htmlFor="lang">{t.nav.language}</label>
-          <select id="lang" className="lang" value={locale} onChange={(e) => switchTo(e.target.value as Locale)}>
-            {LOCALES.map((l) => <option key={l} value={l} title={LOCALE_NAMES[l]}>{l.toUpperCase()}</option>)}
-          </select>
+          <span className="langw">
+            <GlobeI />
+            <select id="lang" className="lang" value={locale} onChange={(e) => switchTo(e.target.value as Locale)}>
+              {LOCALES.map((l) => <option key={l} value={l} title={LOCALE_NAMES[l]}>{l.toUpperCase()}</option>)}
+            </select>
+          </span>
+          <Link className="ibtn" href={href(locale, "/saved")} aria-label={t.nav.saved}>
+            <HeartI />{ready && saved.size > 0 && <span className="savedn">{saved.size}</span>}
+          </Link>
           {ready && (user ? (
             <div className="who">
               <span className="ava sm" title={user.email}>{user.name[0]?.toUpperCase()}</span>
@@ -42,13 +80,11 @@ export function Header() {
               <button className="btn ghost sm" onClick={() => { signOut(); router.push(href(locale)); }}>{t.nav.logout}</button>
             </div>
           ) : (
-            <>
-              <Link className="btn ghost sm" href={href(locale, "/login")}>{t.nav.login}</Link>
-              <Link className="btn sm hide-sm" href={href(locale, "/register")}>{t.nav.register}</Link>
-            </>
+            <Link className="btn sm" href={href(locale, "/login")}><UserI />{t.nav.login}</Link>
           ))}
         </div>
       </div>
+      <div className="wrap tabs-w"><Suspense fallback={null}><Tabs rest={rest} /></Suspense></div>
     </header>
   );
 }

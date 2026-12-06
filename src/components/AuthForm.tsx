@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
-import { Scene } from "./Scene";
 import { href } from "@/i18n";
 import { login, register } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -69,7 +68,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <div className="auth">
       <div className="auth-art">
-        <Scene o={{ k: "lake", it: mode === "login" ? "yurts" : "horse", t: mode === "login" ? "dusk" : "dawn", s: mode === "login" ? 14 : 23, hz: 0.66 }} w={800} h={900} />
         <div className="cap"><h2>{t.home.h1}</h2><p>{t.home.sub}</p></div>
       </div>
       <div className="auth-f">

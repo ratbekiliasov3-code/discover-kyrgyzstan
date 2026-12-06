@@ -29,13 +29,26 @@ export const CatIcon = ({ cat, ...p }: P & { cat: Category }) => (
 
 export const Logo = () => (
   <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-    <circle cx="20" cy="20" r="19" fill="#d52b1e" />
-    <circle cx="20" cy="20" r="9" fill="none" stroke="#f6b51e" strokeWidth="2.4" />
-    <path d="M13 13.5 Q20 20 13 26.5M16 12 Q22 20 16 28M27 13.5 Q20 20 27 26.5M24 12 Q18 20 24 28" stroke="#f6b51e" strokeWidth="1.8" fill="none" />
-    <path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l2.8 2.8M29.2 29.2 32 32M8 32l2.8-2.8M29.2 10.8 32 8" stroke="#f6b51e" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="20" cy="20" r="20" fill="#0f5a4d" />
+    <circle cx="20" cy="20" r="9.5" fill="none" stroke="#e8b43a" strokeWidth="2.2" />
+    <path d="M12.6 14Q20 20 12.6 26M27.4 14Q20 20 27.4 26M16.2 11.6Q22.4 20 16.2 28.4M23.8 11.6Q17.6 20 23.8 28.4" stroke="#e8b43a" strokeWidth="1.6" fill="none" strokeLinecap="round" />
   </svg>
 );
 
 export const Upload = (p: P) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" {...p}><path d="M12 16V4M6 10l6-6 6 6M4 20h16" /></svg>
 );
+
+const ui = (d: React.ReactNode) => (p: P) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{d}</svg>
+);
+export const SearchI = ui(<><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></>);
+export const HeartI = ui(<path d="M12 20s-7-4.3-9-8.7C1.7 7.8 3.7 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.900 3-3 5-3 3.3 0 5.3 3.3 4 6.8C19 15.700 12 20 12 20z" />);
+export const GlobeI = ui(<><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.500 2.500 2.500 14.5 0 17M12 3.5c-2.500 2.500-2.500 14.5 0 17" /></>);
+export const UserI = ui(<><circle cx="12" cy="8" r="3.8" /><path d="M4.5 20c.8-4 4-5.5 7.5-5.5s6.7 1.5 7.5 5.5" /></>);
+export const FilterI = ui(<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>);
+export const AllI = ui(<><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>);
+export const RouteI = ui(<><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h6.5a3.5 3.5 0 000-7h-5a3.5 3.5 0 010-7H16" /></>);
+export const BizI = ui(<><rect x="4" y="8" width="16" height="11" rx="2" /><path d="M9 8V6a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 6v2M4 13h16" /></>);
+export const ArrowI = ui(<path d="M5 12h14M13 6l6 6-6 6" />);
+export const PinI = ui(<><path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0113 0c0 5.5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>);

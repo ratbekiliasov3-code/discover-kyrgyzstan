@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Scene } from "@/components/Scene";
 import { BookingBox } from "@/components/BookingBox";
 import { HeartButton } from "@/components/ListingCard";
 import { CheckBadge } from "@/components/Icons";
@@ -43,11 +42,6 @@ export default async function ListingPage({ params }: { params: Params }) {
         <span className="star">★</span> <b>{l.rating.toFixed(1)}</b> <span className="mute">({l.reviews} {plural(locale, l.reviews, t.pl.review)})</span>
         {" "}· {l.place[locale]}, {t.regionShort[l.region]} · {t.listing.season}: {seasonText(l, t.months, t.common.allYear)}
       </p>
-      <div className="gal">
-        <div><Scene o={l.sc} w={800} h={480} /></div>
-        <div><Scene o={{ ...l.sc, s: l.sc.s + 1, t: l.sc.t === "winter" ? "winter" : "dawn" }} w={400} h={240} /></div>
-        <div><Scene o={{ ...l.sc, s: l.sc.s + 2, it: l.sc.it || "horse" }} w={400} h={240} /></div>
-      </div>
       <div className="det">
         <div>
           <div className="vlist">

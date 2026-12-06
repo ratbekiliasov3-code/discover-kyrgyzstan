@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
-import { Scene } from "./Scene";
 import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money, plural } from "@/i18n";
 import { getListing, getPartnerListings } from "@/lib/api";
@@ -118,14 +117,12 @@ export function PartnerDashboard() {
           <div className="mylist">
             {mine.map((m) => (
               <div className="myl" key={m.id}>
-                <div className="ph"><Scene o={{ k: m.cat === "stay" ? "lake" : "peaks", it: m.cat === "stay" ? "yurt" : "", t: "day", s: m.titleEn.length + 3 }} w={160} h={120} /></div>
                 <div><b>{locale === "ru" && m.titleRu ? m.titleRu : m.titleEn}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[m.cat]} · {money(m.price, locale)} {t.units[m.unit]}</span></div>
                 <span className={`st ${m.status === "review" ? "rv-s" : m.status === "live" ? "ok" : "dr"}`}>{statusLabel[m.status]}</span>
               </div>
             ))}
             {own.map((l) => (
               <div className="myl" key={l.id}>
-                <Link className="ph" href={href(locale, `/listing/${l.id}`)} aria-label={l.title[locale]}><Scene o={l.sc} w={160} h={120} /></Link>
                 <div><b>{l.title[locale]}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[l.cat]} · {money(l.price, locale)} {t.units[l.unit]}</span></div>
                 <span className="st ok">{p.live}</span>
               </div>

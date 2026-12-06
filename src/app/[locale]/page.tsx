@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Scene } from "@/components/Scene";
 import { ListingCard } from "@/components/ListingCard";
-import { HomeSearch } from "@/components/HomeSearch";
 import { CatIcon } from "@/components/Icons";
+import { Rail } from "@/components/Rail";
+import { ArrowI } from "@/components/Icons";
 import { DESTINATIONS } from "@/lib/data";
 import { getListings } from "@/lib/api";
 import { buildPlan } from "@/lib/planner";
@@ -20,23 +20,38 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
-      <section className="hero">
-        <Scene o={{ k: "lake", it: "hero", t: "day", s: 3, hz: 0.6, n: 8 }} w={1440} h={640} />
-        <div className="wrap"><div className="txt"><h1>{t.home.h1}</h1><p>{t.home.sub}</p></div></div>
+      <section className="wrap bn-w">
+        <Rail className="bn" label={t.home.h1}>
+          <article className="bn-i bn-valley" role="listitem">
+            <div className="bn-t"><h1>{t.home.h1}</h1><p>{t.home.sub}</p>
+              <Link className="btn" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link></div>
+          </article>
+          <article className="bn-i bn-plan" role="listitem">
+            <div className="bn-t"><h2>{t.home.planH}</h2><p>{t.home.planLead}</p>
+              <Link className="btn" href={href(locale, "/planner")}>{t.home.planBtn}</Link></div>
+          </article>
+          <article className="bn-i bn-biz" role="listitem">
+            <div className="bn-t"><h2>{t.home.bizH}</h2><p>{t.home.bizLead}</p>
+              <Link className="btn dark" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link></div>
+          </article>
+        </Rail>
       </section>
-      <HomeSearch />
 
-      <section className="band">
+      <section className="band tight">
         <div className="wrap">
-          <div className="sh"><div><h2>{t.home.whereToGo}</h2><p className="mute">{t.home.whereSub}</p></div></div>
-          <div className="dest">
-            {DESTINATIONS.map((d) => (
-              <Link key={d.name.en} className="dest-i" href={href(locale, `/explore?region=${d.region}`)}>
-                <Scene o={d.sc} w={300} h={400} />
-                <span>{d.name[locale]}<small>{d.desc[locale]}</small></span>
-              </Link>
-            ))}
-          </div>
+          <div className="sh"><h2>{t.home.whereToGo}</h2></div>
+          <Rail className="dest" label={t.home.whereToGo}>
+            {DESTINATIONS.map((d, i) => {
+              const n = all.filter((x) => x.region === d.region).length;
+              return (
+                <Link key={d.name.en} role="listitem" className={`dest-i p${i % 5}`} href={href(locale, `/explore?region=${d.region}`)}>
+                  <h3>{d.name[locale]}</h3>
+                  <span className="dd">{d.desc[locale]}</span>
+                  <span className="dfoot"><span className="dn"><CatIcon cat="tour" />{n} {plural(locale, n, t.pl.offer)}</span><span className="go" aria-hidden="true"><ArrowI /></span></span>
+                </Link>
+              );
+            })}
+          </Rail>
         </div>
       </section>
 
@@ -80,15 +95,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className="band" style={{ background: "var(--sunbg)" }}>
-        <div className="wrap split">
-          <div><h2>{t.home.bizH}</h2><p className="lead">{t.home.bizLead}</p></div>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <Link className="btn" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link>
-            <Link className="btn ghost" href={href(locale, "/partner")}>{t.home.bizDash}</Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
