@@ -319,7 +319,7 @@ footer.site p{max-width:30em}
 .filebtn{position:relative;overflow:hidden}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .side{position:sticky;top:84px;display:grid;gap:12px}
-.rv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}
+.rv{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:8px 18px;margin:0}
 .rv dt{color:var(--mute)}
 .rv dd{margin:0;font-weight:500;overflow-wrap:anywhere}
 .calc{background:var(--sunbg);border-radius:12px;padding:12px 14px;font-size:15px}
