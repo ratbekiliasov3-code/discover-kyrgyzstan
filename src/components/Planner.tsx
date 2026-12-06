@@ -1,0 +1,86 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useApp } from "./Providers";
+import { Modal } from "./Modal";
+import { fill, href, money, plural } from "@/i18n";
+import { buildPlan } from "@/lib/planner";
+import { storage } from "@/lib/storage";
+import type { Interest } from "@/lib/types";
+
+const TAGS: Interest[] = ["lakes", "trekking", "horses", "nomad", "food", "ski"];
+const START = { days: 8, budget: 900, guests: 2, tags: ["lakes", "horses", "nomad"] as Interest[] };
+
+export function Planner() {
+  const { locale, t } = useApp();
+  const [p, setP] = useState(START);
+  const [booked, setBooked] = useState(false);
+
+  useEffect(() => setP(storage.get("dk-plan", START)), []);
+  useEffect(() => storage.set("dk-plan", p), [p]);
+
+  const plan = useMemo(() => buildPlan(p.days, p.tags, p.guests, locale, t), [p, locale, t]);
+  const pp = plan.total / p.guests, ratio = pp / Math.max(1, p.budget);
+  const travellers = `${p.guests} ${plural(locale, p.guests, t.pl.traveller)}`;
+
+  return (
+    <div className="wrap band" style={{ paddingTop: 28 }}>
+      <div className="sh"><div><h1 className="page-h">{t.planner.title}</h1><p className="mute">{t.planner.sub}</p></div></div>
+      <div className="plan">
+        <div className="panel">
+          <div><label htmlFor="pd" style={{ fontWeight: 600 }}>{t.planner.days}: {p.days}</label>
+            <input id="pd" type="range" min={3} max={14} value={p.days} onChange={(e) => setP({ ...p, days: +e.target.value })} /></div>
+          <div><span style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>{t.planner.travellers}</span>
+            <div className="stepper">
+              <button type="button" aria-label={t.listing.fewer} onClick={() => setP({ ...p, guests: Math.max(1, p.guests - 1) })}>−</button>
+              <output aria-live="polite">{p.guests}</output>
+              <button type="button" aria-label={t.listing.more} onClick={() => setP({ ...p, guests: Math.min(8, p.guests + 1) })}>+</button>
+            </div></div>
+          <label className="in"><span>{t.planner.budget}</span>
+            <input type="number" min={100} step={50} value={p.budget} onChange={(e) => setP({ ...p, budget: Math.max(0, +e.target.value || 0) })} /></label>
+          <div><span style={{ fontWeight: 600, display: "block", marginBottom: 8 }}>{t.planner.into}</span>
+            <div className="chips">
+              {TAGS.map((k) => (
+                <button key={k} className="pill" aria-pressed={p.tags.includes(k)}
+                  onClick={() => setP({ ...p, tags: p.tags.includes(k) ? p.tags.filter((x) => x !== k) : [...p.tags, k] })}>{t.interests[k]}</button>
+              ))}
+            </div></div>
+          <p className="note" style={{ margin: 0 }}>{t.planner.note}</p>
+        </div>
+        <div>
+          <div className="total">
+            <div className="kpi"><span>{fill(t.planner.tripTotal, { n: travellers })}</span><b>{money(plan.total, locale)}</b></div>
+            <div className="kpi"><span>{t.planner.perPerson}</span><b>{money(pp, locale)}</b><div className="meter"><i className={ratio > 1 ? "over" : ""} style={{ width: `${Math.min(100, ratio * 100)}%` }} /></div></div>
+            <div className="kpi"><span>{t.planner.against}</span>
+              <b style={{ color: ratio > 1 ? "var(--red)" : "var(--ok)" }}>{ratio > 1 ? fill(t.planner.over, { sum: money(pp - p.budget, locale) }) : fill(t.planner.left, { sum: money(p.budget - pp, locale) })}</b></div>
+          </div>
+          <ol className="days">
+            {plan.days.map((d, i) => (
+              <li className="day" key={i}>
+                <div className="dn">{i + 1}<small>{d.place}</small></div>
+                <div>{d.items.map((it, j) => (
+                  <div className="it" key={j}>
+                    <span><span className="k">{it.kind}</span>{it.id ? <Link href={href(locale, `/listing/${it.id}`)}>{it.name}</Link> : it.name}</span>
+                    <span className="nowrap">{it.cost ? money(it.cost, locale) : "—"}</span>
+                  </div>
+                ))}</div>
+              </li>
+            ))}
+          </ol>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20 }}>
+            <button className="btn" onClick={() => setBooked(true)}>{fill(t.planner.book, { sum: money(plan.total, locale) })}</button>
+            <Link className="btn ghost" href={href(locale, "/explore")}>{t.planner.swap}</Link>
+          </div>
+        </div>
+      </div>
+      <Modal open={booked} onClose={() => setBooked(false)} labelledBy="pmt">
+        <h2 id="pmt" style={{ fontSize: 24 }}>{t.modal.sent}</h2>
+        <p className="mute">{fill(t.planner.wholeTrip, { n: p.days })} · {travellers}</p>
+        <ul className="sum"><li className="tot"><span>{t.common.total}</span><span>{money(plan.total, locale)}</span></li></ul>
+        <p className="mute" style={{ fontSize: 15 }}>{t.modal.confirm}</p>
+        <p className="proto">{t.modal.proto}</p>
+        <button className="btn" style={{ width: "100%", marginTop: 16 }} onClick={() => setBooked(false)}>{t.modal.done}</button>
+      </Modal>
+    </div>
+  );
+}

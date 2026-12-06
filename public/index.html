@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Discover Kyrgyzstan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Static hosting only: send visitors to their language. With `next start` the redirect in next.config.ts does this.
+  var l = "en";
+  try { l = localStorage.getItem("dk-locale") ? JSON.parse(localStorage.getItem("dk-locale")) : ((navigator.language || "").slice(0, 2) === "ru" ? "ru" : "en"); } catch (e) {}
+  location.replace("./" + (l === "ru" ? "ru" : "en") + "/");
+</script>
+</head><body><a href="./en/">Discover Kyrgyzstan</a></body></html>

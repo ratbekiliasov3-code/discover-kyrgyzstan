@@ -1,0 +1,92 @@
+"use client";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useApp } from "./Providers";
+import { ListingCard } from "./ListingCard";
+import { fill, href, money, plural } from "@/i18n";
+import { getListings } from "@/lib/api";
+import type { Category, Region } from "@/lib/types";
+
+const CATS: ("all" | Category)[] = ["all", "tour", "stay", "guide", "transfer", "exp"];
+const REGS: ("all" | Region)[] = ["all", "issyk-kul", "naryn", "jalal-abad", "chuy"];
+type Sort = "rec" | "rate" | "low" | "high";
+const DEFAULT = { cat: "all", region: "all", max: 400, rating: 0, verified: false, q: "", sort: "rec" as Sort };
+
+export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
+  const { locale, t, saved, ready } = useApp();
+  const sp = useSearchParams();
+  const [f, setF] = useState(DEFAULT);
+  const [open, setOpen] = useState(false);
+
+  // Filters arrive in the URL from the home search, footer and destination tiles.
+  useEffect(() => {
+    setF((p) => ({ ...p, cat: sp.get("cat") || "all", region: sp.get("region") || "all", q: sp.get("q") || "" }));
+  }, [sp]);
+
+  const set = <K extends keyof typeof DEFAULT>(k: K, v: (typeof DEFAULT)[K]) => setF((p) => ({ ...p, [k]: v }));
+
+  const results = useMemo(() => {
+    const q = f.q.trim().toLowerCase();
+    const score = (x: { rating: number; reviews: number }) => x.rating * Math.log(x.reviews);
+    const sorters: Record<Sort, (a: ReturnType<typeof getListings>[number], b: ReturnType<typeof getListings>[number]) => number> = {
+      rec: (a, b) => score(b) - score(a), rate: (a, b) => b.rating - a.rating, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price,
+    };
+    return getListings()
+      .filter((x) => (f.cat === "all" || x.cat === f.cat) && (f.region === "all" || x.region === f.region) && x.price <= f.max && x.rating >= f.rating && (!f.verified || x.v.length >= 2) && (!savedOnly || saved.has(x.id)))
+      .filter((x) => !q || [x.title.en, x.title.ru, x.place.en, x.place.ru, x.desc[locale], x.host].join(" ").toLowerCase().includes(q))
+      .sort(sorters[f.sort]);
+  }, [f, savedOnly, saved, locale]);
+
+  return (
+    <div className="wrap band" style={{ paddingTop: 28 }}>
+      <div className="sh">
+        <div>
+          <h1 className="page-h">{savedOnly ? t.explore.savedTitle : t.explore.title}</h1>
+          <p className="mute">{savedOnly ? t.explore.savedSub : t.explore.sub}</p>
+        </div>
+        <button className="btn ghost ftoggle" aria-expanded={open} aria-controls="flt" onClick={() => setOpen(!open)}>{t.explore.filters}</button>
+      </div>
+      <div className="ex">
+        <aside className={`filters ${open ? "" : "closed"}`} id="flt">
+          <label className="in"><span>{t.explore.search}</span>
+            <input className="qbox" type="search" placeholder={t.explore.searchPh} value={f.q} onChange={(e) => set("q", e.target.value)} /></label>
+          <fieldset className="fs"><legend><h3>{t.explore.category}</h3></legend>
+            {CATS.map((c) => <label key={c} className="chk"><input type="radio" name="cat" checked={f.cat === c} onChange={() => set("cat", c)} />{c === "all" ? t.explore.all : t.catsPlural[c]}</label>)}
+          </fieldset>
+          <fieldset className="fs"><legend><h3>{t.explore.region}</h3></legend>
+            {REGS.map((r) => <label key={r} className="chk"><input type="radio" name="reg" checked={f.region === r} onChange={() => set("region", r)} />{t.regions[r]}</label>)}
+          </fieldset>
+          <div><h3><label htmlFor="max">{t.explore.maxPrice}: {money(f.max, locale)}</label></h3>
+            <input id="max" type="range" min={20} max={400} step={10} value={f.max} onChange={(e) => set("max", +e.target.value)} /></div>
+          <fieldset className="fs"><legend><h3>{t.explore.rating}</h3></legend>
+            {[0, 4.7, 4.8].map((v) => <label key={v} className="chk"><input type="radio" name="rt" checked={f.rating === v} onChange={() => set("rating", v)} />{v ? fill(t.explore.up, { n: v.toFixed(1) }) : t.explore.any}</label>)}
+          </fieldset>
+          <label className="chk"><input type="checkbox" checked={f.verified} onChange={(e) => set("verified", e.target.checked)} />{t.explore.verifiedOnly}</label>
+          <button className="btn ghost" type="button" onClick={() => setF(DEFAULT)}>{t.explore.reset}</button>
+        </aside>
+        <div>
+          <div className="bar">
+            <b aria-live="polite">{results.length} {plural(locale, results.length, t.pl.offer)}</b>
+            <label>{t.explore.sort}{" "}
+              <select value={f.sort} onChange={(e) => set("sort", e.target.value as Sort)}>
+                <option value="rec">{t.explore.sortRec}</option><option value="rate">{t.explore.sortRate}</option>
+                <option value="low">{t.explore.sortLow}</option><option value="high">{t.explore.sortHigh}</option>
+              </select></label>
+          </div>
+          <div className="grid">
+            {(!savedOnly || ready) && results.map((x) => <ListingCard key={x.id} l={x} />)}
+            {ready && results.length === 0 && (
+              <div className="empty" style={{ gridColumn: "1/-1" }}>
+                <h3>{savedOnly ? t.explore.savedEmptyH : t.explore.emptyH}</h3>
+                <p className="mute">{savedOnly ? t.explore.savedEmptyP : t.explore.emptyP}</p>
+                {savedOnly ? <Link className="btn ghost" href={href(locale, "/explore")}>{t.explore.toExplore}</Link>
+                  : <button className="btn ghost" onClick={() => setF(DEFAULT)}>{t.explore.clear}</button>}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
