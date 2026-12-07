@@ -36,6 +36,44 @@ const SOURCE: Source[] = [
     },
   },
   {
+    id: "chunkurchak-bridge", cat: "tour", region: "chuy", price: 60, unit: "per_person", days: 1, rating: 4.8, reviews: 37,
+    v: ["id"], host: "Chuy Day Trips", lang: "EN, RU", tags: ["nomad", "food"], season: ALL,
+    sc: { k: "peaks", s: 17 },
+    title: { en: "Sky Bridge and Supara ethno complex, day trip", ru: "Небесный мост и этнокомплекс Супара, тур на день" },
+    place: { en: "Chunkurchak", ru: "Чункурчак" },
+    desc: {
+      en: "A day in the Chunkurchak gorge, about an hour from Bishkek: a walk across the suspension bridge between the rocks, then the Supara ethno complex with yurts and national food. The bridge may be closed in strong wind or rain.",
+      ru: "День в ущелье Чункурчак, примерно в часе от Бишкека: прогулка по подвесному мосту между скалами, затем этнокомплекс Супара с юртами и национальной кухней. При сильном ветре и дожде мост могут закрыть.",
+    },
+    inc: {
+      en: ["Transport from Bishkek and back", "Guide", "Bridge ticket and lunch are paid separately"],
+      ru: ["Дорога из Бишкека и обратно", "Гид", "Проход по мосту и обед оплачиваются отдельно"],
+    },
+    itin: {
+      en: ["Leave Bishkek in the morning, Sky Bridge, Supara ethno complex, back by evening"],
+      ru: ["Утром выезд из Бишкека, Небесный мост, этнокомплекс Супара, вечером возвращение"],
+    },
+  },
+  {
+    id: "ala-archa-day", cat: "tour", region: "chuy", price: 35, unit: "per_person", days: 1, rating: 4.8, reviews: 54,
+    v: ["id"], host: "Chuy Day Trips", lang: "EN, RU", tags: ["trekking"], season: ALL,
+    sc: { k: "peaks", s: 23 },
+    title: { en: "Ala-Archa gorge, day hike from Bishkek", ru: "Ущелье Ала-Арча: поход на день из Бишкека" },
+    place: { en: "Ala-Archa", ru: "Ала-Арча" },
+    desc: {
+      en: "A day in the national park about an hour from Bishkek: an easy walk along the river among juniper and spruce, with views of the snowy peaks.",
+      ru: "День в национальном парке примерно в часе от Бишкека: лёгкая прогулка вдоль реки среди арчи и елей с видом на снежные вершины.",
+    },
+    inc: {
+      en: ["Transport from Bishkek and back", "Guide", "Park fee and food are paid separately"],
+      ru: ["Дорога из Бишкека и обратно", "Гид", "Вход в парк и питание оплачиваются отдельно"],
+    },
+    itin: {
+      en: ["Leave Bishkek in the morning, walk in the gorge, back in the afternoon"],
+      ru: ["Утром выезд из Бишкека, прогулка по ущелью, днём возвращение"],
+    },
+  },
+  {
     id: "ala-kul-trek", cat: "tour", region: "issyk-kul", price: 310, unit: "per_person", days: 4, rating: 4.8, reviews: 96,
     v: ["id", "biz", "docs"], host: "Tien Shan Treks", lang: "EN, RU, DE", tags: ["trekking", "lakes"], season: [6, 7, 8], stayIncl: true,
     sc: { k: "peaks", t: "dawn", s: 9, n: 5 },

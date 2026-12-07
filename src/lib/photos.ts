@@ -28,4 +28,7 @@ export const PHOTOS: Record<string, string> = {
   "rent-tent": "/photos/rent-tent.jpg",
   "rent-sleeping-bag": "/photos/rent-sleeping-bag.jpg",
   "rent-ski": "/photos/rent-ski.jpg",
+  "chunkurchak-bridge": "/photos/chunkurchak-bridge.jpg",
+  "ala-archa": "/photos/ala-archa.jpg",
+  "ala-archa-day": "/photos/ala-archa.jpg",
 };

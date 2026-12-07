@@ -9,6 +9,8 @@ export const POINTS: Record<string, [number, number]> = {
   Tamga: [42.15, 77.55],
   Tosor: [42.17, 77.42],
   "Jeti-Oguz": [42.34, 78.23],
+  "Ala-Archa": [42.565, 74.484],
+  Chunkurchak: [42.63, 74.62],
   Kochkor: [42.215, 75.76],
 };
 

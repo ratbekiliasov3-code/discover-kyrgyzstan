@@ -81,6 +81,22 @@ export const PLACES: Place[] = [
     offers: ["karakol-guesthouse", "guide-aibek", "karakol-ski", "ala-kul-trek", "karakol-transfer", "jeti-oguz-horse"],
   },
   {
+    slug: "ala-archa", region: "chuy",
+    name: { en: "Ala-Archa", ru: "Ала-Арча", ky: "Ала-Арча" },
+    short: { en: "Gorge near Bishkek", ru: "Ущелье рядом с Бишкеком", ky: "Бишкектин жанындагы капчыгай" },
+    about: {
+      en: "A national park in a mountain gorge south of Bishkek: a fast river, juniper forest and glaciers above. The easiest way to see the high mountains in one day.",
+      ru: "Национальный парк в горном ущелье к югу от Бишкека: быстрая река, арчовый лес и ледники наверху. Самый простой способ увидеть высокие горы за один день.",
+      ky: "Бишкектин түштүгүндөгү тоо капчыгайында жайгашкан улуттук парк: шар аккан дарыя, арча токою жана жогоруда мөңгүлөр. Бийик тоолорду бир күндө көрүүнүн эң оңой жолу.",
+    },
+    facts: {
+      season: { en: "All year, high trails June to September", ru: "Круглый год, верхние тропы с июня по сентябрь", ky: "Жыл бою, жогорку жолдор июндан сентябрга чейин" },
+      road: { en: "About 1 hour by car from Bishkek", ru: "Около 1 часа на машине из Бишкека", ky: "Бишкектен унаа менен 1 саатка жакын" },
+    },
+    todo: { en: ["Walk along the river", "Hike to the waterfall", "Have a picnic with a mountain view"], ru: ["Прогуляться вдоль реки", "Дойти до водопада", "Устроить пикник с видом на горы"], ky: ["Дарыя бойлоп сейилдөө", "Шаркыратмага жөө баруу", "Тоо көрүнүшү менен пикник уюштуруу"] },
+    offers: ["ala-archa-day", "airport-transfer", "rent-sedan"],
+  },
+  {
     slug: "arslanbob", region: "jalal-abad",
     name: { en: "Arslanbob", ru: "Арсланбоб", ky: "Арсланбап" },
     short: { en: "Walnut forest", ru: "Ореховый лес", ky: "Жаңгак токою" },
