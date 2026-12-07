@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "./Providers";
 import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, UserI } from "./Icons";
@@ -9,11 +9,15 @@ import type { Category, Locale } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp"];
 
-function Tabs({ rest }: { rest: string }) {
+type Sync = (q: string, region: string) => void;
+
+function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
   const { locale, t } = useApp();
   const sp = useSearchParams();
   const onExplore = rest === "/explore";
   const cat = sp.get("cat");
+  // The header search and region show what the catalogue is filtered by.
+  useEffect(() => { onParams(sp.get("q") || "", sp.get("region") || "all"); }, [sp, onParams]);
   const is = (p: string) => (rest === p || rest.startsWith(p + "/") ? "page" : undefined);
   const tab = (key: string, label: string, to: string, icon: React.ReactNode, on: boolean) => (
     <Link key={key} href={href(locale, to)} className="tab" aria-current={on ? "page" : undefined}>{icon}<span>{label}</span></Link>
@@ -37,6 +41,8 @@ export function Header() {
   const rest = path.replace(/^\/(en|ru|ky)(?=\/|$)/, "");
   const [q, setQ] = useState("");
   const [region, setRegion] = useState("all");
+
+  const sync = useCallback<Sync>((nextQ, nextRegion) => { setQ(nextQ); setRegion(nextRegion); }, []);
 
   const switchTo = (l: Locale) => router.push(href(l, rest || ""));
   const submit = (e: React.FormEvent) => {
@@ -80,11 +86,11 @@ export function Header() {
               <button className="btn ghost sm" onClick={() => { signOut(); router.push(href(locale)); }}>{t.nav.logout}</button>
             </div>
           ) : (
-            <Link className="btn sm" href={href(locale, "/login")}><UserI />{t.nav.login}</Link>
+            <Link className="btn sm" href={href(locale, "/login")}><UserI /><span className="login-t">{t.nav.login}</span></Link>
           ))}
         </div>
       </div>
-      <div className="wrap tabs-w"><Suspense fallback={null}><Tabs rest={rest} /></Suspense></div>
+      <div className="wrap tabs-w"><Suspense fallback={null}><Tabs rest={rest} onParams={sync} /></Suspense></div>
     </header>
   );
 }

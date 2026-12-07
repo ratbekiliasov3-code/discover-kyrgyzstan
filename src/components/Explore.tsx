@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./Providers";
 import { ListingCard } from "./ListingCard";
@@ -16,6 +16,7 @@ const DEFAULT = { cat: "all", region: "all", max: 400, rating: 0, verified: fals
 export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const { locale, t, saved, ready } = useApp();
   const sp = useSearchParams();
+  const router = useRouter();
   const [f, setF] = useState(DEFAULT);
   const [open, setOpen] = useState(false);
 
@@ -25,6 +26,12 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   }, [sp]);
 
   const set = <K extends keyof typeof DEFAULT>(k: K, v: (typeof DEFAULT)[K]) => setF((p) => ({ ...p, [k]: v }));
+
+  // In the catalogue, search and category live in the header; reset has to clear the URL too.
+  const reset = () => {
+    setF(DEFAULT);
+    if (!savedOnly) router.push(href(locale, "/explore"));
+  };
 
   const results = useMemo(() => {
     const q = f.q.trim().toLowerCase();
@@ -49,11 +56,13 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
       </div>
       <div className="ex">
         <aside className={`filters ${open ? "" : "closed"}`} id="flt">
-          <label className="in"><span>{t.explore.search}</span>
-            <input className="qbox" type="search" placeholder={t.explore.searchPh} value={f.q} onChange={(e) => set("q", e.target.value)} /></label>
-          <fieldset className="fs"><legend><h3>{t.explore.category}</h3></legend>
-            {CATS.map((c) => <label key={c} className="chk"><input type="radio" name="cat" checked={f.cat === c} onChange={() => set("cat", c)} />{c === "all" ? t.explore.all : t.catsPlural[c]}</label>)}
-          </fieldset>
+          {savedOnly && <>
+            <label className="in"><span>{t.explore.search}</span>
+              <input className="qbox" type="search" placeholder={t.explore.searchPh} value={f.q} onChange={(e) => set("q", e.target.value)} /></label>
+            <fieldset className="fs"><legend><h3>{t.explore.category}</h3></legend>
+              {CATS.map((c) => <label key={c} className="chk"><input type="radio" name="cat" checked={f.cat === c} onChange={() => set("cat", c)} />{c === "all" ? t.explore.all : t.catsPlural[c]}</label>)}
+            </fieldset>
+          </>}
           <fieldset className="fs"><legend><h3>{t.explore.region}</h3></legend>
             {REGS.map((r) => <label key={r} className="chk"><input type="radio" name="reg" checked={f.region === r} onChange={() => set("region", r)} />{t.regions[r]}</label>)}
           </fieldset>
@@ -63,7 +72,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
             {[0, 4.7, 4.8].map((v) => <label key={v} className="chk"><input type="radio" name="rt" checked={f.rating === v} onChange={() => set("rating", v)} />{v ? fill(t.explore.up, { n: v.toFixed(1) }) : t.explore.any}</label>)}
           </fieldset>
           <label className="chk"><input type="checkbox" checked={f.verified} onChange={(e) => set("verified", e.target.checked)} />{t.explore.verifiedOnly}</label>
-          <button className="btn ghost" type="button" onClick={() => setF(DEFAULT)}>{t.explore.reset}</button>
+          <button className="btn ghost" type="button" onClick={reset}>{t.explore.reset}</button>
         </aside>
         <div>
           <div className="bar">
@@ -81,7 +90,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
                 <h3>{savedOnly ? t.explore.savedEmptyH : t.explore.emptyH}</h3>
                 <p className="mute">{savedOnly ? t.explore.savedEmptyP : t.explore.emptyP}</p>
                 {savedOnly ? <Link className="btn ghost" href={href(locale, "/explore")}>{t.explore.toExplore}</Link>
-                  : <button className="btn ghost" onClick={() => setF(DEFAULT)}>{t.explore.clear}</button>}
+                  : <button className="btn ghost" onClick={reset}>{t.explore.clear}</button>}
               </div>
             )}
           </div>

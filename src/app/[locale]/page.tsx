@@ -4,6 +4,7 @@ import { CatIcon } from "@/components/Icons";
 import { Rail } from "@/components/Rail";
 import { ArrowI } from "@/components/Icons";
 import { PLACES } from "@/lib/places";
+import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
 import { buildPlan } from "@/lib/planner";
 import { fill, getDict, href, isLocale, money, plural } from "@/i18n";
@@ -43,6 +44,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <Rail className="dest" label={t.home.whereToGo}>
             {PLACES.map((d, i) => (
               <Link key={d.slug} role="listitem" className={`dest-i p${i % 5}`} href={href(locale, `/place/${d.slug}`)}>
+                {PHOTOS[d.slug] && <img className="dest-photo" src={PHOTOS[d.slug]} alt="" />}
                 <h3>{d.name[locale]}</h3>
                 <span className="dd">{d.short[locale]}</span>
                 <span className="dfoot"><span className="dn"><CatIcon cat="tour" />{d.offers.length} {plural(locale, d.offers.length, t.pl.offer)}</span><span className="go" aria-hidden="true"><ArrowI /></span></span>

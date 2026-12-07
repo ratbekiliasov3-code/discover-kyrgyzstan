@@ -76,8 +76,8 @@ export function PartnerDashboard() {
       </div>
 
       <div className="dash">
-        <div className="panel"><h3>{p.chart}</h3>
-          <div className="bars">{MONTHLY.map(([m, v]) => <div key={m}><b>{v}</b><i style={{ height: `${(v / max) * 150}px` }} /><span className="mute">{t.months[m]}</span></div>)}</div>
+        <div className="panel chart"><h3>{p.chart}</h3>
+          <div className="bars">{MONTHLY.map(([m, v]) => <div key={m}><span className="trk"><i style={{ height: `${(v / max) * 100}%` }}><b>{v}</b></i></span><span className="mute">{t.months[m]}</span></div>)}</div>
         </div>
         <div className="panel"><h3>{p.avail}</h3><p className="mute" style={{ margin: "4px 0 0", fontSize: 14 }}>{p.availSub}</p>
           <div className="cal">

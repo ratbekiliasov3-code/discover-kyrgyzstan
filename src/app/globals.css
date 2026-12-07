@@ -529,3 +529,36 @@ header.site{background:color-mix(in srgb,var(--bg) 92%,transparent);border-botto
 .card-photo{display:block;margin:-18px -18px 16px;aspect-ratio:4/3;overflow:hidden;border-radius:19px 19px 0 0}
 .card-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .card:has(.card-photo) .heart{background:#fff}
+
+/* one banner per screen, full content width */
+.bn-i{flex:0 0 100%;height:clamp(280px,26vw,360px);scroll-snap-stop:always}
+.bn-t{max-width:34em;justify-content:center;padding:32px 88px}
+.bn-t h1,.bn-t h2{font-size:clamp(24px,3vw,40px)}
+.bn-t p{-webkit-line-clamp:3;font-size:16px}
+@media (max-width:760px){.bn-i{flex-basis:100%;height:320px}.bn-t{max-width:100%;padding:24px}}
+
+/* price and its divider sit on one line across a row */
+.card .cb{flex:1;display:flex;flex-direction:column}
+.card .cb .rt{margin-bottom:12px}
+.card .cb .pr{margin-top:auto}
+
+/* login and register stack on narrow screens */
+@media (max-width:980px){.auth{grid-template-columns:minmax(0,1fr);align-content:start}}
+/* full wordmark on phones; sign in becomes an icon to make room */
+@media (max-width:760px){
+.logo{font-size:18px}.logo span:last-child{display:inline}.logo .dot{margin:0 .08em}
+.hd{column-gap:8px}.hd-end{gap:4px}
+.login-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+input[type=range]{accent-color:var(--lake)}
+/* booking chart fills the panel next to the calendar */
+.chart{display:flex;flex-direction:column}
+.chart .bars{flex:1;height:auto;min-height:200px}
+.bars .trk{position:relative;flex:1;width:100%;margin-top:24px}
+.bars .trk i{position:absolute;bottom:0;left:0;right:0;margin:0 auto}
+.bars .trk b{position:absolute;bottom:calc(100% + 4px);left:0;right:0;text-align:center;font-style:normal}
+
+/* photo on top of a destination tile */
+.dest-i{overflow:hidden}
+.dest-photo{display:block;flex:none;width:calc(100% + 48px);max-width:none;height:200px;object-fit:cover;margin:-24px -24px 16px}
+.dest-i .dfoot{margin-top:auto;padding-top:16px}
