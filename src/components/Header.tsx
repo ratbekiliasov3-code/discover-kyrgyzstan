@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "./Providers";
+import { AccountMenu } from "./AccountMenu";
 import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, TripI, UserI } from "./Icons";
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
@@ -58,7 +59,7 @@ function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
 }
 
 export function Header() {
-  const { locale, t, saved, user, ready, signOut, currency, setCurrency } = useApp();
+  const { locale, t, saved, user, ready, currency, setCurrency } = useApp();
   const path = usePathname() || "/";
   const router = useRouter();
   const rest = path.replace(/^\/(en|ru|ky)(?=\/|$)/, "");
@@ -93,7 +94,6 @@ export function Header() {
           <input id="hq" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.explore.searchPh} />
         </form>
         <div className="hd-end">
-          <Link className="sosb" href={href(locale, "/help")} aria-label={t.more.help} title={t.more.help}>SOS</Link>
           <label className="sr" htmlFor="lang">{t.nav.language}</label>
           <span className="langw">
             <GlobeI />
@@ -109,11 +109,7 @@ export function Header() {
             <HeartI />{ready && saved.size > 0 && <span className="savedn">{saved.size}</span>}
           </Link>
           {ready && (user ? (
-            <div className="who">
-              <span className="ava sm" title={user.email}>{user.name[0]?.toUpperCase()}</span>
-              <span className="who-n">{user.business || user.name}</span>
-              <button className="btn ghost sm" onClick={() => { signOut(); router.push(href(locale)); }}>{t.nav.logout}</button>
-            </div>
+            <AccountMenu />
           ) : (
             <Link className="btn sm" href={href(locale, "/login")}><UserI /><span className="login-t">{t.nav.login}</span></Link>
           ))}

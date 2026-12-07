@@ -781,8 +781,7 @@ body:has(.buybar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 .admin,.help{max-width:760px}
 @media (min-width:1600px){.row-r>div{flex-basis:calc((100% - 80px) / 5)}}
 
-/* SOS, shortcuts, group trips, comparison, weather */
-.sosb{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border-radius:14px;background:#fde8e6;color:#b3261e;font-weight:700;font-size:13px;text-decoration:none}
+/* shortcuts, group trips, comparison, weather */
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-top:20px}
 .trip-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:18px;margin:16px 0 0}
@@ -803,7 +802,18 @@ table.cmp{width:100%;min-width:560px;border-collapse:collapse;table-layout:fixed
   .tabs .tabs-sep,.tabs .filt{display:none}
   .tabs .tab{min-width:0;padding-block:4px;font-size:13px}
   .tabs .tab svg{width:40px;height:40px;padding:10px}
-  .sosb{min-width:40px;height:40px}
 }
 @media (max-width:760px){header.site{position:static}}
 @media (max-width:760px){table.cmp{min-width:0;font-size:13px;overflow-wrap:anywhere}.cmp th,.cmp td{padding:8px 4px}}
+
+/* account panel */
+.acc{position:relative;flex:none}
+.acc-b{width:48px;height:48px;border:0;border-radius:50%;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+.acc-b[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.acc-p{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:240px;max-width:calc(100vw - 32px);padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px -16px rgba(10,30,28,.3);display:grid}
+.acc-h{display:grid;padding:8px 12px 12px;margin-bottom:4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.acc-h span{font-size:13px;color:var(--mute)}
+.acc-p a,.acc-out{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+.acc-p a:hover,.acc-out:hover{background:var(--card)}
+.acc-out{border:0;background:none;font:inherit;font-size:15px;color:#b3261e;cursor:pointer}
+@media (max-width:760px){.acc-b{width:40px;height:40px;font-size:16px}}
