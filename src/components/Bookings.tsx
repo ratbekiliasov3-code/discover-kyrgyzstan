@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { formatDate, href, listingPath, money, plural } from "@/i18n";
 import { cancelBooking, createReview, getBookings, getListing, getReviews } from "@/lib/api";
+import { getRoute } from "@/lib/routes";
 import type { Booking } from "@/lib/types";
 
 export function Bookings() {
@@ -54,12 +55,23 @@ export function Bookings() {
           <Link className="btn ghost" href={href(locale, "/explore")}>{t.explore.toExplore}</Link></div>
       )}
       <div className="trips">
-        {list.map((b) => {
+        {list.map((b, i) => ({ b, i }))
+          // keep the parts of one trip next to each other, in date order
+          .sort((x, y) => list.findIndex((o) => (o.trip?.id ?? o.code) === (x.b.trip?.id ?? x.b.code)) - list.findIndex((o) => (o.trip?.id ?? o.code) === (y.b.trip?.id ?? y.b.code)) || x.b.date.localeCompare(y.b.date))
+          .map(({ b }, i, all) => {
+          const head = b.trip && all[i - 1]?.b.trip?.id !== b.trip.id ? b.trip : null;
           const l = getListing(b.listingId);
           if (!l) return null;
           const state = b.status === "confirmed" && b.date < today ? "done" : b.status;
           return (
-            <article className="trip" key={b.code}>
+            <Fragment key={b.code}>
+            {head && (
+              <h2 className="trip-h">
+                <span>{t.more.trip}: <Link href={href(locale, `/route/${head.slug}`)}>{getRoute(head.slug)?.name[locale]}</Link></span>
+                <span className="nowrap">{money(list.filter((o) => o.trip?.id === head.id && o.status !== "cancelled" && o.status !== "declined").reduce((sum, o) => sum + o.total, 0), locale)}</span>
+              </h2>
+            )}
+            <article className={b.trip ? "trip part" : "trip"}>
               <div>
                 <span className={`st ${state === "done" || state === "confirmed" ? "ok" : state === "sent" ? "pd" : "dr"}`}>{state === "confirmed" || state === "declined" ? t.extra[state] : s[state]}</span>
                 <h2><Link href={href(locale, listingPath(l.id))}>{l.title[locale]}</Link></h2>
@@ -72,6 +84,7 @@ export function Bookings() {
                   : <button className="btn sm" onClick={() => openReview(b)}>{s.review}</button>)}
               </div>
             </article>
+            </Fragment>
           );
         })}
       </div>

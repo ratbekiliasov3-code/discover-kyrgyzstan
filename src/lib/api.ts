@@ -81,6 +81,8 @@ export interface BookingRequest {
   travellers: number;
   quantity: number;
   total: number;
+  trip?: { id: string; slug: string };
+  group?: string;
 }
 
 // POST /bookings -> {code}
@@ -196,4 +198,18 @@ export async function replyMessage(listingId: string, email: string, text: strin
 export async function setPartnerStatus(id: string, status: PartnerListing["status"], host: string): Promise<void> {
   if (API) { await http(`/partner/listings/${id}/status`, { method: "POST", body: JSON.stringify({ status }) }); return; }
   storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).map((l) => (l.id === id ? { ...l, status, host } : l)));
+}
+
+/* ---------- availability ---------- */
+
+// GET /listings/:id/blocked -> ["2027-06-14", ...]
+export async function getBlocked(listingId: string): Promise<string[]> {
+  if (API) return http<string[]>(`/listings/${listingId}/blocked`);
+  return storage.get<Record<string, string[]>>("dk-blocked", {})[listingId] ?? [];
+}
+
+// PUT /partner/listings/:id/blocked
+export async function setBlocked(listingId: string, dates: string[]): Promise<void> {
+  if (API) { await http(`/partner/listings/${listingId}/blocked`, { method: "PUT", body: JSON.stringify(dates) }); return; }
+  storage.set("dk-blocked", { ...storage.get<Record<string, string[]>>("dk-blocked", {}), [listingId]: dates });
 }

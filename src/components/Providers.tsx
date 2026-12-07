@@ -29,6 +29,11 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
   const setCurrency = useCallback((c: Currency) => { setCur(c); storage.set("dk-currency", c); }, []);
 
   // Read browser-only state after mount so server and client HTML match.
+  // Offline copy of visited pages. Not in development, where it would serve stale files.
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("/sw.js").catch(() => {});
+  }, []);
+
   useEffect(() => {
     setSaved(new Set(storage.get<string[]>("dk-saved", ["song-kul-nomads", "jeti-oguz-horse"])));
     setUser(storage.get<User | null>("dk-user", null));

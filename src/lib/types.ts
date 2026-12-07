@@ -69,6 +69,8 @@ export interface Booking {
   /** account that booked; empty for a guest */
   email: string;
   status: "sent" | "confirmed" | "declined" | "cancelled";
+  /** bookings made together as one ready-made trip */
+  trip?: { id: string; slug: string };
   /** traveller name, shown to the host */
   name?: string;
 }

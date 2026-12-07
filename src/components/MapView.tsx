@@ -1,5 +1,5 @@
 /** Approximate points: [latitude, longitude]. Check them before launch. */
-const POINTS: Record<string, [number, number]> = {
+export const POINTS: Record<string, [number, number]> = {
   "Issyk-Kul": [42.649, 77.082],
   "Song-Kul": [41.84, 75.13],
   "Ala-Kul": [42.315, 78.54],

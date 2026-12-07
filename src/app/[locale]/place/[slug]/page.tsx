@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Weather } from "@/components/Weather";
 import { MapView } from "@/components/MapView";
 import { ListingCard } from "@/components/ListingCard";
 import { LOCALES, getDict, href, isLocale } from "@/i18n";
@@ -41,6 +42,8 @@ export default async function PlacePage({ params }: Props) {
         {p.facts.height && <div><dt>{t.place.height}</dt><dd>{p.facts.height[locale]}</dd></div>}
         <div><dt>{t.place.road}</dt><dd>{p.facts.road[locale]}</dd></div>
       </dl>
+
+      <Weather place={p.name.en} />
 
       <section>
         <h2>{t.place.todo}</h2>

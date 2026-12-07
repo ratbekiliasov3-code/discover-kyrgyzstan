@@ -93,6 +93,7 @@ export function Header() {
           <input id="hq" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.explore.searchPh} />
         </form>
         <div className="hd-end">
+          <Link className="sosb" href={href(locale, "/help")} aria-label={t.more.help} title={t.more.help}>SOS</Link>
           <label className="sr" htmlFor="lang">{t.nav.language}</label>
           <span className="langw">
             <GlobeI />

@@ -16,6 +16,9 @@ export function ContactHost({ id, host }: { id: string; host: string }) {
   useEffect(() => { if (ready) getMessages(id, user?.email).then(setSent); }, [id, user, ready]);
   const close = useCallback(() => setOpen(false), []);
 
+  // Sample hosts have no real numbers. Without NEXT_PUBLIC_WHATSAPP the visitor picks the chat.
+  const whatsapp = () => window.open(`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP ?? ""}?text=${encodeURIComponent(`${t.more.waText}\n${window.location.href}`)}`, "_blank", "noopener,noreferrer");
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -26,7 +29,10 @@ export function ContactHost({ id, host }: { id: string; host: string }) {
 
   return (
     <>
-      <button className="btn ghost" style={{ marginTop: 14 }} onClick={() => setOpen(true)}>{s.write}</button>
+      <div className="contact">
+        <button className="btn ghost" onClick={() => setOpen(true)}>{s.write}</button>
+        <button className="btn wa" onClick={whatsapp}>{t.more.whatsapp}</button>
+      </div>
       <Modal open={open} onClose={close} labelledBy="msg">
         <form onSubmit={send} className="mform">
           <h2 id="msg" style={{ fontSize: 22 }}>{host}</h2>

@@ -4,6 +4,8 @@ import { ListingCard } from "@/components/ListingCard";
 import { CatIcon } from "@/components/Icons";
 import { Rail } from "@/components/Rail";
 import { ArrowI } from "@/components/Icons";
+import { ROUTES, routeTotal } from "@/lib/routes";
+import { Tools } from "@/components/Tools";
 import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
@@ -43,6 +45,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </Rail>
       </section>
 
+      <div className="wrap"><Tools /></div>
+
       <section className="band tight">
         <div className="wrap">
           <div className="sh"><h2>{t.home.whereToGo}</h2></div>
@@ -56,6 +60,22 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </Link>
             ))}
           </Rail>
+        </div>
+      </section>
+
+      <section className="row-s">
+        <div className="wrap">
+          <div className="sh"><div><h2>{t.more.routesH}</h2><p className="mute">{t.more.routeSub}</p></div></div>
+          <div className="routes">
+            {ROUTES.map((r) => (
+              <Link key={r.slug} className="route-c" href={href(locale, `/route/${r.slug}`)}>
+                {PHOTOS[r.photo] && <img src={PHOTOS[r.photo]} alt="" />}
+                <h3>{r.name[locale]}</h3>
+                <p className="mute">{r.about[locale]}</p>
+                <p className="route-p"><span>{r.days} {plural(locale, r.days, t.pl.day)}</span><span><b><Money usd={routeTotal(r, 2)} /></b> {t.more.perTwo}</span></p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

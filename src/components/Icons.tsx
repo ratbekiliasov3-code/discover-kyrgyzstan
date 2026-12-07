@@ -49,7 +49,8 @@ export const GlobeI = ui(<><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17
 export const UserI = ui(<><circle cx="12" cy="8" r="3.8" /><path d="M4.5 20c.8-4 4-5.5 7.5-5.5s6.7 1.5 7.5 5.5" /></>);
 export const FilterI = ui(<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>);
 export const AllI = ui(<><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>);
-export const RouteI = ui(<><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h6.5a3.5 3.5 0 000-7h-5a3.5 3.5 0 010-7H16" /></>);
+/** "AI" drawn as letters, so the planner is recognisable at a glance. */
+export const RouteI = ui(<path d="M3.5 18.5 9 5.5l5.5 13M5.6 13.8h6.8M19.5 5.5v13" />);
 export const BizI = ui(<><rect x="4" y="8" width="16" height="11" rx="2" /><path d="M9 8V6a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 6v2M4 13h16" /></>);
 export const ArrowI = ui(<path d="M5 12h14M13 6l6 6-6 6" />);
 export const PinI = ui(<><path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0113 0c0 5.5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>);

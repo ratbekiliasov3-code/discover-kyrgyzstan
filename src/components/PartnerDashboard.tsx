@@ -5,10 +5,10 @@ import { useApp } from "./Providers";
 import { DEMO_PARTNER } from "./AuthForm";
 import { Modal } from "./Modal";
 import { Requests } from "./Requests";
+import { Availability } from "./Availability";
 import { Gallery } from "./Gallery";
-import { fill, href, money, plural, formatDate } from "@/i18n";
+import { href, money, formatDate } from "@/i18n";
 import { deletePartnerListing, getListing, getPartnerListings, setPartnerStatus } from "@/lib/api";
-import { storage } from "@/lib/storage";
 import type { PartnerListing } from "@/lib/types";
 
 // SAMPLE dashboard figures for the prototype.
@@ -20,12 +20,10 @@ const BOOKINGS: [string, string, string, string, number, number, "paid" | "pendi
   ["Chen W.", "CN", "song-kul-nomads", "2027-07-12", 2, 480, "pending"],
 ];
 const MONTHLY: [number, number][] = [[6, 22], [7, 41], [8, 36], [9, 19], [10, 34], [11, 38]];
-const rnd = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 
 export function PartnerDashboard() {
   const { locale, t, user, ready, signIn } = useApp();
   const p = t.partner;
-  const [closed, setClosed] = useState<Set<number>>(new Set([6, 13]));
   const [mine, setMine] = useState<PartnerListing[]>([]);
 
   const [removing, setRemoving] = useState<PartnerListing | null>(null);
@@ -44,7 +42,6 @@ export function PartnerDashboard() {
   };
 
   useEffect(() => {
-    setClosed(new Set(storage.get<number[]>("dk-closed", [6, 13])));
     getPartnerListings().then(setMine);
   }, []);
 
@@ -65,16 +62,7 @@ export function PartnerDashboard() {
     );
   }
 
-  const toggleDay = (d: number) => {
-    const next = new Set(closed);
-    if (next.has(d)) next.delete(d); else next.add(d);
-    setClosed(next);
-    storage.set("dk-closed", [...next]);
-  };
   const max = Math.max(...MONTHLY.map((m) => m[1]));
-  const offset = (new Date(2027, 5, 1).getDay() + 6) % 7;
-  const r = rnd(5);
-  const seats = Array.from({ length: 30 }, () => Math.max(0, Math.round(10 - r() * 9)));
   const fmtDate = (s: string) => formatDate(s, locale, "short");
   const own = [getListing("song-kul-nomads")!, getListing("shyrdak-workshop")!];
   const statusLabel = { live: p.live, review: p.review, draft: p.draft };
@@ -98,21 +86,7 @@ export function PartnerDashboard() {
         <div className="panel chart"><h3>{p.chart}</h3>
           <div className="bars">{MONTHLY.map(([m, v]) => <div key={m}><span className="trk"><i style={{ height: `${(v / max) * 100}%` }}><b>{v}</b></i></span><span className="mute">{t.months[m]}</span></div>)}</div>
         </div>
-        <div className="panel"><h3>{p.avail}</h3><p className="mute" style={{ margin: "4px 0 0", fontSize: 14 }}>{p.availSub}</p>
-          <div className="cal">
-            {p.weekdays.map((d) => <span key={d} className="wd">{d}</span>)}
-            {Array.from({ length: offset }, (_, i) => <span key={"e" + i} />)}
-            {seats.map((s, i) => {
-              const d = i + 1, off = closed.has(d);
-              return (
-                <button key={d} className={off ? "off" : s <= 3 ? "low" : ""} onClick={() => toggleDay(d)} aria-pressed={off}
-                  aria-label={`${d} ${t.months[5]}: ${off ? p.closed : fill(p.seatsLeft, { n: s, w: plural(locale, s, t.pl.seat) })}`}>
-                  {d}<small>{off ? p.closed : fill(p.seatsLeft, { n: s, w: plural(locale, s, t.pl.seat) })}</small>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <Availability offers={[...mine.filter((m) => m.status !== "draft").map((m) => ({ id: m.id, title: (locale !== "en" && m.titleRu) || m.titleEn })), ...own.map((l) => ({ id: l.id, title: l.title[locale] }))].reverse()} />
       </div>
 
       <div className="dash">

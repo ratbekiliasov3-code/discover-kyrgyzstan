@@ -8,6 +8,7 @@ import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money } from "@/i18n";
 import { createPartnerListing, getPartnerListings, updatePartnerListing } from "@/lib/api";
 import { shrinkImage } from "@/lib/image";
+import { askAi, useAiEnabled } from "@/lib/ai";
 import type { Category, ListingDraft, Region, Unit } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp", "rent"];
@@ -59,6 +60,20 @@ export function ListingForm() {
   }, [editId]);
 
   const [full, setFull] = useState(false);
+  const aiOn = useAiEnabled();
+  const [notes, setNotes] = useState("");
+  const [writing, setWriting] = useState(false);
+  const [aiError, setAiError] = useState("");
+  const writeForMe = async () => {
+    setWriting(true); setAiError("");
+    try {
+      const r = await askAi<{ titleEn: string; titleRu: string; descEn: string; descRu: string; includes: string[] }>({ task: "describe", locale, category: d.cat, text: notes });
+      setD((p) => ({ ...p, titleEn: r.titleEn, titleRu: r.titleRu, descEn: r.descEn, descRu: r.descRu, includes: r.includes.join("\n") || p.includes }));
+    } catch (e) {
+      setAiError((e as Error).message === "limit" ? t.ai.limit : t.ai.failed);
+    }
+    setWriting(false);
+  };
 
   const set = <K extends keyof ListingDraft>(k: K, v: ListingDraft[K]) => setD((p) => ({ ...p, [k]: v }));
   const docRequired = (k: DocKey) => k === "id" || (k === "registration" && d.cat !== "guide") || (k === "licence" && d.cat === "tour");
@@ -225,6 +240,15 @@ export function ListingForm() {
           </>}
 
           {step === 1 && <>
+            {aiOn && (
+              <div className="aibox panel">
+                <label className="in"><span>{t.ai.notes}</span>
+                  <textarea value={notes} maxLength={1500} placeholder={t.ai.notesPh} onChange={(e) => setNotes(e.target.value)} /></label>
+                {aiError && <p className="warn" role="alert">{aiError}</p>}
+                <div className="aibox-act"><button type="button" className="btn" disabled={writing || !notes.trim()} onClick={writeForMe}>{writing ? t.ai.thinking : t.ai.write}</button></div>
+                <p className="note" style={{ margin: 0 }}>{t.ai.writeNote}</p>
+              </div>
+            )}
             {area("descEn", f.descEn, f.descHint)}
             {area("descRu", f.descRu, f.descHint, true)}
             {area("includes", f.includes, f.includesHint)}
