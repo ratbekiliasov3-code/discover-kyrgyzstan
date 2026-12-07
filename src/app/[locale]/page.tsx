@@ -35,12 +35,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Link className="btn" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link></div>
           </article>
           <article className="bn-i bn-plan" role="listitem">
-            <div className="bn-t"><h2>{t.home.planH}</h2><p>{t.home.planLead}</p>
+            <div className="bn-trio">{[1, 2, 3].map((n) => <img key={n} src={`/photos/banner-plan-${n}.jpg`} alt="" />)}</div>
+            <div className="bn-t"><h2>{t.home.planH}</h2><p>{t.more.bnPlan}</p>
               <Link className="btn" href={href(locale, "/planner")}>{t.home.planBtn}</Link></div>
           </article>
           <article className="bn-i bn-biz" role="listitem">
-            <div className="bn-t"><h2>{t.home.bizH}</h2><p>{t.home.bizLead}</p>
-              <Link className="btn dark" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link></div>
+            <div className="bn-trio">{[1, 2, 3].map((n) => <img key={n} src={`/photos/banner-biz-${n}.jpg`} alt="" />)}</div>
+            <div className="bn-t"><h2>{t.home.bizH}</h2><p>{t.more.bnBiz}</p>
+              <Link className="btn" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link></div>
           </article>
         </Rail>
       </section>

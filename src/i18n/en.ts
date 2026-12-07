@@ -133,6 +133,8 @@ const en = {
     notes: "A few words about your offer", notesPh: "Yurt camp near Tamga, 6 yurts, breakfast, 200 m to the beach", write: "Write it for me", writeNote: "AI fills the titles and descriptions. Read and correct them before sending",
   },
   more: {
+    bnPlan: "Tours, stays and transfers day by day, with the total cost.",
+    bnBiz: "Listing is free, you pay a commission only after the guest’s trip.",
     trip: "Trip",
     mapH: "Offers on the map",
     mapSub: "Choose a place to see it and what is offered there",
