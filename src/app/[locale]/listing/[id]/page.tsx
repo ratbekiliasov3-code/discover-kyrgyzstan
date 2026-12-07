@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ContactHost, UserReviews } from "@/components/ListingExtras";
+import { Money } from "@/components/Money";
+import { MapView } from "@/components/MapView";
+import { Share } from "@/components/Share";
 import { BookingBox } from "@/components/BookingBox";
 import { HeartButton } from "@/components/ListingCard";
 import { CheckBadge } from "@/components/Icons";
@@ -41,29 +45,38 @@ export default async function ListingPage({ params }: { params: Params }) {
       </div>
       <p className="rt" style={{ marginTop: 10, fontSize: 15 }}>
         <span className="star">★</span> <b>{l.rating.toFixed(1)}</b> <span className="mute">({l.reviews} {plural(locale, l.reviews, t.pl.review)})</span>
-        {" "}· {l.place[locale]}, {t.regionShort[l.region]} · {t.listing.season}: {seasonText(l, t.months, t.common.allYear)}
+        {" "}· {l.place[locale]}, {t.regionShort[l.region]}
       </p>
-      {PHOTOS[l.id] && <img className="place-photo" src={PHOTOS[l.id]} alt={l.title[locale]} />}
+      <Share title={l.title[locale]} />
       <div className="det">
         <div>
+          {PHOTOS[l.id] && <img className="det-photo" src={PHOTOS[l.id]} alt={l.title[locale]} />}
+          <dl className="quick">
+            {l.days && <div><dt>{t.trips.duration}</dt><dd>{l.days} {plural(locale, l.days, t.pl.day)}</dd></div>}
+            <div><dt>{t.listing.season}</dt><dd>{seasonText(l, t.months, t.common.allYear)}</dd></div>
+            <div><dt>{t.listing.languages}</dt><dd>{l.lang}</dd></div>
+            <div><dt>{t.trips.place}</dt><dd>{l.place[locale]}</dd></div>
+          </dl>
           <div className="vlist">
             {l.v.map((k) => <span key={k} className="vchip"><CheckBadge style={{ color: "#c98f00" }} />{t.ver[k]}</span>)}
-            <span className="vchip" style={{ background: "var(--lakebg)" }}>{t.listing.languages}: {l.lang}</span>
           </div>
           <p style={{ fontSize: 18, margin: "0 0 26px" }}>{l.desc[locale]}</p>
           <section><h2>{t.listing.included}</h2><ul className="inc">{l.inc[locale].map((i) => <li key={i}>{i}</li>)}</ul></section>
           {l.itin && (
             <section><h2>{t.listing.dayByDay}</h2>
-              <ol className="itin">{l.itin[locale].map((d, i) => <li key={i}><b>{fill(t.listing.day, { n: i + 1 })}</b><span>{d}</span></li>)}</ol></section>
+              <ol className="itin days">{l.itin[locale].map((d, i) => <li key={i}><b>{fill(t.listing.day, { n: i + 1 })}</b><span>{d}</span></li>)}</ol></section>
           )}
+          <section><h2>{t.extra.map}</h2><MapView place={l.place.en} title={l.place[locale]} /></section>
           <section><h2>{t.listing.host}</h2>
-            <div className="host"><div className="ava">{l.host[0]}</div><div><b>{l.host}</b><div className="mute" style={{ fontSize: 15 }}>{fill(t.listing.hostMeta, { n: l.reviews })}</div></div></div></section>
+            <div className="host"><div className="ava">{l.host[0]}</div><div><b>{l.host}</b><div className="mute" style={{ fontSize: 15 }}>{fill(t.listing.hostMeta, { n: l.reviews })}</div></div></div>
+            <ContactHost id={l.id} host={l.host} /></section>
           <section>
             <h2><span className="star">★</span> {l.rating.toFixed(1)} · {l.reviews} {plural(locale, l.reviews, t.pl.review)}</h2>
             <div className="kpis" style={{ marginBottom: 16 }}>
               {scores.map(([k, v]) => <div className="kpi" key={k}><span>{k}</span><b>{v.toFixed(1)}</b><div className="meter"><i style={{ width: `${(v / 5) * 100}%` }} /></div></div>)}
             </div>
             <div className="rev">
+              <UserReviews id={l.id} />
               {SAMPLE_REVIEWS.map((r, i) => (
                 <div className="panel" key={i}><b>{r.name[locale]}</b> <span className="star">★★★★★</span>
                   <div className="vr">{t.listing.verifiedBooking} · {t.months[l.season[i % l.season.length]]} 2026</div><p>{r.text[locale]}</p></div>
@@ -73,6 +86,10 @@ export default async function ListingPage({ params }: { params: Params }) {
           </section>
         </div>
         <BookingBox l={l} />
+      </div>
+      <div className="buybar">
+        <span><b><Money usd={l.price} /></b> <span className="mute">{t.units[l.unit]}</span></span>
+        <a className="btn" href="#book">{t.trips.book}</a>
       </div>
     </div>
   );

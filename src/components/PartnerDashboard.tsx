@@ -1,10 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { DEMO_PARTNER } from "./AuthForm";
+import { Modal } from "./Modal";
+import { Requests } from "./Requests";
+import { Gallery } from "./Gallery";
 import { fill, href, money, plural, formatDate } from "@/i18n";
-import { getListing, getPartnerListings } from "@/lib/api";
+import { deletePartnerListing, getListing, getPartnerListings, setPartnerStatus } from "@/lib/api";
 import { storage } from "@/lib/storage";
 import type { PartnerListing } from "@/lib/types";
 
@@ -24,6 +27,21 @@ export function PartnerDashboard() {
   const p = t.partner;
   const [closed, setClosed] = useState<Set<number>>(new Set([6, 13]));
   const [mine, setMine] = useState<PartnerListing[]>([]);
+
+  const [removing, setRemoving] = useState<PartnerListing | null>(null);
+  const [viewing, setViewing] = useState<PartnerListing | null>(null);
+  const closeView = useCallback(() => setViewing(null), []);
+  const pics = (m: PartnerListing) => m.photos.filter((x) => x.startsWith("data:"));
+  const publish = async (m: PartnerListing) => {
+    await setPartnerStatus(m.id, m.status === "live" ? "review" : "live", user!.business || user!.name);
+    setMine(await getPartnerListings());
+  };
+  const closeRemove = useCallback(() => setRemoving(null), []);
+  const remove = async () => {
+    await deletePartnerListing(removing!.id);
+    setRemoving(null);
+    setMine(await getPartnerListings());
+  };
 
   useEffect(() => {
     setClosed(new Set(storage.get<number[]>("dk-closed", [6, 13])));
@@ -67,9 +85,10 @@ export function PartnerDashboard() {
         <div><p className="mute" style={{ margin: "0 0 6px" }}>{p.sub} · {user.business || user.name}</p><h1 className="page-h">{p.title}</h1></div>
         <Link className="btn" href={href(locale, "/partner/new")}>+ {p.add}</Link>
       </div>
+      <Requests />
       <div className="kpis">
         <div className="kpi"><span>{p.kBookings}</span><b>38</b><span className="up">{p.kUp}</span></div>
-        <div className="kpi"><span>{p.kGross}</span><b>{money(9120, locale)}</b><span>38 × $240</span></div>
+        <div className="kpi"><span>{p.kGross}</span><b>{money(9120, locale)}</b><span>38 × {money(240, locale)}</span></div>
         <div className="kpi"><span>{p.kPayout}</span><b>{money(8026, locale)}</b><span>{p.kPayoutSub}</span></div>
         <div className="kpi"><span>{p.kRating}</span><b>4.9 ★</b><span>{p.kRatingSub}</span></div>
         <div className="kpi"><span>{p.kReply}</span><b>1:40</b><span>{p.kReplySub}</span></div>
@@ -119,6 +138,20 @@ export function PartnerDashboard() {
               <div className="myl" key={m.id}>
                 <div><b>{locale !== "en" && m.titleRu ? m.titleRu : m.titleEn}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[m.cat]} · {money(m.price, locale)} {t.units[m.unit]}</span></div>
                 <span className={`st ${m.status === "review" ? "rv-s" : m.status === "live" ? "ok" : "dr"}`}>{statusLabel[m.status]}</span>
+                <div className="myl-act">
+                  {pics(m).length > 0 && (
+                    <button className="myl-ph" onClick={() => setViewing(m)} aria-label={t.extra.photos}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={pics(m)[0]} alt="" /><span>{pics(m).length}</span>
+                    </button>
+                  )}
+                  {m.status !== "draft" && (
+                    <button className={m.status === "live" ? "btn ghost sm" : "btn sm"} onClick={() => publish(m)}>{m.status === "live" ? t.extra.unpublish : t.extra.publish}</button>
+                  )}
+                  {m.status === "live" && <Link className="btn ghost sm" href={href(locale, `/offer?id=${m.id}`)}>{t.extra.open}</Link>}
+                  <Link className="btn ghost sm" href={href(locale, `/partner/new?edit=${m.id}`)}>{t.trips.edit}</Link>
+                  <button className="btn ghost sm" onClick={() => setRemoving(m)}>{t.trips.remove}</button>
+                </div>
               </div>
             ))}
             {own.map((l) => (
@@ -140,6 +173,22 @@ export function PartnerDashboard() {
         </div>
       </div>
       <p className="note">{t.common.sample}</p>
+      <Modal open={!!viewing} onClose={closeView} labelledBy="vq">
+        {viewing && <>
+          <h2 id="vq" style={{ fontSize: 22, marginBottom: 12 }}>{locale !== "en" && viewing.titleRu ? viewing.titleRu : viewing.titleEn}</h2>
+          <Gallery key={viewing.id} photos={pics(viewing)} alt={t.extra.photos} />
+          <p className="mute">{viewing.place} · {money(viewing.price, locale)} {t.units[viewing.unit]}</p>
+          <button className="btn ghost" style={{ width: "100%" }} onClick={closeView}>{t.modal.close}</button>
+        </>}
+      </Modal>
+      <Modal open={!!removing} onClose={closeRemove} labelledBy="dq">
+        <h2 id="dq" style={{ fontSize: 22 }}>{t.trips.removeQ}</h2>
+        <p className="mute">{removing && (locale !== "en" && removing.titleRu ? removing.titleRu : removing.titleEn)}</p>
+        <div className="mrow">
+          <button className="btn ghost" onClick={closeRemove}>{t.modal.close}</button>
+          <button className="btn dark" onClick={remove}>{t.trips.remove}</button>
+        </div>
+      </Modal>
     </div>
   );
 }

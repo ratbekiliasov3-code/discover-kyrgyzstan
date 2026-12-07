@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
+import { Share } from "./Share";
 import { fill, href, money, plural } from "@/i18n";
 import { buildPlan } from "@/lib/planner";
 import { storage } from "@/lib/storage";
@@ -17,7 +18,7 @@ export function Planner() {
   const [booked, setBooked] = useState(false);
 
   useEffect(() => setP(storage.get("dk-plan", START)), []);
-  useEffect(() => storage.set("dk-plan", p), [p]);
+  useEffect(() => { storage.set("dk-plan", p); }, [p]);
 
   const plan = useMemo(() => buildPlan(p.days, p.tags, p.guests, locale, t), [p, locale, t]);
   const pp = plan.total / p.guests, ratio = pp / Math.max(1, p.budget);
@@ -71,6 +72,7 @@ export function Planner() {
             <button className="btn" onClick={() => setBooked(true)}>{fill(t.planner.book, { sum: money(plan.total, locale) })}</button>
             <Link className="btn ghost" href={href(locale, "/explore")}>{t.planner.swap}</Link>
           </div>
+          <Share title={`${fill(t.planner.wholeTrip, { n: p.days })}: ${[...new Set(plan.days.map((d) => d.place))].join(", ")} · ${money(plan.total, locale)}`} />
         </div>
       </div>
       <Modal open={booked} onClose={() => setBooked(false)} labelledBy="pmt">

@@ -9,10 +9,14 @@ export const storage = {
       return fallback;
     }
   },
-  set(key: string, value: unknown) {
+  /** false when the browser refused to save (quota, private mode) */
+  set(key: string, value: unknown): boolean {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
+      return true;
+    } catch {
+      return false;
+    }
   },
   remove(key: string) {
     try {

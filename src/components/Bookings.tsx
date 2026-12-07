@@ -1,0 +1,108 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useApp } from "./Providers";
+import { Modal } from "./Modal";
+import { formatDate, href, listingPath, money, plural } from "@/i18n";
+import { cancelBooking, createReview, getBookings, getListing, getReviews } from "@/lib/api";
+import type { Booking } from "@/lib/types";
+
+export function Bookings() {
+  const { locale, t, user, ready } = useApp();
+  const s = t.trips;
+  const [list, setList] = useState<Booking[] | null>(null);
+  const [reviewed, setReviewed] = useState<Set<string>>(new Set());
+  const [cancelling, setCancelling] = useState<Booking | null>(null);
+  const [reviewing, setReviewing] = useState<Booking | null>(null);
+  const [rating, setRating] = useState(5);
+  const [text, setText] = useState("");
+  const [tried, setTried] = useState(false);
+
+  const load = useCallback(async () => {
+    setList(await getBookings(user?.email));
+    setReviewed(new Set((await getReviews()).map((r) => r.code)));
+  }, [user]);
+  useEffect(() => { if (ready) load(); }, [ready, load]);
+
+  const closeCancel = useCallback(() => setCancelling(null), []);
+  const closeReview = useCallback(() => setReviewing(null), []);
+  const openReview = (b: Booking) => { setRating(5); setText(""); setTried(false); setReviewing(b); };
+
+  const confirmCancel = async () => {
+    await cancelBooking(cancelling!.code);
+    setCancelling(null);
+    load();
+  };
+  const publish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (text.trim().length < 10) { setTried(true); return; }
+    const b = reviewing!;
+    await createReview({ code: b.code, listingId: b.listingId, name: user?.name || "—", rating, text: text.trim(), createdAt: new Date().toISOString() });
+    setReviewing(null);
+    load();
+  };
+
+  if (!list) return <div className="wrap band" style={{ minHeight: "60vh" }} />;
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  return (
+    <div className="wrap band" style={{ paddingTop: 28 }}>
+      <div className="sh"><div><h1 className="page-h">{s.title}</h1><p className="mute">{s.sub}</p></div></div>
+      {list.length === 0 && (
+        <div className="empty"><h3>{s.emptyH}</h3><p className="mute">{s.emptyP}</p>
+          <Link className="btn ghost" href={href(locale, "/explore")}>{t.explore.toExplore}</Link></div>
+      )}
+      <div className="trips">
+        {list.map((b) => {
+          const l = getListing(b.listingId);
+          if (!l) return null;
+          const state = b.status === "confirmed" && b.date < today ? "done" : b.status;
+          return (
+            <article className="trip" key={b.code}>
+              <div>
+                <span className={`st ${state === "done" || state === "confirmed" ? "ok" : state === "sent" ? "pd" : "dr"}`}>{state === "confirmed" || state === "declined" ? t.extra[state] : s[state]}</span>
+                <h2><Link href={href(locale, listingPath(l.id))}>{l.title[locale]}</Link></h2>
+                <p className="mute">{formatDate(b.date, locale)} · {b.travellers} {plural(locale, b.travellers, t.pl.traveller)} · {b.code}</p>
+              </div>
+              <div className="trip-end">
+                <b>{money(b.total, locale)}</b>
+                {(state === "sent" || state === "confirmed") && <button className="btn ghost sm" onClick={() => setCancelling(b)}>{s.cancel}</button>}
+                {state === "done" && (reviewed.has(b.code) ? <span className="mute">{s.reviewed}</span>
+                  : <button className="btn sm" onClick={() => openReview(b)}>{s.review}</button>)}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <Modal open={!!cancelling} onClose={closeCancel} labelledBy="cq">
+        <h2 id="cq" style={{ fontSize: 22 }}>{s.cancelQ}</h2>
+        <p className="mute">{cancelling && getListing(cancelling.listingId)?.title[locale]}</p>
+        <div className="mrow">
+          <button className="btn ghost" onClick={closeCancel}>{s.keep}</button>
+          <button className="btn dark" onClick={confirmCancel}>{s.cancel}</button>
+        </div>
+      </Modal>
+
+      <Modal open={!!reviewing} onClose={closeReview} labelledBy="rq">
+        <form onSubmit={publish} className="mform">
+          <h2 id="rq" style={{ fontSize: 22 }}>{s.review}</h2>
+          <p className="mute" style={{ margin: 0 }}>{reviewing && getListing(reviewing.listingId)?.title[locale]}</p>
+          <fieldset className="fs stars"><legend>{s.rating}</legend>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button type="button" key={n} aria-label={`${s.rating}: ${n}`} aria-pressed={n === rating} className={n <= rating ? "on" : ""} onClick={() => setRating(n)}>★</button>
+            ))}
+          </fieldset>
+          <label className="in" data-err={tried && text.trim().length < 10}><span>{s.reviewText}</span>
+            <textarea value={text} onChange={(e) => setText(e.target.value)} />
+            {tried && text.trim().length < 10 && <span className="err">{s.reviewShort}</span>}</label>
+          <div className="mrow">
+            <button type="button" className="btn ghost" onClick={closeReview}>{t.modal.close}</button>
+            <button className="btn">{s.publish}</button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

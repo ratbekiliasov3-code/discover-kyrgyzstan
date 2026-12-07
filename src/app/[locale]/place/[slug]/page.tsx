@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MapView } from "@/components/MapView";
 import { ListingCard } from "@/components/ListingCard";
 import { LOCALES, getDict, href, isLocale } from "@/i18n";
 import { getListing } from "@/lib/api";
@@ -44,6 +45,11 @@ export default async function PlacePage({ params }: Props) {
       <section>
         <h2>{t.place.todo}</h2>
         <ul className="inc">{p.todo[locale].map((x) => <li key={x}>{x}</li>)}</ul>
+      </section>
+
+      <section>
+        <h2>{t.extra.map}</h2>
+        <MapView place={p.name.en} title={p.name[locale]} />
       </section>
 
       <section>

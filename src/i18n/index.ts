@@ -31,8 +31,20 @@ export function plural(locale: Locale, n: number, forms: string[]) {
   return n === 1 ? forms[0] : forms[1];
 }
 
-export const money = (n: number, locale: Locale) =>
-  "$" + Math.round(n).toLocaleString(locale === "en" ? "en-US" : "ru-RU").replace(/ /g, " ");
+export type Currency = "USD" | "KGS";
+/** Approximate rate for the prototype. Take it from the server in production. */
+export const KGS_PER_USD = 87.5;
+let currency: Currency = "USD";
+export const setMoneyCurrency = (c: Currency) => { currency = c; };
+
+/** Prices are stored in USD and converted only for display. */
+export const money = (n: number, locale: Locale) => {
+  const num = Math.round(currency === "KGS" ? n * KGS_PER_USD : n).toLocaleString(locale === "en" ? "en-US" : "ru-RU");
+  return currency === "KGS" ? `${num}\u00a0${locale === "en" ? "KGS" : "сом"}` : "$" + num;
+};
+
+/** Partner offers have no prebuilt page, so they use a query address. */
+export const listingPath = (id: string) => (id.startsWith("p-") ? `/offer?id=${id}` : `/listing/${id}`);
 
 /** Build a locale-prefixed path. */
 export const href = (locale: Locale, path = "") => `/${locale}${path.startsWith("/") || path === "" ? path : "/" + path}`;

@@ -5,13 +5,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./Providers";
 import { ListingCard } from "./ListingCard";
 import { fill, href, money, plural } from "@/i18n";
-import { getListings } from "@/lib/api";
-import type { Category, Region } from "@/lib/types";
+import { getListings, getPublished } from "@/lib/api";
+import type { Category, Listing, Region } from "@/lib/types";
 
 const CATS: ("all" | Category)[] = ["all", "tour", "stay", "guide", "transfer", "exp"];
 const REGS: ("all" | Region)[] = ["all", "issyk-kul", "naryn", "jalal-abad", "chuy"];
 type Sort = "rec" | "rate" | "low" | "high";
-const DEFAULT = { cat: "all", region: "all", max: 400, rating: 0, verified: false, q: "", sort: "rec" as Sort };
+const DEFAULT = { cat: "all", region: "all", max: 400, rating: 0, verified: false, month: -1, q: "", sort: "rec" as Sort };
 
 export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const { locale, t, saved, ready } = useApp();
@@ -19,6 +19,8 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const router = useRouter();
   const [f, setF] = useState(DEFAULT);
   const [open, setOpen] = useState(false);
+  const [published, setPublished] = useState<Listing[]>([]);
+  useEffect(() => setPublished(getPublished()), []);
 
   // Filters arrive in the URL from the home search, footer and destination tiles.
   useEffect(() => {
@@ -35,15 +37,15 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
 
   const results = useMemo(() => {
     const q = f.q.trim().toLowerCase();
-    const score = (x: { rating: number; reviews: number }) => x.rating * Math.log(x.reviews);
+    const score = (x: { rating: number; reviews: number }) => (x.reviews ? x.rating * Math.log(x.reviews) : Number.MAX_SAFE_INTEGER); // new offers go first
     const sorters: Record<Sort, (a: ReturnType<typeof getListings>[number], b: ReturnType<typeof getListings>[number]) => number> = {
       rec: (a, b) => score(b) - score(a), rate: (a, b) => b.rating - a.rating, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price,
     };
-    return getListings()
-      .filter((x) => (f.cat === "all" || x.cat === f.cat) && (f.region === "all" || x.region === f.region) && x.price <= f.max && x.rating >= f.rating && (!f.verified || x.v.length >= 2) && (!savedOnly || saved.has(x.id)))
+    return [...published, ...getListings()]
+      .filter((x) => (f.cat === "all" || x.cat === f.cat) && (f.region === "all" || x.region === f.region) && (f.max >= DEFAULT.max || x.price <= f.max) && x.rating >= f.rating && (!f.verified || x.v.length >= 2) && (!savedOnly || saved.has(x.id)) && (f.month < 0 || x.season.includes(f.month)))
       .filter((x) => !q || [x.title.en, x.title.ru, x.title.ky, x.place.en, x.place.ru, x.place.ky, x.desc[locale], x.host].join(" ").toLowerCase().includes(q))
       .sort(sorters[f.sort]);
-  }, [f, savedOnly, saved, locale]);
+  }, [f, savedOnly, saved, locale, published]);
 
   return (
     <div className="wrap band" style={{ paddingTop: 28 }}>
@@ -66,6 +68,11 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
           <fieldset className="fs"><legend><h3>{t.explore.region}</h3></legend>
             {REGS.map((r) => <label key={r} className="chk"><input type="radio" name="reg" checked={f.region === r} onChange={() => set("region", r)} />{t.regions[r]}</label>)}
           </fieldset>
+          <div><h3><label htmlFor="month">{t.extra.month}</label></h3>
+            <select id="month" className="msel" value={f.month} onChange={(e) => set("month", +e.target.value)}>
+              <option value={-1}>{t.explore.any}</option>
+              {t.months.map((m, i) => <option key={m} value={i}>{m}</option>)}
+            </select></div>
           <div><h3><label htmlFor="max">{t.explore.maxPrice}: {money(f.max, locale)}</label></h3>
             <input id="max" type="range" min={20} max={400} step={10} value={f.max} onChange={(e) => set("max", +e.target.value)} /></div>
           <fieldset className="fs"><legend><h3>{t.explore.rating}</h3></legend>

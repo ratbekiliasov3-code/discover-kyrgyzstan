@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useApp } from "./Providers";
 import { href } from "@/i18n";
+import { LEGAL, LEGAL_DOCS } from "@/lib/legal";
 import type { Category, Region } from "@/lib/types";
 
 export function Footer() {
@@ -28,6 +29,9 @@ export function Footer() {
           <li><Link href={href(locale, "/partner")}>{t.home.bizDash}</Link></li>
           <li><Link href={href(locale, "/#trust")}>{t.footer.how}</Link></li>
         </ul></div>
+      </div>
+      <div className="wrap ft-legal">
+        {LEGAL_DOCS.map((d) => <Link key={d} href={href(locale, `/legal/${d}`)}>{LEGAL[d].title[locale]}</Link>)}
       </div>
       <div className="wrap fb"><span>© 2026 Discover Kyrgyzstan · {t.footer.proto}</span><span>{t.footer.prices}</span></div>
     </footer>

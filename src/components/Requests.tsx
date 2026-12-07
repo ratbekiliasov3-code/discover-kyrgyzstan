@@ -1,0 +1,64 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { useApp } from "./Providers";
+import { formatDate, money, plural } from "@/i18n";
+import { answerBooking, getListing, getRequests, replyMessage } from "@/lib/api";
+import type { Booking, Message } from "@/lib/types";
+
+/** Booking requests and questions from travellers. */
+export function Requests() {
+  const { locale, t } = useApp();
+  const x = t.extra;
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  const load = useCallback(() => getRequests().then((r) => { setBookings(r.bookings); setMessages(r.messages); }), []);
+  useEffect(() => { load(); }, [load]);
+
+  const threads = new Map<string, Message[]>();
+  messages.forEach((m) => { const k = `${m.listingId}|${m.email}`; threads.set(k, [...(threads.get(k) ?? []), m]); });
+
+  const answer = async (code: string, status: "confirmed" | "declined") => { await answerBooking(code, status); load(); };
+  const reply = async (e: React.FormEvent, key: string) => {
+    e.preventDefault();
+    const text = drafts[key]?.trim();
+    if (!text) return;
+    const [listingId, email] = key.split("|");
+    await replyMessage(listingId, email, text);
+    setDrafts((d) => ({ ...d, [key]: "" }));
+    load();
+  };
+
+  return (
+    <div className="panel reqs">
+      <h3>{x.requests}</h3>
+      {!bookings.length && !threads.size && <p className="mute">{x.noRequests}</p>}
+      {bookings.map((b) => (
+        <div className="req" key={b.code}>
+          <div>
+            <b>{getListing(b.listingId)?.title[locale]}</b>
+            <span className="mute">{b.name || x.guest} · {formatDate(b.date, locale)} · {b.travellers} {plural(locale, b.travellers, t.pl.traveller)} · {money(b.total, locale)}</span>
+          </div>
+          {b.status === "sent" ? (
+            <div className="req-act">
+              <button className="btn sm" onClick={() => answer(b.code, "confirmed")}>{x.confirm}</button>
+              <button className="btn ghost sm" onClick={() => answer(b.code, "declined")}>{x.decline}</button>
+            </div>
+          ) : <span className={`st ${b.status === "confirmed" ? "ok" : "dr"}`}>{b.status === "cancelled" ? t.trips.cancelled : x[b.status]}</span>}
+        </div>
+      ))}
+      {[...threads].map(([key, list]) => (
+        <div className="thread" key={key}>
+          <b>{getListing(list[0].listingId)?.title[locale]}</b> <span className="mute">{list[0].email || x.guest}</span>
+          <ul className="msgs">{list.map((m) => <li key={m.createdAt} className={m.fromHost ? "host-m" : ""}>{m.text}</li>)}</ul>
+          <form onSubmit={(e) => reply(e, key)}>
+            <label className="in"><span className="sr">{x.reply}</span>
+              <input value={drafts[key] ?? ""} placeholder={x.reply} onChange={(e) => setDrafts((d) => ({ ...d, [key]: e.target.value }))} /></label>
+            <button className="btn sm">{t.trips.send}</button>
+          </form>
+        </div>
+      ))}
+    </div>
+  );
+}

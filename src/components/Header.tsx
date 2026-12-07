@@ -3,13 +3,35 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "./Providers";
-import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, UserI } from "./Icons";
+import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, TripI, UserI } from "./Icons";
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp"];
 
 type Sync = (q: string, region: string) => void;
+
+/** Phone only: the main sections stay within thumb reach. */
+function BottomNav({ rest }: { rest: string }) {
+  const { locale, t, saved, ready } = useApp();
+  const items: [string, string, React.ReactNode][] = [
+    ["/explore", t.nav.explore, <AllI key="i" />],
+    ["/planner", t.nav.planner, <RouteI key="i" />],
+    ["/bookings", t.nav.tripsShort, <TripI key="i" />],
+    ["/saved", t.nav.saved, <HeartI key="i" />],
+    ["/partner", t.nav.business, <BizI key="i" />],
+  ];
+  return (
+    <nav className="bnav" aria-label="Main">
+      {items.map(([to, label, icon]) => (
+        <Link key={to} href={href(locale, to)} aria-current={rest === to || rest.startsWith(to + "/") ? "page" : undefined}>
+          {icon}<span>{label}</span>
+          {to === "/saved" && ready && saved.size > 0 && <i className="savedn">{saved.size}</i>}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
   const { locale, t } = useApp();
@@ -20,14 +42,15 @@ function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
   useEffect(() => { onParams(sp.get("q") || "", sp.get("region") || "all"); }, [sp, onParams]);
   const is = (p: string) => (rest === p || rest.startsWith(p + "/") ? "page" : undefined);
   const tab = (key: string, label: string, to: string, icon: React.ReactNode, on: boolean) => (
-    <Link key={key} href={href(locale, to)} className="tab" aria-current={on ? "page" : undefined}>{icon}<span>{label}</span></Link>
+    <Link key={key} href={href(locale, to)} className={key === "plan" || key === "trips" || key === "biz" ? "tab sec" : "tab"} aria-current={on ? "page" : undefined}>{icon}<span>{label}</span></Link>
   );
   return (
     <nav className="tabs" aria-label="Main">
       {tab("all", t.home.everything, "/explore", <AllI />, onExplore && !cat)}
       {CATS.map((c) => tab(c, t.catsPlural[c], `/explore?cat=${c}`, <CatIcon cat={c} />, onExplore && cat === c))}
-      <span className="tabs-sep" aria-hidden="true" />
+      <span className="tabs-sep sec" aria-hidden="true" />
       {tab("plan", t.nav.planner, "/planner", <RouteI />, !!is("/planner"))}
+      {tab("trips", t.nav.bookings, "/bookings", <TripI />, !!is("/bookings"))}
       {tab("biz", t.nav.business, "/partner", <BizI />, !!is("/partner"))}
       <Link className="filt" href={href(locale, "/explore")}><FilterI />{t.explore.filters}</Link>
     </nav>
@@ -35,7 +58,7 @@ function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
 }
 
 export function Header() {
-  const { locale, t, saved, user, ready, signOut } = useApp();
+  const { locale, t, saved, user, ready, signOut, currency, setCurrency } = useApp();
   const path = usePathname() || "/";
   const router = useRouter();
   const rest = path.replace(/^\/(en|ru|ky)(?=\/|$)/, "");
@@ -51,6 +74,7 @@ export function Header() {
   };
 
   return (
+    <>
     <header className="site">
       <div className="wrap hd">
         <Link className="logo" href={href(locale)} aria-label="Discover Kyrgyzstan">
@@ -76,6 +100,10 @@ export function Header() {
               {LOCALES.map((l) => <option key={l} value={l} title={LOCALE_NAMES[l]}>{l.toUpperCase()}</option>)}
             </select>
           </span>
+          <label className="sr" htmlFor="cur">{t.extra.currency}</label>
+          <select id="cur" className="cur" value={currency} onChange={(e) => setCurrency(e.target.value as "USD" | "KGS")}>
+            <option value="USD">USD</option><option value="KGS">KGS</option>
+          </select>
           <Link className="ibtn" href={href(locale, "/saved")} aria-label={t.nav.saved}>
             <HeartI />{ready && saved.size > 0 && <span className="savedn">{saved.size}</span>}
           </Link>
@@ -92,5 +120,7 @@ export function Header() {
       </div>
       <div className="wrap tabs-w"><Suspense fallback={null}><Tabs rest={rest} onParams={sync} /></Suspense></div>
     </header>
+    <BottomNav rest={rest} />
+    </>
   );
 }

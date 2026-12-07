@@ -562,3 +562,139 @@ input[type=range]{accent-color:var(--lake)}
 .dest-i{overflow:hidden}
 .dest-photo{display:block;flex:none;width:calc(100% + 48px);max-width:none;height:200px;object-fit:cover;margin:-24px -24px 16px}
 .dest-i .dfoot{margin-top:auto;padding-top:16px}
+
+/* my trips, host messages, reviews, offer actions */
+.trips{display:grid;gap:12px;max-width:860px}
+.trip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border:1px solid var(--line);border-radius:20px;padding:20px}
+.trip h2{font-size:20px;line-height:1.25;margin:8px 0 4px}
+.trip h2 a{text-decoration:none}.trip h2 a:hover{text-decoration:underline}
+.trip p{margin:0}
+.trip-end{display:flex;align-items:center;gap:16px;margin-left:auto}
+.trip-end b{font-size:20px}
+.mform{display:grid;gap:16px}
+.mrow{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stars legend{font-weight:600;font-size:15px}
+.stars button{width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--line);cursor:pointer}
+.stars button.on{color:#f6b51e}
+.msgs{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.msgs li{background:var(--card);border-radius:14px;padding:12px 16px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msgs small{display:block;color:var(--mute);margin-top:4px}
+.myl-act{grid-column:1/-1;display:flex;gap:8px}
+.thumb-n{display:grid;place-items:center;width:100%;height:100%;padding:8px;font-size:12px;overflow-wrap:anywhere;text-align:center;background:var(--card)}
+
+/* home banner: photo beside the headline */
+.bn-photo{position:absolute;top:0;right:0;width:54%;height:100%;object-fit:cover}
+.bn-valley .bn-t{max-width:46%;justify-content:center}
+@media (max-width:760px){
+.bn-valley.bn-i{height:auto;min-height:420px;display:flex;flex-direction:column}
+.bn-photo{position:static;flex:none;width:100%;height:180px}
+.bn-valley .bn-t{position:static;max-width:100%;flex:1}
+}
+
+/* offer page */
+.det{margin-top:20px}
+.det-photo{display:block;width:100%;height:clamp(220px,34vw,440px);object-fit:cover;border-radius:20px;margin-bottom:16px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+.quick div{background:var(--card);border-radius:14px;padding:12px 16px}
+.quick dt{font-size:13px;color:var(--mute)}
+.quick dd{margin:4px 0 0;font-weight:500}
+.itin.days{counter-reset:none}
+.itin.days li{position:relative;grid-template-columns:minmax(0,1fr);gap:4px;padding:0 0 20px 28px}
+.itin.days li::before{content:"";position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--lake)}
+.itin.days li:not(:last-child)::after{content:"";position:absolute;left:5px;top:20px;bottom:0;width:2px;background:var(--line)}
+#book{scroll-margin-top:200px}
+.buybar,.bnav{display:none}
+
+@media (max-width:760px){
+/* bottom menu */
+.tabs .sec,.hd .ibtn{display:none}
+.bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.bnav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;font-size:11px;text-decoration:none;color:var(--mute);white-space:nowrap}
+.bnav a[aria-current=page]{color:var(--ink);font-weight:600}
+.bnav svg{width:22px;height:22px}
+.bnav .savedn{position:absolute;top:0;left:calc(50% + 6px);right:auto;font-style:normal}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+/* price stays visible on the offer page */
+.buybar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));z-index:25;background:var(--bg);border-top:1px solid var(--line);padding:8px 16px}
+.buybar b{font-size:20px}
+body:has(.buybar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+/* compact cards */
+.card{padding:16px}
+.card-photo{margin:-16px -16px 12px;aspect-ratio:2/1}
+.card .badge{margin-bottom:8px}
+.cb h3{font-size:17px;margin:4px 0 8px}
+.card .cb .rt{margin-bottom:8px}
+.pr{padding-top:8px}
+.grid{gap:12px}
+.dest-photo{height:140px}
+}
+
+/* home banner: full photo, headline top left over a darkened side */
+.bn-photo{width:100%;left:0}
+.bn-valley::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,20,18,.82) 0%,rgba(8,20,18,.62) 38%,rgba(8,20,18,0) 72%)}
+.bn-valley .bn-t{z-index:1;max-width:34em;justify-content:flex-start;padding-top:40px;color:#fff}
+@media (max-width:760px){
+.bn-valley.bn-i{display:block;min-height:420px;height:420px}
+.bn-photo{position:absolute;width:100%;height:100%}
+.bn-valley::after{background:linear-gradient(180deg,rgba(8,20,18,.82) 0%,rgba(8,20,18,.6) 55%,rgba(8,20,18,.1) 100%)}
+.bn-valley .bn-t{position:absolute;inset:0;padding:24px}
+}
+.bn-photo{object-position:50% 46%}
+
+/* currency, month, map, share, requests, legal */
+.cur{border:0;background:none;font-weight:500;font-size:16px;min-height:44px;cursor:pointer}
+.msel{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 12px;background:var(--surf);font-size:16px}
+.map{display:block;width:100%;height:320px;border:1px solid var(--line);border-radius:20px}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.reqs{margin-bottom:20px}
+.req{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.req b{display:block}.req .mute{font-size:14px}
+.req-act{display:flex;gap:8px}
+.thread{padding:12px 0;border-top:1px solid var(--line)}
+.thread form{display:flex;gap:8px;margin-top:8px}
+.thread form .in{flex:1}
+.msgs li.host-m{background:var(--lakebg)}
+.legal{max-width:760px}
+.legal section{margin-top:28px}
+.legal h2{font-size:20px;margin-bottom:8px}
+.ft-legal{display:flex;flex-wrap:wrap;gap:8px 24px;padding-bottom:16px;font-size:14px}
+@media (max-width:760px){.hd-end .cur{font-size:14px}.map{height:240px}}
+.reqs h3{margin-bottom:12px}
+@media (max-width:760px){
+.logo{font-size:16px}
+.hd .who .ava{display:none}
+.hd .who .btn.sm{padding:0 12px;min-height:44px;font-size:14px}
+.bnav a{min-width:0;font-size:10px;letter-spacing:-.01em}
+.bnav a span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+}
+/* long Kyrgyz words and som prices must not widen the planner */
+.day>div{min-width:0}
+.it>span:first-child{min-width:0;overflow-wrap:anywhere}
+.it>.nowrap{flex:none}
+
+/* destination tiles: the photo fills the tile, text sits on its darkened bottom */
+.dest-i{position:relative;isolation:isolate;justify-content:flex-end;min-height:clamp(320px,28vw,380px);color:#fff;background:#123a35}
+.dest-i .dest-photo{position:absolute;inset:0;width:100%;height:100%;margin:0;z-index:-2}
+.dest-i::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,20,18,0) 50%,rgba(8,20,18,.45) 70%,rgba(8,20,18,.82) 100%)}
+.dest-i .dd{color:rgba(255,255,255,.85)}
+.dest-i .dfoot{margin-top:0;color:#fff}
+.dest-i .go{background:#fff;color:#0e1a18;width:48px;height:48px}
+@media (max-width:760px){.dest-i{min-height:300px}}
+/* seven-plus tabs must fit next to the filter button on laptop widths */
+@media (min-width:761px) and (max-width:1360px){.tabs{gap:16px}.tabs .tab{padding-inline:2px;font-size:14px}.filt{padding:0 12px;font-size:14px}}
+.dest-i h3,.dest-i .dd,.dest-i .dfoot{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+
+/* partner photos */
+.pgal-main{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.pgal-row{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
+.pgal-row button{flex:0 0 64px;height:48px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:none;cursor:pointer}
+.pgal-row button[aria-pressed=true]{border-color:var(--lake)}
+.pgal-row img{width:100%;height:100%;object-fit:cover;display:block}
+.myl-act{align-items:center}
+.myl-ph{position:relative;width:64px;height:48px;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer}
+.myl-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.myl-ph span{position:absolute;right:4px;bottom:4px;background:rgba(8,20,18,.75);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
+
+.myl-act{flex-wrap:wrap}
+.det .pgal{margin-bottom:16px}
+.det .pgal-main{aspect-ratio:16/10}

@@ -1,8 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
-import { fill, money, plural, formatDate } from "@/i18n";
+import { fill, href, money, plural, formatDate } from "@/i18n";
 import { createBooking } from "@/lib/api";
 import { seasonText } from "@/lib/data";
 import type { Listing } from "@/lib/types";
@@ -19,7 +20,7 @@ function firstDate(l: Listing) {
 
 
 export function BookingBox({ l }: { l: Listing }) {
-  const { locale, t } = useApp();
+  const { locale, t, user } = useApp();
   const multi = l.unit === "per_night" || l.unit === "per_day";
   const [date, setDate] = useState("");
   const [n, setN] = useState(l.unit === "per_night" ? 2 : 1);
@@ -41,7 +42,7 @@ export function BookingBox({ l }: { l: Listing }) {
 
   const reserve = async () => {
     setBusy(true);
-    const r = await createBooking({ listingId: l.id, date, travellers: g, quantity: qty, total });
+    const r = await createBooking({ listingId: l.id, date, travellers: g, quantity: qty, total }, user?.email, user?.name);
     setBusy(false);
     setDone(r.code);
   };
@@ -55,19 +56,19 @@ export function BookingBox({ l }: { l: Listing }) {
   );
 
   return (
-    <aside className="book">
+    <aside className="book" id="book">
       <div className="price"><b>{money(l.price, locale)}</b> <span className="mute">{t.units[l.unit]}</span></div>
       <div className="fld"><label htmlFor="bd">{l.cat === "stay" ? t.listing.checkin : t.listing.date}</label>
-        <input id="bd" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+        <input id="bd" type="date" min={iso(new Date())} value={date} onChange={(e) => setDate(e.target.value)} /></div>
       {multi && <div className="fld"><label htmlFor="bn">{l.unit === "per_night" ? t.listing.nights : t.listing.days}</label>{stepper("bn", n, setN, 30)}</div>}
       <div className="fld"><label htmlFor="bg">{t.listing.travellers}</label>{stepper("bg", g, setG, 12)}</div>
       {offSeason && <p className="warn">{fill(t.listing.outside, { m: t.months[month], s: seasonText(l, t.months, t.common.allYear) })}</p>}
       <ul className="sum">
         <li><span>{label}</span><span className="nowrap">{money(total, locale)}</span></li>
-        <li><span>{t.listing.bookingFee}</span><span>$0</span></li>
+        <li><span>{t.listing.bookingFee}</span><span>{money(0, locale)}</span></li>
         <li className="tot"><span>{t.common.total}</span><span className="nowrap">{money(total, locale)}</span></li>
       </ul>
-      <button className="btn" onClick={reserve} disabled={busy || !date}>{busy ? "…" : t.listing.reserve}</button>
+      <button className="btn" onClick={reserve} disabled={busy || !date || date < iso(new Date())}>{busy ? "…" : t.listing.reserve}</button>
       <p className="fine">{t.listing.fine}</p>
 
       <Modal open={!!done} onClose={() => setDone(null)} labelledBy="mt">
@@ -83,6 +84,7 @@ export function BookingBox({ l }: { l: Listing }) {
         <p className="mute" style={{ fontSize: 15 }}>{t.modal.confirm}</p>
         <p className="proto">{t.modal.proto}</p>
         <button className="btn" style={{ width: "100%", marginTop: 16 }} onClick={() => setDone(null)}>{t.modal.done}</button>
+        <Link className="btn ghost" style={{ width: "100%", marginTop: 8 }} href={href(locale, "/bookings")}>{t.trips.title}</Link>
       </Modal>
     </aside>
   );

@@ -52,3 +52,9 @@ export const RouteI = ui(<><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6"
 export const BizI = ui(<><rect x="4" y="8" width="16" height="11" rx="2" /><path d="M9 8V6a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 6v2M4 13h16" /></>);
 export const ArrowI = ui(<path d="M5 12h14M13 6l6 6-6 6" />);
 export const PinI = ui(<><path d="M12 21s-6.5-5.5-6.5-11a6.5 6.5 0 0113 0c0 5.5-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>);
+
+export const TripI = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" />
+  </svg>
+);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Money } from "@/components/Money";
 import { ListingCard } from "@/components/ListingCard";
 import { CatIcon } from "@/components/Icons";
 import { Rail } from "@/components/Rail";
@@ -7,7 +8,7 @@ import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
 import { buildPlan } from "@/lib/planner";
-import { fill, getDict, href, isLocale, money, plural } from "@/i18n";
+import { fill, getDict, href, isLocale, plural } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -24,6 +25,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="wrap bn-w">
         <Rail className="bn" label={t.home.h1}>
           <article className="bn-i bn-valley" role="listitem">
+            {PHOTOS["ala-kul"] && <img className="bn-photo" src={PHOTOS["ala-kul"]} alt="" />}
             <div className="bn-t"><h1>{t.home.h1}</h1><p>{t.home.sub}</p>
               <Link className="btn" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link></div>
           </article>
@@ -89,7 +91,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             {plan.days.slice(0, 4).map((d, i) => (
               <div className="it" key={i}><span><span className="k">{fill(t.listing.day, { n: i + 1 })} · {d.place}</span>{(d.items.find((x) => !x.stay) ?? d.items[0]).name}</span></div>
             ))}
-            <div className="it"><b>{fill(t.home.totalFor, { n: `2 ${plural(locale, 2, t.pl.traveller)}` })}</b><b className="nowrap">{money(plan.total, locale)}</b></div>
+            <div className="it"><b>{fill(t.home.totalFor, { n: `2 ${plural(locale, 2, t.pl.traveller)}` })}</b><b className="nowrap"><Money usd={plan.total} /></b></div>
           </div>
         </div>
       </section>

@@ -13,6 +13,17 @@ Types refer to `src/lib/types.ts`. Prices are USD integers.
 | GET | `/me` | — | `User` | session restore |
 | POST | `/bookings` | `{listingId, date, travellers, quantity, total}` | `{code}` | booking box |
 | POST | `/planner` | `{days, travellers, budget, interests[]}` | `{days: PlanDay[], total}` | trip planner (AI) |
+| GET | `/bookings` | — | `Booking[]` | my trips |
+| POST | `/bookings/:code/cancel` | — | `204` | my trips |
+| POST | `/bookings/:code/review` | `Review` | `204` | my trips |
+| GET | `/listings/:id/reviews`, `/me/reviews` | — | `Review[]` | offer page, my trips |
+| GET, POST | `/listings/:id/messages` | `{text}` | `Message[]`, `Message` | offer page |
+| PUT | `/partner/listings/:id` | fields of `ListingDraft` + `status` | `PartnerListing` | edit offer |
+| DELETE | `/partner/listings/:id` | — | `204` | dashboard |
+| GET | `/partner/requests` | — | `{bookings, messages}` | dashboard requests |
+| POST | `/partner/bookings/:code` | `{status}` | `204` | confirm or decline |
+| POST | `/partner/messages` | `{listingId, email, text}` | `204` | reply |
+| POST | `/partner/listings/:id/status` | `{status}` | `204` | publish (moderator only) |
 | GET | `/partner/listings` | — | `PartnerListing[]` | dashboard |
 | POST | `/partner/listings` | multipart: fields of `ListingDraft` + `photos[]` + `docs[id|registration|licence|insurance]` + `status` | `PartnerListing` | add-offer form |
 | GET | `/partner/stats?month=` | — | KPIs, monthly bookings | dashboard |

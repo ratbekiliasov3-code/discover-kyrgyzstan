@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./Providers";
 import { CatIcon, CheckBadge, Upload } from "./Icons";
 import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money } from "@/i18n";
-import { createPartnerListing } from "@/lib/api";
+import { createPartnerListing, getPartnerListings, updatePartnerListing } from "@/lib/api";
+import { shrinkImage } from "@/lib/image";
 import type { Category, ListingDraft, Region, Unit } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp"];
@@ -38,11 +40,25 @@ export function ListingForm() {
   const [sent, setSent] = useState<"review" | "draft" | null>(null);
   const [over, setOver] = useState(false);
   const top = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const editId = useSearchParams().get("edit");
+  const [editing, setEditing] = useState<string | null>(null);
 
-  // Release preview URLs when the page closes.
-  const photosRef = useRef(photos);
-  photosRef.current = photos;
-  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url)), []);
+  useEffect(() => {
+    if (!editId) { setEditing(null); return; }
+    getPartnerListings().then((all) => {
+      const found = all.find((x) => x.id === editId);
+      if (!found) return;
+      const { id, status: _s, createdAt: _c, ...draft } = found;
+      setD(draft);
+      // Offers saved earlier kept only the file name.
+      setPhotos(draft.photos.map((x, i) => (x.startsWith("data:") ? { name: `${i + 1}.jpg`, url: x } : { name: x, url: "" })));
+      setEditing(id);
+      setMaxSeen(5);
+    });
+  }, [editId]);
+
+  const [full, setFull] = useState(false);
 
   const set = <K extends keyof ListingDraft>(k: K, v: ListingDraft[K]) => setD((p) => ({ ...p, [k]: v }));
   const docRequired = (k: DocKey) => k === "id" || (k === "registration" && d.cat !== "guide") || (k === "licence" && d.cat === "tour");
@@ -81,19 +97,35 @@ export function ListingForm() {
     go(step + 1);
   };
 
-  const addFiles = (files: FileList | null) => {
+  const addFiles = async (files: FileList | null) => {
     if (!files) return;
     const ok = [...files].filter((x) => /^image\/(jpeg|png|webp)$/.test(x.type)).slice(0, MAX_PHOTOS - photos.length);
-    const added = ok.map((x) => ({ name: x.name, url: URL.createObjectURL(x) }));
-    setPhotos((p) => [...p, ...added]);
+    for (const file of ok) {
+      try {
+        const url = await shrinkImage(file);
+        setPhotos((p) => (p.length < MAX_PHOTOS ? [...p, { name: file.name, url }] : p));
+      } catch {} // a broken file is skipped
+    }
   };
-  const removePhoto = (i: number) => setPhotos((p) => { URL.revokeObjectURL(p[i].url); return p.filter((_, j) => j !== i); });
+  const removePhoto = (i: number) => setPhotos((p) => p.filter((_, j) => j !== i));
   const makeCover = (i: number) => setPhotos((p) => [p[i], ...p.filter((_, j) => j !== i)]);
 
   const submit = async (status: "review" | "draft") => {
-    if (status === "review" && Object.keys(err).length) { setTried(true); return; }
+    if (status === "review") {
+      const bad = [0, 1, 2, 3, 4, 5].find((s) => Object.keys(errors(s)).length);
+      if (bad !== undefined) { go(bad); setTried(true); return; }
+    }
     setBusy(true);
-    await createPartnerListing({ ...d, photos: photos.map((p) => p.name) }, status);
+    const draft = { ...d, photos: photos.map((p) => p.url || p.name) };
+    setFull(false);
+    try {
+      if (editing) await updatePartnerListing(editing, draft, status);
+      else await createPartnerListing(draft, status);
+    } catch {
+      setBusy(false);
+      setFull(true);
+      return;
+    }
     setBusy(false);
     setSent(status);
     window.scrollTo(0, 0);
@@ -122,7 +154,7 @@ export function ListingForm() {
         <p className="lead mute">{sent === "review" ? f.successP : (locale === "en" ? d.titleEn : d.titleRu) || f.title}</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
           <Link className="btn" href={href(locale, "/partner")}>{f.toDash}</Link>
-          <button className="btn ghost" onClick={() => { setD(EMPTY); setPhotos([]); setAgree(false); setSent(null); setStep(0); setMaxSeen(0); }}>{f.another}</button>
+          <button className="btn ghost" onClick={() => { setD(EMPTY); setPhotos([]); setAgree(false); setSent(null); setStep(0); setMaxSeen(0); setEditing(null); router.replace(href(locale, "/partner/new")); }}>{f.another}</button>
         </div>
         <p className="note">{f.proto}</p>
       </div></div>
@@ -150,7 +182,7 @@ export function ListingForm() {
 
   return (
     <div className="wrap band" style={{ paddingTop: 28 }} ref={top}>
-      <div className="sh"><div><h1 className="page-h">{f.title}</h1><p className="mute">{f.sub}</p></div></div>
+      <div className="sh"><div><h1 className="page-h">{editing ? t.trips.editTitle : f.title}</h1><p className="mute">{f.sub}</p></div></div>
       <div className="wiz">
         <ol className="wsteps" aria-label={f.title}>
           {f.steps.map((s, i) => (
@@ -231,9 +263,9 @@ export function ListingForm() {
             {photos.length > 0 && (
               <div className="thumbs">
                 {photos.map((p, i) => (
-                  <div className="thumb" key={p.url}>
+                  <div className="thumb" key={i + p.name}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.url} alt={p.name} onClick={() => makeCover(i)} />
+                    {p.url ? <img src={p.url} alt={p.name} onClick={() => makeCover(i)} /> : <span className="thumb-n" onClick={() => makeCover(i)}>{p.name}</span>}
                     {i === 0 && <span className="tag">{f.cover}</span>}
                     <button type="button" aria-label={`${f.remove}: ${p.name}`} onClick={() => removePhoto(i)}>×</button>
                   </div>
@@ -284,6 +316,7 @@ export function ListingForm() {
             <div>
               <button type="button" className="btn ghost" onClick={() => submit("draft")} disabled={busy}>{f.saveDraft}</button>
               <button type="submit" className="btn" disabled={busy}>{busy ? "…" : step < 5 ? `${f.next} →` : f.submit}</button>
+              {full && <span role="alert" style={{ color: "var(--red)" }}>{t.extra.full}</span>}
             </div>
           </div>
           <p className="note" style={{ margin: 0 }}>{f.proto}</p>
@@ -293,7 +326,7 @@ export function ListingForm() {
           <span className="mute" style={{ fontSize: 14, fontWeight: 600 }}>{f.previewCard}</span>
           <article className="card">
             <div className="ph">
-              {photos[0]
+              {photos[0]?.url
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={photos[0].url} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
                 : <div className="scene" style={{ display: "grid", placeItems: "center", color: "var(--mute)" }}><CatIcon cat={d.cat} style={{ width: 48, height: 48 }} /></div>}

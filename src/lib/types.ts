@@ -44,6 +44,8 @@ export interface Listing {
   desc: LStr;
   inc: LList;
   itin?: LList;
+  /** photos uploaded by a partner, the first one is the cover */
+  photos?: string[];
 }
 
 export interface User {
@@ -51,6 +53,38 @@ export interface User {
   email: string;
   role: "traveller" | "partner";
   business?: string;
+}
+
+export interface Booking {
+  code: string;
+  listingId: string;
+  date: string;
+  travellers: number;
+  quantity: number;
+  total: number;
+  /** account that booked; empty for a guest */
+  email: string;
+  status: "sent" | "confirmed" | "declined" | "cancelled";
+  /** traveller name, shown to the host */
+  name?: string;
+}
+
+export interface Review {
+  code: string;
+  listingId: string;
+  name: string;
+  rating: number;
+  text: string;
+  createdAt: string;
+}
+
+export interface Message {
+  listingId: string;
+  email: string;
+  text: string;
+  createdAt: string;
+  /** set on the host's answer */
+  fromHost?: boolean;
 }
 
 export interface ListingDraft {
@@ -68,11 +102,13 @@ export interface ListingDraft {
   capacity: number;
   season: number[];
   languages: string[];
-  photos: string[]; // file names (previews stay in memory)
+  photos: string[]; // prototype: compressed data URLs, the first one is the cover
   docs: Partial<Record<"id" | "registration" | "licence" | "insurance", string>>;
 }
 
 export interface PartnerListing extends ListingDraft {
+  /** business name shown to travellers once published */
+  host?: string;
   id: string;
   status: "review" | "live" | "draft";
   createdAt: string;
