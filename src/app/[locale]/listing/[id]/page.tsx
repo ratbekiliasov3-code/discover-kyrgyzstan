@@ -10,7 +10,8 @@ import { HeartButton } from "@/components/ListingCard";
 import { CheckBadge } from "@/components/Icons";
 import { SAMPLE_REVIEWS, seasonText } from "@/lib/data";
 import { getListing, getListings } from "@/lib/api";
-import { PHOTOS } from "@/lib/photos";
+import { gallery } from "@/lib/photos";
+import { ListingPhotos } from "@/components/ListingPhotos";
 import { LOCALES, fill, getDict, href, isLocale, plural } from "@/i18n";
 import type { Locale } from "@/lib/types";
 
@@ -48,9 +49,9 @@ export default async function ListingPage({ params }: { params: Params }) {
         {" "}· {l.place[locale]}, {t.regionShort[l.region]}
       </p>
       <Share title={l.title[locale]} />
+      <ListingPhotos photos={gallery(l.id)} title={l.title[locale]} />
       <div className="det">
         <div>
-          {PHOTOS[l.id] && <img className="det-photo" src={PHOTOS[l.id]} alt={l.title[locale]} />}
           <dl className="quick">
             {l.days && <div><dt>{t.trips.duration}</dt><dd>{l.days} {plural(locale, l.days, t.pl.day)}</dd></div>}
             <div><dt>{t.listing.season}</dt><dd>{seasonText(l, t.months, t.common.allYear)}</dd></div>

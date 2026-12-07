@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useApp } from "./Providers";
 import { CheckBadge, Heart } from "./Icons";
 import { href, listingPath, money, plural } from "@/i18n";
-import { PHOTOS } from "@/lib/photos";
+import { gallery } from "@/lib/photos";
+import { CardPhotos } from "./ListingPhotos";
 import type { Listing } from "@/lib/types";
 
 export function Stars({ l }: { l: Listing }) {
@@ -28,11 +29,11 @@ export function HeartButton({ id, label }: { id: string; label: string }) {
 
 export function ListingCard({ l }: { l: Listing }) {
   const { locale, t } = useApp();
-  const cover = PHOTOS[l.id] || l.photos?.[0];
+  const photos = l.photos?.length ? l.photos : gallery(l.id);
   const url = href(locale, listingPath(l.id));
   return (
     <article className="card">
-      {cover && <Link className="card-photo" href={url} tabIndex={-1} aria-hidden="true"><img src={cover} alt="" loading="lazy" /></Link>}
+      {photos.length > 0 && <CardPhotos photos={photos} href={url} />}
       {l.v.length >= 2 && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
       <HeartButton id={l.id} label={l.title[locale]} />
       <div className="cb">

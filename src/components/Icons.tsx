@@ -60,3 +60,16 @@ export const TripI = () => (
     <rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" />
   </svg>
 );
+
+export const ChevL = ui(<path d="M15 6l-6 6 6 6" />);
+export const ChevR = ui(<path d="M9 6l6 6-6 6" />);
+export const CloseI = ui(<path d="M6 6l12 12M18 6L6 18" />);
+
+/** Ram-horn ornament (kochkor muiuz), used above a few section titles. */
+export const Orn = (p: P) => (
+  <svg viewBox="0 0 72 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true" className="orn" {...p}>
+    <path d="M0 6h24M48 6h24" />
+    <path d="M36 9c-2 0-3-1.4-3-3s1.6-3.2 3.6-2.4M36 9c2 0 3-1.4 3-3s-1.6-3.2-3.6-2.4" />
+    <path d="M28 6c0-2 1.5-3 3-3M44 6c0-2-1.5-3-3-3M28 6c0 2 1.5 3 3 3M44 6c0 2-1.5 3-3 3" />
+  </svg>
+);

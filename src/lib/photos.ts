@@ -32,3 +32,12 @@ export const PHOTOS: Record<string, string> = {
   "ala-archa": "/photos/ala-archa.jpg",
   "ala-archa-day": "/photos/ala-archa.jpg",
 };
+
+/** Extra photos from Wikimedia Commons: public/images/<id>-2.jpg and up (authors in public/images/CREDITS.md). */
+const EXTRA: Record<string, number> = { "airport-transfer": 4, "ala-kul-trek": 4, "arslanbob-walnut": 4, "bishkek-hotel": 4, "family-dinner": 4, "guide-aibek": 4, "guide-nurzat": 4, "jeti-oguz-horse": 4, "karakol-guesthouse": 4, "karakol-ski": 4, "karakol-transfer": 4, "shyrdak-workshop": 4, "skazka-sunset": 4, "song-kul-nomads": 4, "tamga-yurt-camp": 4 };
+
+/** All photos of an offer, our cover first. */
+export function gallery(id: string): string[] {
+  const more = Array.from({ length: EXTRA[id] ?? 0 }, (_, i) => `/images/${id}-${i + 2}.jpg`);
+  return PHOTOS[id] ? [PHOTOS[id], ...more] : more;
+}

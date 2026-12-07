@@ -28,7 +28,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <>
       <section className="wrap bn-w">
-        <Rail className="bn" label={t.home.h1}>
+        <Rail className="bn" label={t.home.h1} auto={3000}>
           <article className="bn-i bn-valley" role="listitem">
             {PHOTOS["ala-kul"] && <img className="bn-photo" src={PHOTOS["ala-kul"]} alt="" />}
             <div className="bn-t"><h1>{t.home.h1}</h1><p>{t.home.sub}</p>
@@ -40,7 +40,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Link className="btn" href={href(locale, "/planner")}>{t.home.planBtn}</Link></div>
           </article>
           <article className="bn-i bn-biz" role="listitem">
-            <div className="bn-trio">{[1, 2, 3].map((n) => <img key={n} src={`/photos/banner-biz-${n}.jpg`} alt="" />)}</div>
+            <div className="bn-trio">{[3, 2, 1].map((n) => <img key={n} src={`/photos/banner-biz-${n}.jpg`} alt="" />)}</div>
             <div className="bn-t"><h2>{t.home.bizH}</h2><p>{t.more.bnBiz}</p>
               <Link className="btn" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link></div>
           </article>

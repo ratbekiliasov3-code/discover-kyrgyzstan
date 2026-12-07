@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useApp } from "./Providers";
 import { href } from "@/i18n";
+import { INV } from "@/i18n/inv";
 import { LEGAL, LEGAL_DOCS } from "@/lib/legal";
 import type { Category, Region } from "@/lib/types";
 
@@ -29,6 +30,7 @@ export function Footer() {
           <li><Link href={href(locale, "/register?role=partner")}>{t.footer.list}</Link></li>
           <li><Link href={href(locale, "/partner")}>{t.home.bizDash}</Link></li>
           <li><Link href={href(locale, "/#trust")}>{t.footer.how}</Link></li>
+          <li><Link href={href(locale, "/investors")}>{INV[locale].title}</Link></li>
           <li><Link href={href(locale, "/admin")}>{t.more.admin}</Link></li>
         </ul></div>
       </div>

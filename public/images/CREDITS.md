@@ -1,0 +1,64 @@
+# Photo credits
+
+All photos are from Wikimedia Commons, resized and recompressed. Licenses as stated on each file page.
+
+- `airport-transfer-2.jpg` — "Arrival area, Manas International Airport, Kyrgyzstan" by Chen Zhao from Beijing, China, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AArrival_area%2C_Manas_International_Airport%2C_Kyrgyzstan.jpg
+- `airport-transfer-3.jpg` — "BishkekManasIntlAirport" by CeeGee, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3ABishkekManasIntlAirport.jpg
+- `airport-transfer-4.jpg` — "Kyrgyzstan - Osh-Bishkek road" by Radosław Botev, CC BY 3.0 pl. https://commons.wikimedia.org/wiki/File%3AKyrgyzstan_-_Osh-Bishkek_road.jpg
+- `airport-transfer-5.jpg` — "Toktogul Reservoir Kyrgyzstan (1)" by Radosław Botev, CC BY 3.0 pl. https://commons.wikimedia.org/wiki/File%3AToktogul_Reservoir_Kyrgyzstan_%281%29.jpg
+- `ala-kul-trek-2.jpg` — "Trek-ala-kul-lake-14 (50565160973)" by Bruno Rijsman, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ATrek-ala-kul-lake-14_%2850565160973%29.jpg
+- `ala-kul-trek-3.jpg` — "Lake Ala Kul Trek (Kyrgyzstan, August 2019) - 27 (50566067307)" by Bruno Rijsman, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ALake_Ala_Kul_Trek_%28Kyrgyzstan%2C_August_2019%29_-_27_%2850566067307%29.jpg
+- `ala-kul-trek-4.jpg` — "Lake Ala Kul Trek (Kyrgyzstan, August 2019) - 47 (50566058092)" by Bruno Rijsman, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ALake_Ala_Kul_Trek_%28Kyrgyzstan%2C_August_2019%29_-_47_%2850566058092%29.jpg
+- `ala-kul-trek-5.jpg` — "Trek-ala-kul-lake-28 (50565934451)" by Bruno Rijsman, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ATrek-ala-kul-lake-28_%2850565934451%29.jpg
+- `arslanbob-walnut-2.jpg` — "Panorama in Arslanbob" by surrealpenguin, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3APanorama_in_Arslanbob.jpg
+- `arslanbob-walnut-3.jpg` — "Walnut forest Arslanbob" by Ekrem Canli, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File%3AWalnut_forest_Arslanbob.jpg
+- `arslanbob-walnut-4.jpg` — "Arslanbob" by Mirzoulug'bek, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File%3AArslanbob.JPG
+- `arslanbob-walnut-5.jpg` — "Walnut forest in Arslanbab" by surrealpenguin, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3AWalnut_forest_in_Arslanbab.jpg
+- `bishkek-hotel-2.jpg` — "Bishkek City's business center" by Aitenir, CC0. https://commons.wikimedia.org/wiki/File%3ABishkek_City%27s_business_center.jpg
+- `bishkek-hotel-3.jpg` — "Bishkek - 55489252778" by xiquinhosilva, CC BY 4.0. https://commons.wikimedia.org/wiki/File%3ABishkek_-_55489252778.jpg
+- `bishkek-hotel-4.jpg` — "Ala Too Square Bishkek 2021" by Emil.akhmatbekov, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AAla_Too_Square_Bishkek_2021.jpg
+- `bishkek-hotel-5.jpg` — "Kyrgyz State Historical Museum, Ala Too Square, Bishkek, Kyrgyzstan" by Vilya Shoni, CC BY 4.0. https://commons.wikimedia.org/wiki/File%3AKyrgyz_State_Historical_Museum%2C_Ala_Too_Square%2C_Bishkek%2C_Kyrgyzstan.jpg
+- `family-dinner-2.jpg` — "Бешбармак из говядины 01" by Pannet, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3A%D0%91%D0%B5%D1%88%D0%B1%D0%B0%D1%80%D0%BC%D0%B0%D0%BA_%D0%B8%D0%B7_%D0%B3%D0%BE%D0%B2%D1%8F%D0%B4%D0%B8%D0%BD%D1%8B_01.jpg
+- `family-dinner-3.jpg` — "Karakol - 294 (49354847007)" by Bruno Rijsman, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AKarakol_-_294_%2849354847007%29.jpg
+- `family-dinner-4.jpg` — "Vegetable salad. Kyrgyzstan" by Valentina Dyptan, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AVegetable_salad._Kyrgyzstan.jpg
+- `family-dinner-5.jpg` — "Boortsog 2" by Brücke-Osteuropa, Public domain. https://commons.wikimedia.org/wiki/File%3ABoortsog_2.JPG
+- `guide-aibek-2.jpg` — "Terskey Alatau" by Ondřej Žváček, CC BY 2.5. https://commons.wikimedia.org/wiki/File%3ATerskey_Alatau.jpg
+- `guide-aibek-3.jpg` — "Ala-Köl" by Ondřej Žváček, CC BY 2.5. https://commons.wikimedia.org/wiki/File%3AAla-K%C3%B6l.jpg
+- `guide-aibek-4.jpg` — "Karakol Valley" by Ondřej Žváček, CC BY 2.5. https://commons.wikimedia.org/wiki/File%3AKarakol_Valley.jpg
+- `guide-aibek-5.jpg` — "Mountains around Jeti Oguz" by Firespeaker, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File%3AMountains_around_Jeti_Oguz.jpg
+- `guide-nurzat-2.jpg` — "Osh Bazaar Bishkek, Kyrgyzstan (1407198324)" by Thomas Depenbusch (Depi) from Cologne, Germany, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AOsh_Bazaar_Bishkek%2C_Kyrgyzstan_%281407198324%29.jpg
+- `guide-nurzat-3.jpg` — "Osh Bazaar, Bishkek, Kyrgyzstan (30251255371)" by Valerian Guillot from Cambridge, United Kingdom, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AOsh_Bazaar%2C_Bishkek%2C_Kyrgyzstan_%2830251255371%29.jpg
+- `guide-nurzat-4.jpg` — "Oak Park in Bishkek 4" by Adam Harangozó, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AOak_Park_in_Bishkek_4.jpg
+- `guide-nurzat-5.jpg` — "Кыргызская государственная филармония им. Т. Сатылганова" by Vilya Shoni, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3A%D0%9A%D1%8B%D1%80%D0%B3%D1%8B%D0%B7%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D1%84%D0%B8%D0%BB%D0%B0%D1%80%D0%BC%D0%BE%D0%BD%D0%B8%D1%8F_%D0%B8%D0%BC._%D0%A2._%D0%A1%D0%B0%D1%82%D1%8B%D0%BB%D0%B3%D0%B0%D0%BD%D0%BE%D0%B2%D0%B0.jpg
+- `jeti-oguz-horse-2.jpg` — "Jeti-Ögüz Rocks - Issyk-Kul Region, Jeti-Oguz District" by Jiří Komárek, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AJeti-%C3%96g%C3%BCz_Rocks_-_Issyk-Kul_Region%2C_Jeti-Oguz_District.jpg
+- `jeti-oguz-horse-3.jpg` — "Horses in Jeti-Ögüz Rocks" by Bgag, CC0. https://commons.wikimedia.org/wiki/File%3AHorses_in_Jeti-%C3%96g%C3%BCz_Rocks.jpg
+- `jeti-oguz-horse-4.jpg` — "Yurt and Lada at the Jeti-Ögüz Rocks" by Adam Harangozó, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AYurt_and_Lada_at_the_Jeti-%C3%96g%C3%BCz_Rocks.jpg
+- `jeti-oguz-horse-5.jpg` — "Horse treks" by Stoni111121, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AHorse_treks.jpg
+- `karakol-guesthouse-2.jpg` — "Karakol Dungan Mosque 2" by Adam Harangozó, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AKarakol_Dungan_Mosque_2.jpg
+- `karakol-guesthouse-3.jpg` — "Karakol - 21 (49358069083)" by Bruno Rijsman, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AKarakol_-_21_%2849358069083%29.jpg
+- `karakol-guesthouse-4.jpg` — "Altyn Arashan" by Aidar Em, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AAltyn_Arashan.jpg
+- `karakol-guesthouse-5.jpg` — "Каракол, музей истории сверху (2)" by Nikolai Bulykin, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3A%D0%9A%D0%B0%D1%80%D0%B0%D0%BA%D0%BE%D0%BB%2C_%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D0%B8_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83_%282%29.jpg
+- `karakol-ski-2.jpg` — "Kyrgyzstan Downhill Skiing (7208585660)" by Thomas Depenbusch (Depi) from Cologne, Germany, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AKyrgyzstan_Downhill_Skiing_%287208585660%29.jpg
+- `karakol-ski-3.jpg` — "Kyrgyzstan Alpinism and Downhill Skiing (7208569238)" by Thomas Depenbusch (Depi) from Cologne, Germany, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3AKyrgyzstan_Alpinism_and_Downhill_Skiing_%287208569238%29.jpg
+- `karakol-ski-4.jpg` — "Snow-covered peaks near the Southern Inylchek Glacier, Khan Tengri Nature Park, Tien Shan" by Maryliflower, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3ASnow-covered_peaks_near_the_Southern_Inylchek_Glacier%2C_Khan_Tengri_Nature_Park%2C_Tien_Shan.jpg
+- `karakol-ski-5.jpg` — "View between Khan Tengri Peak and Pik Trekhglavy, Central Tian Shan, Kyrgyzstan" by Maryliflower, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AView_between_Khan_Tengri_Peak_and_Pik_Trekhglavy%2C_Central_Tian_Shan%2C_Kyrgyzstan.jpg
+- `karakol-transfer-2.jpg` — "Trek-ala-kul-lake-29 (50565937586)" by Bruno Rijsman, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ATrek-ala-kul-lake-29_%2850565937586%29.jpg
+- `karakol-transfer-3.jpg` — "Road to Issyk-Kul (south shore) (14939479807)" by Mzximvs VdB from Brussels, belgium, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ARoad_to_Issyk-Kul_%28south_shore%29_%2814939479807%29.jpg
+- `karakol-transfer-4.jpg` — "Road to Issyk-Kul (south shore) (14939486037)" by Mzximvs VdB from Brussels, belgium, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ARoad_to_Issyk-Kul_%28south_shore%29_%2814939486037%29.jpg
+- `karakol-transfer-5.jpg` — "Road to Issyk-Kul (south shore) (14939486107)" by Mzximvs VdB from Brussels, belgium, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3ARoad_to_Issyk-Kul_%28south_shore%29_%2814939486107%29.jpg
+- `shyrdak-workshop-2.jpg` — "Work studio of a shyrdak maker Ainagul apa in Kochkor, Kyrgyzstan" by Adamboluu, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AWork_studio_of_a_shyrdak_maker_Ainagul_apa_in_Kochkor%2C_Kyrgyzstan.jpg
+- `shyrdak-workshop-3.jpg` — "Kyrgyz design felt rugs" by https://www.flickr.com/photos/pbarry/, CC BY-SA 2.0. https://commons.wikimedia.org/wiki/File%3AKyrgyz_design_felt_rugs.jpg
+- `shyrdak-workshop-4.jpg` — "Felt toys in Kyrgyzstan" by Vilya Shoni, CC BY 4.0. https://commons.wikimedia.org/wiki/File%3AFelt_toys_in_Kyrgyzstan.jpg
+- `shyrdak-workshop-5.jpg` — "Kyrgyz Yurt, Kyrgyzstan" by Vilya Shoni, CC BY 4.0. https://commons.wikimedia.org/wiki/File%3AKyrgyz_Yurt%2C_Kyrgyzstan.jpg
+- `skazka-sunset-2.jpg` — "Skazka Canyon, Kyrgyzstan (44623799891)" by Ninara from Helsinki, Finland, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3ASkazka_Canyon%2C_Kyrgyzstan_%2844623799891%29.jpg
+- `skazka-sunset-3.jpg` — "Skazka Canyon, Kyrgyzstan (44623711181)" by Ninara from Helsinki, Finland, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3ASkazka_Canyon%2C_Kyrgyzstan_%2844623711181%29.jpg
+- `skazka-sunset-4.jpg` — "Skazka Canyon, Kyrgyzstan (43904244194)" by Ninara from Helsinki, Finland, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3ASkazka_Canyon%2C_Kyrgyzstan_%2843904244194%29.jpg
+- `skazka-sunset-5.jpg` — "Южный берег Иссык-Куля возле деревни Актерек-1" by Coopypasted, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3A%D0%AE%D0%B6%D0%BD%D1%8B%D0%B9_%D0%B1%D0%B5%D1%80%D0%B5%D0%B3_%D0%98%D1%81%D1%81%D1%8B%D0%BA-%D0%9A%D1%83%D0%BB%D1%8F_%D0%B2%D0%BE%D0%B7%D0%BB%D0%B5_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B8_%D0%90%D0%BA%D1%82%D0%B5%D1%80%D0%B5%D0%BA-1.jpg
+- `song-kul-nomads-2.jpg` — "Kyrgyzská jurta, Song-köl" by Ondřej Žváček, CC BY 2.5. https://commons.wikimedia.org/wiki/File%3AKyrgyzsk%C3%A1_jurta%2C_Song-k%C3%B6l.jpg
+- `song-kul-nomads-3.jpg` — "Song-Kul, Kyrgyzstan (43669839135)" by Ninara from Helsinki, Finland, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3ASong-Kul%2C_Kyrgyzstan_%2843669839135%29.jpg
+- `song-kul-nomads-4.jpg` — "Riding at Song Kol lake" by Kondephy, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3ARiding_at_Song_Kol_lake.jpg
+- `song-kul-nomads-5.jpg` — "Song-Kul, Kyrgyzstan (44580008121)" by Ninara from Helsinki, Finland, CC BY 2.0. https://commons.wikimedia.org/wiki/File%3ASong-Kul%2C_Kyrgyzstan_%2844580008121%29.jpg
+- `tamga-yurt-camp-2.jpg` — "Issyk Kul Jurtencamp" by Bosinus, Public domain. https://commons.wikimedia.org/wiki/File%3AIssyk_Kul_Jurtencamp.jpg
+- `tamga-yurt-camp-3.jpg` — "25 June 2012 Issyk-kyl Tyzduu-kyl - panoramio (3)" by Askarbek, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File%3A25_June_2012_Issyk-kyl_Tyzduu-kyl_-_panoramio_%283%29.jpg
+- `tamga-yurt-camp-4.jpg` — "25 June 2012 Issyk-kyl Tyzduu-kyl - panoramio (11)" by Askarbek, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File%3A25_June_2012_Issyk-kyl_Tyzduu-kyl_-_panoramio_%2811%29.jpg
+- `tamga-yurt-camp-5.jpg` — "The view on Barskoon George" by Nastasya Liliya, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File%3AThe_view_on_Barskoon_George.jpg

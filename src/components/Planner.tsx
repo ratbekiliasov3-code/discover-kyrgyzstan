@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { Share } from "./Share";
-import { Assistant } from "./Assistant";
 import { askAi, useAiEnabled } from "@/lib/ai";
 import type { AiPlan } from "@/lib/ai.server";
 import { fill, href, money, plural } from "@/i18n";
@@ -116,7 +115,6 @@ export function Planner() {
           <Share title={`${fill(t.planner.wholeTrip, { n: plan.days.length })}: ${[...new Set(plan.days.map((d) => d.place))].join(", ")} · ${money(plan.total, locale)}`} />
         </div>
       </div>
-      {aiOn !== null && <Assistant demo={!aiOn} />}
       <Modal open={booked} onClose={() => setBooked(false)} labelledBy="pmt">
         <h2 id="pmt" style={{ fontSize: 24 }}>{t.modal.sent}</h2>
         <p className="mute">{fill(t.planner.wholeTrip, { n: plan.days.length })}{ai ? "" : ` · ${travellers}`}</p>

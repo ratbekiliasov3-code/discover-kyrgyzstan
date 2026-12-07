@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
+import { Helper } from "@/components/Helper";
 import { Footer } from "@/components/Footer";
 import { LOCALES, getDict, isLocale } from "@/i18n";
 
@@ -41,6 +42,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Header />
           <main>{children}</main>
           <Footer />
+          <Helper />
         </Providers>
       </body>
     </html>
