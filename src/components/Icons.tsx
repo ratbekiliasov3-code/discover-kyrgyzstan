@@ -16,6 +16,7 @@ export const Heart = (p: P) => (
 );
 
 const paths: Record<Category, React.ReactNode> = {
+  rent: <><circle cx="8" cy="15" r="4.5" /><path d="m11.2 11.8 8.3-8.3M16 7l3 3" /></>,
   tour: <path d="M3 20l6-11 4 6 3-4 5 9z" />,
   stay: <path d="M3 20v-7q9-9 18 0v7zM10 20v-5h4v5" />,
   guide: <><circle cx="12" cy="7" r="4" /><path d="M4 21c1-5 5-7 8-7s7 2 8 7" /></>,

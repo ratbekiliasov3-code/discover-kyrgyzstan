@@ -63,7 +63,7 @@ export function Bookings() {
               <div>
                 <span className={`st ${state === "done" || state === "confirmed" ? "ok" : state === "sent" ? "pd" : "dr"}`}>{state === "confirmed" || state === "declined" ? t.extra[state] : s[state]}</span>
                 <h2><Link href={href(locale, listingPath(l.id))}>{l.title[locale]}</Link></h2>
-                <p className="mute">{formatDate(b.date, locale)} · {b.travellers} {plural(locale, b.travellers, t.pl.traveller)} · {b.code}</p>
+                <p className="mute">{formatDate(b.date, locale)} · {getListing(b.listingId)?.cat === "rent" ? `${t.extra.qty}: ${b.travellers}` : `${b.travellers} ${plural(locale, b.travellers, t.pl.traveller)}`} · {b.code}</p>
               </div>
               <div className="trip-end">
                 <b>{money(b.total, locale)}</b>

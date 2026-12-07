@@ -10,13 +10,13 @@ import { createPartnerListing, getPartnerListings, updatePartnerListing } from "
 import { shrinkImage } from "@/lib/image";
 import type { Category, ListingDraft, Region, Unit } from "@/lib/types";
 
-const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp"];
+const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp", "rent"];
 const REGS: Region[] = ["issyk-kul", "naryn", "jalal-abad", "chuy"];
 const UNITS: Unit[] = ["per_person", "per_night", "per_day", "per_car"];
 const LANGS = ["EN", "RU", "KG", "DE", "FR", "ZH", "AR", "UZ"];
-const DEFAULT_UNIT: Record<Category, Unit> = { tour: "per_person", stay: "per_night", guide: "per_day", transfer: "per_car", exp: "per_person" };
+const DEFAULT_UNIT: Record<Category, Unit> = { tour: "per_person", stay: "per_night", guide: "per_day", transfer: "per_car", exp: "per_person", rent: "per_day" };
 /** Typical commission per category (business model: 5–20%). */
-const COMMISSION: Record<Category, number> = { tour: 0.15, stay: 0.12, guide: 0.12, transfer: 0.08, exp: 0.15 };
+const COMMISSION: Record<Category, number> = { tour: 0.15, stay: 0.12, guide: 0.12, transfer: 0.08, exp: 0.15, rent: 0.1 };
 type DocKey = "id" | "registration" | "licence" | "insurance";
 const MAX_PHOTOS = 8;
 
@@ -205,6 +205,16 @@ export function ListingForm() {
                 ))}
               </div>
             </fieldset>
+            {d.cat === "rent" && (
+              <div className="row2">
+                <label className="in"><span>{t.extra.rentWhat}</span>
+                  <select value={d.kind ?? "car"} onChange={(e) => set("kind", e.target.value as "car" | "gear")}>
+                    <option value="car">{t.extra.rentKinds.car}</option><option value="gear">{t.extra.rentKinds.gear}</option>
+                  </select></label>
+                <label className="in"><span>{t.extra.depositField}</span>
+                  <input type="number" min={0} value={d.deposit || ""} onChange={(e) => set("deposit", Math.max(0, +e.target.value || 0))} /></label>
+              </div>
+            )}
             {input("titleEn", f.titleEn, f.titleHint)}
             {input("titleRu", f.titleRu)}
             <div className="row2">

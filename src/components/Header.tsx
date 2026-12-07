@@ -7,7 +7,7 @@ import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, Tr
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
 
-const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp"];
+const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp", "rent"];
 
 type Sync = (q: string, region: string) => void;
 

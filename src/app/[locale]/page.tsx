@@ -11,12 +11,15 @@ import { buildPlan } from "@/lib/planner";
 import { fill, getDict, href, isLocale, plural } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
 
+/** Order of the category rows on the home page. */
+const ROWS: Category[] = ["tour", "transfer", "rent", "stay", "exp", "guide"];
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: l } = await params;
   const locale = (isLocale(l) ? l : "en") as Locale;
   const t = getDict(locale);
   const all = getListings();
-  const top = [...all].filter((x) => x.v.length >= 2).sort((a, b) => b.rating * Math.log(b.reviews) - a.rating * Math.log(a.reviews)).slice(0, 8);
+  const byRating = [...all].sort((a, b) => b.rating * Math.log(b.reviews) - a.rating * Math.log(a.reviews));
   const plan = buildPlan(6, ["lakes", "horses", "nomad"], 2, locale, t);
   const trustIcons: Category[] = ["guide", "stay", "tour", "exp"];
 
@@ -56,15 +59,20 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      <section className="band" style={{ paddingTop: 0 }}>
-        <div className="wrap">
-          <div className="sh">
-            <div><h2>{t.home.top}</h2><p className="mute">{t.home.topSub}</p></div>
-            <Link className="btn ghost" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link>
+      {ROWS.map((c) => (
+        <section className="row-s" key={c}>
+          <div className="wrap">
+            <div className="sh">
+              <h2>{t.catsPlural[c]}</h2>
+              <Link className="btn ghost sm" href={href(locale, `/explore?cat=${c}`)}>{t.extra.showAll}</Link>
+            </div>
+            <Rail className="row-r" label={t.catsPlural[c]}>
+              {byRating.filter((x) => x.cat === c).map((x) => <div role="listitem" key={x.id}><ListingCard l={x} /></div>)}
+            </Rail>
           </div>
-          <div className="grid">{top.map((x) => <ListingCard key={x.id} l={x} />)}</div>
-        </div>
-      </section>
+        </section>
+      ))}
+      <p className="row-all"><Link className="btn" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link></p>
 
       <section className="band trust" id="trust">
         <div className="wrap">

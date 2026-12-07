@@ -33,6 +33,7 @@ export function BookingBox({ l }: { l: Listing }) {
   let qty = 1, label = "";
   if (l.unit === "per_person") { qty = g; label = `${money(l.price, locale)} × ${g} ${plural(locale, g, t.pl.traveller)}`; }
   else if (l.unit === "per_night") { const rooms = Math.ceil(g / 2); qty = n * rooms; label = `${money(l.price, locale)} × ${n} ${plural(locale, n, t.pl.night)}${rooms > 1 ? ` × ${rooms} ${plural(locale, rooms, t.pl.room)}` : ""}`; }
+  else if (l.cat === "rent") { qty = n * g; label = `${money(l.price, locale)} × ${n} ${plural(locale, n, t.pl.day)}${g > 1 ? ` × ${g}` : ""}`; }
   else if (l.unit === "per_day") { qty = n; label = `${money(l.price, locale)} × ${n} ${plural(locale, n, t.pl.day)}`; }
   else { const cars = Math.ceil(g / 3); qty = cars; label = `${money(l.price, locale)} × ${cars} ${plural(locale, cars, t.pl.car)}`; }
   const total = l.price * qty;
@@ -61,13 +62,14 @@ export function BookingBox({ l }: { l: Listing }) {
       <div className="fld"><label htmlFor="bd">{l.cat === "stay" ? t.listing.checkin : t.listing.date}</label>
         <input id="bd" type="date" min={iso(new Date())} value={date} onChange={(e) => setDate(e.target.value)} /></div>
       {multi && <div className="fld"><label htmlFor="bn">{l.unit === "per_night" ? t.listing.nights : t.listing.days}</label>{stepper("bn", n, setN, 30)}</div>}
-      <div className="fld"><label htmlFor="bg">{t.listing.travellers}</label>{stepper("bg", g, setG, 12)}</div>
+      <div className="fld"><label htmlFor="bg">{l.cat === "rent" ? t.extra.qty : t.listing.travellers}</label>{stepper("bg", g, setG, 12)}</div>
       {offSeason && <p className="warn">{fill(t.listing.outside, { m: t.months[month], s: seasonText(l, t.months, t.common.allYear) })}</p>}
       <ul className="sum">
         <li><span>{label}</span><span className="nowrap">{money(total, locale)}</span></li>
         <li><span>{t.listing.bookingFee}</span><span>{money(0, locale)}</span></li>
         <li className="tot"><span>{t.common.total}</span><span className="nowrap">{money(total, locale)}</span></li>
       </ul>
+      {!!l.deposit && <p className="fine dep">{t.extra.deposit}: <b>{money(l.deposit * g, locale)}</b>, {t.extra.depositNote}</p>}
       <button className="btn" onClick={reserve} disabled={busy || !date || date < iso(new Date())}>{busy ? "…" : t.listing.reserve}</button>
       <p className="fine">{t.listing.fine}</p>
 
@@ -77,7 +79,7 @@ export function BookingBox({ l }: { l: Listing }) {
         <p className="mute">{l.title[locale]}</p>
         <ul className="sum">
           <li><span>{t.modal.date}</span><span>{dateTxt}</span></li>
-          <li><span>{t.modal.travellers}</span><span>{g}</span></li>
+          <li><span>{l.cat === "rent" ? t.extra.qty : t.modal.travellers}</span><span>{g}</span></li>
           <li className="tot"><span>{t.common.total}</span><span>{money(total, locale)}</span></li>
         </ul>
         <p>{t.modal.code} <span className="code">{done}</span></p>

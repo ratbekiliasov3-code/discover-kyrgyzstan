@@ -7,7 +7,7 @@ import type { Category, Region } from "@/lib/types";
 
 export function Footer() {
   const { locale, t } = useApp();
-  const cats: Category[] = ["tour", "stay", "guide", "transfer"];
+  const cats: Category[] = ["tour", "stay", "guide", "transfer", "rent"];
   const regs: Region[] = ["issyk-kul", "naryn", "jalal-abad", "chuy"];
   return (
     <footer className="site">

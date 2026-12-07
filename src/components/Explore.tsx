@@ -8,10 +8,10 @@ import { fill, href, money, plural } from "@/i18n";
 import { getListings, getPublished } from "@/lib/api";
 import type { Category, Listing, Region } from "@/lib/types";
 
-const CATS: ("all" | Category)[] = ["all", "tour", "stay", "guide", "transfer", "exp"];
+const CATS: ("all" | Category)[] = ["all", "tour", "stay", "guide", "transfer", "exp", "rent"];
 const REGS: ("all" | Region)[] = ["all", "issyk-kul", "naryn", "jalal-abad", "chuy"];
 type Sort = "rec" | "rate" | "low" | "high";
-const DEFAULT = { cat: "all", region: "all", max: 400, rating: 0, verified: false, month: -1, q: "", sort: "rec" as Sort };
+const DEFAULT = { cat: "all", kind: "all", region: "all", max: 400, rating: 0, verified: false, month: -1, q: "", sort: "rec" as Sort };
 
 export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const { locale, t, saved, ready } = useApp();
@@ -24,7 +24,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
 
   // Filters arrive in the URL from the home search, footer and destination tiles.
   useEffect(() => {
-    setF((p) => ({ ...p, cat: sp.get("cat") || "all", region: sp.get("region") || "all", q: sp.get("q") || "" }));
+    setF((p) => ({ ...p, cat: sp.get("cat") || "all", kind: sp.get("kind") || "all", region: sp.get("region") || "all", q: sp.get("q") || "" }));
   }, [sp]);
 
   const set = <K extends keyof typeof DEFAULT>(k: K, v: (typeof DEFAULT)[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -42,7 +42,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
       rec: (a, b) => score(b) - score(a), rate: (a, b) => b.rating - a.rating, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price,
     };
     return [...published, ...getListings()]
-      .filter((x) => (f.cat === "all" || x.cat === f.cat) && (f.region === "all" || x.region === f.region) && (f.max >= DEFAULT.max || x.price <= f.max) && x.rating >= f.rating && (!f.verified || x.v.length >= 2) && (!savedOnly || saved.has(x.id)) && (f.month < 0 || x.season.includes(f.month)))
+      .filter((x) => (f.cat === "all" || x.cat === f.cat) && (f.cat !== "rent" || f.kind === "all" || x.kind === f.kind) && (f.region === "all" || x.region === f.region) && (f.max >= DEFAULT.max || x.price <= f.max) && x.rating >= f.rating && (!f.verified || x.v.length >= 2) && (!savedOnly || saved.has(x.id)) && (f.month < 0 || x.season.includes(f.month)))
       .filter((x) => !q || [x.title.en, x.title.ru, x.title.ky, x.place.en, x.place.ru, x.place.ky, x.desc[locale], x.host].join(" ").toLowerCase().includes(q))
       .sort(sorters[f.sort]);
   }, [f, savedOnly, saved, locale, published]);
@@ -90,6 +90,11 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
                 <option value="low">{t.explore.sortLow}</option><option value="high">{t.explore.sortHigh}</option>
               </select></label>
           </div>
+          {f.cat === "rent" && (
+            <div className="chips kinds">
+              {(["all", "car", "gear"] as const).map((k) => <button key={k} className="pill" aria-pressed={f.kind === k} onClick={() => set("kind", k)}>{t.extra.rentKinds[k]}</button>)}
+            </div>
+          )}
           <div className="grid">
             {(!savedOnly || ready) && results.map((x) => <ListingCard key={x.id} l={x} />)}
             {ready && results.length === 0 && (

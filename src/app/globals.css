@@ -698,3 +698,17 @@ body:has(.buybar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 .myl-act{flex-wrap:wrap}
 .det .pgal{margin-bottom:16px}
 .det .pgal-main{aspect-ratio:16/10}
+
+.kinds{margin-bottom:16px}
+.dep{text-align:left}
+
+/* home: one sideways row per category */
+.row-s{padding-bottom:40px}
+.row-s .sh{align-items:center;margin-bottom:16px}
+.row-r{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.row-r::-webkit-scrollbar{display:none}
+.row-r>div{flex:0 0 calc((100% - 60px) / 4);display:flex;scroll-snap-align:start}
+.row-r .card{flex:1;min-width:0}
+.row-all{text-align:center;margin:0 0 56px}
+@media (max-width:1100px){.row-r>div{flex-basis:calc((100% - 40px) / 3)}}
+@media (max-width:760px){.row-r{gap:12px}.row-r>div{flex-basis:78%}.row-s{padding-bottom:28px}}

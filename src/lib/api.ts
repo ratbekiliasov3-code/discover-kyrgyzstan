@@ -49,6 +49,7 @@ function toListing(p: PartnerListing): Listing {
     host: p.host || "—", lang: p.languages.join(", "), tags: [], season: p.season, sc: { k: "lake", s: 1 },
     inc: same(lines(p.includes)), itin: p.cat === "tour" && lines(p.itinerary).length ? same(lines(p.itinerary)) : undefined,
     photos: p.photos.filter((x) => x.startsWith("data:")),
+    ...(p.cat === "rent" && { kind: p.kind ?? "car", deposit: p.deposit }),
   };
 }
 

@@ -2,7 +2,8 @@ export type Locale = "en" | "ru" | "ky";
 export type LStr = Record<Locale, string>;
 export type LList = Record<Locale, string[]>;
 
-export type Category = "tour" | "stay" | "guide" | "transfer" | "exp";
+export type Category = "tour" | "stay" | "guide" | "transfer" | "exp" | "rent";
+export type RentKind = "car" | "gear";
 export type Region = "issyk-kul" | "naryn" | "jalal-abad" | "chuy";
 export type Unit = "per_person" | "per_night" | "per_day" | "per_car";
 export type Verification = "id" | "biz" | "docs";
@@ -44,6 +45,9 @@ export interface Listing {
   desc: LStr;
   inc: LList;
   itin?: LList;
+  /** rentals only */
+  kind?: RentKind;
+  deposit?: number;
   /** photos uploaded by a partner, the first one is the cover */
   photos?: string[];
 }
@@ -88,6 +92,8 @@ export interface Message {
 }
 
 export interface ListingDraft {
+  kind?: RentKind;
+  deposit?: number;
   cat: Category;
   titleEn: string;
   titleRu: string;

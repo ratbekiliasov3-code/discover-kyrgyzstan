@@ -38,7 +38,7 @@ export function Requests() {
         <div className="req" key={b.code}>
           <div>
             <b>{getListing(b.listingId)?.title[locale]}</b>
-            <span className="mute">{b.name || x.guest} · {formatDate(b.date, locale)} · {b.travellers} {plural(locale, b.travellers, t.pl.traveller)} · {money(b.total, locale)}</span>
+            <span className="mute">{b.name || x.guest} · {formatDate(b.date, locale)} · {getListing(b.listingId)?.cat === "rent" ? `${t.extra.qty}: ${b.travellers}` : `${b.travellers} ${plural(locale, b.travellers, t.pl.traveller)}`} · {money(b.total, locale)}</span>
           </div>
           {b.status === "sent" ? (
             <div className="req-act">
