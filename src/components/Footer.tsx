@@ -37,7 +37,7 @@ export function Footer() {
       <div className="wrap ft-legal">
         {LEGAL_DOCS.map((d) => <Link key={d} href={href(locale, `/legal/${d}`)}>{LEGAL[d].title[locale]}</Link>)}
       </div>
-      <div className="wrap fb"><span>© 2026 Discover Kyrgyzstan · {t.footer.proto}</span><span>{t.footer.prices}</span></div>
+      <div className="wrap fb"><span>© 2026 Discover Kyrgyzstan · {t.footer.proto}</span></div>
     </footer>
   );
 }
