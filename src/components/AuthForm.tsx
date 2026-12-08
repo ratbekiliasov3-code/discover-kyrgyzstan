@@ -67,9 +67,6 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   return (
     <div className="auth">
-      <div className="auth-art">
-        <div className="cap"><h2>{t.home.h1}</h2><p>{t.home.sub}</p></div>
-      </div>
       <div className="auth-f">
         <form onSubmit={submit} noValidate>
           <div>

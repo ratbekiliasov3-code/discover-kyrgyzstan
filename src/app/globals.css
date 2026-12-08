@@ -1034,3 +1034,12 @@ table.cmp{width:100%;min-width:560px;border-collapse:collapse;table-layout:fixed
   .bn-plan::after,.bn-biz::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,20,18,.8) 0%,rgba(8,20,18,.64) 28%,rgba(8,20,18,.28) 42%,rgba(8,20,18,0) 55%)}
   .bn-plan .bn-t h2,.bn-plan .bn-t p,.bn-biz .bn-t h2,.bn-biz .bn-t p{text-shadow:0 1px 10px rgba(0,0,0,.6)}
 }
+
+/* sign in and register: one centred form */
+.auth{grid-template-columns:minmax(0,1fr);align-content:start;min-height:0}
+.auth-f{padding:32px 16px 56px}
+.auth-f h1,.auth-f h1+p{text-align:center}
+.auth-f{padding:20px 16px 40px}
+.auth-f form{gap:12px}
+.auth-f h1{font-size:28px}
+.auth-f input:not([type=radio]):not([type=checkbox]){min-height:44px;height:44px}
