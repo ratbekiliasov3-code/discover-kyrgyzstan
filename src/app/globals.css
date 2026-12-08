@@ -758,6 +758,15 @@ body:has(.buybar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 /* use the whole screen; the cap only matters on very large monitors */
 .wrap{max-width:1920px;padding-inline:max(16px,2.5vw)}
 .admin,.help{max-width:760px}
+.wrap.sup{max-width:640px}
+.sup h2{font-size:22px;margin:40px 0 8px}
+.sup-f,.sup-done{display:grid;gap:12px;margin-top:20px;justify-items:stretch}
+.sup-f p,.sup-done p{margin:0}
+.sup-done{padding:20px;border:1px solid var(--line);border-radius:16px;justify-items:start}
+.sup-f select,.sup-f textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);color:var(--ink)}
+.sup details{border-bottom:1px solid var(--line);padding:12px 0}
+.sup summary{cursor:pointer;font-weight:600}
+.sup details p{margin:8px 0 0;color:var(--mute)}
 @media (min-width:1600px){.row-r>div{flex-basis:calc((100% - 80px) / 5)}}
 
 /* shortcuts, group trips, comparison, weather */
@@ -789,12 +798,35 @@ table.cmp{width:100%;min-width:560px;border-collapse:collapse;table-layout:fixed
 .acc{position:relative;flex:none}
 .acc-b{width:48px;height:48px;border:0;border-radius:50%;background:var(--acc);color:var(--on-acc);font:inherit;font-weight:700;font-size:18px;cursor:pointer}
 .acc-b[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
-.acc-p{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:240px;max-width:calc(100vw - 32px);padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px -16px rgba(10,30,28,.3);display:grid}
-.acc-h{display:grid;padding:8px 12px 12px;margin-bottom:4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.acc-scrim{position:fixed;inset:0;z-index:100;background:rgba(11,31,28,.45);animation:acc-fade .2s ease-out}
+.acc-p{position:absolute;inset:0 0 0 auto;width:400px;max-width:100%;display:flex;flex-direction:column;gap:16px;overflow:auto;overscroll-behavior:contain;padding:16px 24px calc(24px + env(safe-area-inset-bottom));background:var(--bg);text-align:left;animation:acc-in .24s ease-out}
+.acc-p>*{flex:none}
+.acc-x{align-self:flex-end;display:grid;place-items:center;width:40px;height:40px;margin-right:-8px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.acc-x svg{width:20px;height:20px}
+.acc-x:hover{background:var(--card)}
+.acc-p .acc-end{margin-top:auto}
+@keyframes acc-in{from{transform:translateX(100%)}}
+@keyframes acc-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.acc-scrim,.acc-p{animation:none}}
+.acc-h{display:flex;align-items:center;gap:16px;padding:0 0 8px;overflow-wrap:anywhere}
+.acc-h i{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--lakebg);color:var(--acc);font-style:normal;font-weight:600;font-size:24px}
+.acc-h b{font-size:20px}
+.acc-h div{display:grid;min-width:0;line-height:1.35}
 .acc-h span{font-size:13px;color:var(--mute)}
-.acc-p a,.acc-out{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
-.acc-p a:hover,.acc-out:hover{background:var(--card)}
-.acc-out{border:0;background:none;font:inherit;font-size:15px;color:#b3261e;cursor:pointer}
+.acc-p .acc-next{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none}
+.acc-next small{font-size:13px;color:var(--mute)}
+.acc-next b{font-size:15px;font-weight:600;color:var(--acc)}
+.acc-g{display:grid;border-top:1px solid var(--line);padding-top:12px}
+.acc-g a,.acc-g button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;text-decoration:none;cursor:pointer}
+.acc-g svg{width:20px;height:20px;flex:none;color:var(--mute)}
+.acc-g span{flex:1}
+.acc-g em{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.acc-g a:hover,.acc-g button:hover,.acc-p .acc-next:hover{background:var(--card)}
+.acc-g .acc-out,.acc-g .acc-out svg{color:var(--red,#b42318)}
+.acc-f{display:grid;gap:12px;text-align:left}
+.acc-f p{margin:0}
+.acc-f>div{display:flex;gap:8px}
+.acc-f>div .btn{flex:1}
 @media (max-width:760px){.acc-b{width:40px;height:40px;font-size:16px}}
 
 /* planner and partner banners: three photos side by side */

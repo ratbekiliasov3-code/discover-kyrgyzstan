@@ -61,6 +61,8 @@ export const TripI = () => (
   </svg>
 );
 
+export const HelpI = ui(<><circle cx="12" cy="12" r="8.5" /><path d="M12 8v5M12 16.2v.1" /></>);
+export const OutI = ui(<path d="M14 5H6v14h8M10 12h10M17 9l3 3-3 3" />);
 export const ChevL = ui(<path d="M15 6l-6 6 6 6" />);
 export const ChevR = ui(<path d="M9 6l6 6-6 6" />);
 export const CloseI = ui(<path d="M6 6l12 12M18 6L6 18" />);

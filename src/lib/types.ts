@@ -57,6 +57,7 @@ export interface User {
   email: string;
   role: "traveller" | "partner";
   business?: string;
+  phone?: string;
 }
 
 export interface Booking {

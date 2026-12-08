@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useApp } from "./Providers";
 import { href } from "@/i18n";
 import { INV } from "@/i18n/inv";
+import { SUPPORT } from "@/i18n/support";
 import { LEGAL, LEGAL_DOCS } from "@/lib/legal";
 import type { Category, Region } from "@/lib/types";
 
@@ -16,12 +17,11 @@ export function Footer() {
         <div>
           <p className="ft-name">Discover Kyrgyzstan</p>
           <p>{t.footer.about}</p>
-          <p>{t.footer.support}</p>
         </div>
         <div><h3>{t.footer.travel}</h3><ul>
           {cats.map((c) => <li key={c}><Link href={href(locale, `/explore?cat=${c}`)}>{t.catsPlural[c]}</Link></li>)}
           <li><Link href={href(locale, "/planner")}>{t.nav.planner}</Link></li>
-          <li><Link href={href(locale, "/help")}>{t.more.help}</Link></li>
+          <li><Link href={href(locale, "/help")}>{SUPPORT[locale].title}</Link></li>
         </ul></div>
         <div><h3>{t.footer.destinations}</h3><ul>
           {regs.map((r) => <li key={r}><Link href={href(locale, `/explore?region=${r}`)}>{t.regions[r]}</Link></li>)}

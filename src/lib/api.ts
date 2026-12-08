@@ -67,7 +67,15 @@ export async function login(email: string, _password: string): Promise<User> {
 export async function register(data: User & { password: string; phone?: string }): Promise<User> {
   if (API) return http<User>("/auth/register", { method: "POST", body: JSON.stringify(data) });
   await wait(450);
-  const user: User = { name: data.name, email: data.email, role: data.role, business: data.business };
+  const user: User = { name: data.name, email: data.email, role: data.role, business: data.business, phone: data.phone };
+  const users = storage.get<User[]>("dk-users", []).filter((u) => u.email !== user.email);
+  storage.set("dk-users", [...users, user]);
+  return user;
+}
+
+// PATCH /auth/me {name, phone} -> User
+export async function updateProfile(user: User): Promise<User> {
+  if (API) return http<User>("/auth/me", { method: "PATCH", body: JSON.stringify({ name: user.name, phone: user.phone }) });
   const users = storage.get<User[]>("dk-users", []).filter((u) => u.email !== user.email);
   storage.set("dk-users", [...users, user]);
   return user;

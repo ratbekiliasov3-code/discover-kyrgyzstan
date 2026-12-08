@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Gallery } from "./Gallery";
 import { money } from "@/i18n";
+import { SUPPORT } from "@/i18n/support";
+import { storage } from "@/lib/storage";
 import { createPartnerListing, getPartnerListings, setPartnerStatus } from "@/lib/api";
 import type { ListingDraft, PartnerListing } from "@/lib/types";
 
@@ -21,6 +23,9 @@ export function Admin() {
   const [ticks, setTicks] = useState<Record<string, boolean[]>>({});
   const load = () => getPartnerListings().then(setList);
   useEffect(() => { load(); }, []);
+  const [asks, setAsks] = useState<{ topic?: string; name: string; contact: string; msg: string; at: string }[]>([]);
+  useEffect(() => { setAsks(storage.get<typeof asks>("dk-requests", []).slice().reverse()); }, []);
+  const s = SUPPORT[locale];
 
   const set = async (m: PartnerListing, status: PartnerListing["status"]) => { await setPartnerStatus(m.id, status, m.host || "—"); load(); };
   const sample = async () => { await createPartnerListing(SAMPLE, "review"); load(); };
@@ -65,6 +70,15 @@ export function Admin() {
             <button className="btn ghost sm" onClick={() => set(m, "review")}>{t.extra.unpublish}</button></div>
         ))}
       </>}
+      <h2>{s.inbox}: {asks.length}</h2>
+      {!asks.length && <p className="mute">{s.empty}</p>}
+      {asks.map((r) => (
+        <article className="panel" key={r.at}>
+          <h3>{r.topic ? `${r.topic} · ` : ""}{r.name}</h3>
+          <p className="mute">{r.contact} · {r.at.slice(0, 10)}</p>
+          <p>{r.msg}</p>
+        </article>
+      ))}
     </div>
   );
 }

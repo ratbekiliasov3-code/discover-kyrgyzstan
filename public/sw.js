@@ -1,4 +1,4 @@
-/* Offline: pages already opened (and the emergency pages) keep working without a connection. */
+/* Offline: pages already opened (and the support pages) keep working without a connection. */
 const CACHE = "dk-v1";
 
 self.addEventListener("install", (e) => {
