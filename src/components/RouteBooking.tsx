@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "./Providers";
+import { useRouteLine } from "./Motion";
 import { fill, formatDate, href, listingPath, money } from "@/i18n";
 import { createBooking, getBlocked } from "@/lib/api";
 import { getRoute, priceSteps } from "@/lib/routes";
@@ -18,6 +19,8 @@ export function RouteBooking({ slug }: { slug: string }) {
   const [closed, setClosed] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  useRouteLine(list);
   const steps = priceSteps(route, g);
   const total = steps.reduce((sum, s) => sum + s.total, 0);
 
@@ -46,7 +49,7 @@ export function RouteBooking({ slug }: { slug: string }) {
 
   return (
     <div className="det">
-      <ol className="route-steps">
+      <ol className="route-steps" ref={list}>
         {steps.map((s) => (
           <li key={s.id}>
             <span className="mute">{fill(t.listing.day, { n: s.day })}{date && ` · ${formatDate(addDays(date, s.day - 1), locale)}`}</span>

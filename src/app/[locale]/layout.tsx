@@ -4,6 +4,7 @@ import "../globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { Helper } from "@/components/Helper";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { Footer } from "@/components/Footer";
 import { LOCALES, getDict, isLocale } from "@/i18n";
 
@@ -43,6 +44,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <main>{children}</main>
           <Footer />
           <Helper />
+          <SmoothScroll />
         </Providers>
       </body>
     </html>

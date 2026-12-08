@@ -753,6 +753,11 @@ body:has(.buybar){padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 .route-steps{list-style:none;margin:0;padding:0}
 .route-steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .route-steps .mute{grid-column:1/-1;font-size:14px}
+/* the line through the days; --done is 0..1, full unless the scroll animation sets it */
+.route-steps li{position:relative;padding-left:32px}
+.route-steps li::before{content:"";position:absolute;left:0;top:20px;width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--acc) calc(var(--done,1) * 100%),#d5ddda);z-index:1}
+.route-steps li::after{content:"";position:absolute;left:5px;top:26px;bottom:-26px;width:2px}
+.route-steps li:not(:last-child)::after{background:linear-gradient(var(--acc),var(--acc)) top/100% calc(var(--done,1) * 100%) no-repeat,#d5ddda}
 @media (max-width:760px){.routes{grid-template-columns:minmax(0,1fr)}}
 
 /* use the whole screen; the cap only matters on very large monitors */

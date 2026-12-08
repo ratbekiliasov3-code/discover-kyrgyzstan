@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { Orn } from "./Icons";
+import { CountUp } from "./Motion";
 import { fill, money } from "@/i18n";
 import { INV } from "@/i18n/inv";
 import type { Locale } from "@/lib/types";
@@ -102,9 +103,9 @@ export function Investors() {
         <p className="lead mute" style={{ maxWidth: "40em" }}>{x.lead}</p>
         <div className="acts"><button className="btn" type="button" onClick={() => setOpen(true)}>{x.contact}</button></div>
         <div className="ikpis">
-          <div><span>{x.kpi.aov}</span><b>{money(base.aov, locale)}</b></div>
-          <div><span>{x.kpi.take}</span><b>{pct(base.take)}</b></div>
-          <div><span>{x.kpi.contrib}</span><b>{usd(base.contrib, locale)}</b></div>
+          <div><span>{x.kpi.aov}</span><b><CountUp value={base.aov} format={(n) => money(n, locale)} /></b></div>
+          <div><span>{x.kpi.take}</span><b><CountUp value={Math.round(base.take * 100)} format={(n) => `${n}%`} /></b></div>
+          <div><span>{x.kpi.contrib}</span><b><CountUp value={base.contrib} format={(n) => usd(n, locale)} /></b></div>
           <div><span>{x.kpi.raise}</span><b>$180–230K</b></div>
         </div>
       </section>

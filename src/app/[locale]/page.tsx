@@ -6,6 +6,7 @@ import { Rail } from "@/components/Rail";
 import { ArrowI } from "@/components/Icons";
 import { ROUTES, routeTotal } from "@/lib/routes";
 import { Tools } from "@/components/Tools";
+import { HomeMotion } from "@/components/Motion";
 import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
@@ -27,6 +28,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   return (
     <>
+      <HomeMotion />
       <section className="wrap bn-w">
         <Rail className="bn" label={t.home.h1} auto={3000}>
           <article className="bn-i bn-valley" role="listitem">
