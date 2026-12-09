@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { fill, href, money, plural, formatDate } from "@/i18n";
+import { CART } from "@/i18n/cart";
 import { createBooking, getBlocked } from "@/lib/api";
 import { seasonText } from "@/lib/data";
 import type { Listing } from "@/lib/types";
@@ -20,7 +21,8 @@ function firstDate(l: Listing, closed: string[]) {
 
 
 export function BookingBox({ l }: { l: Listing }) {
-  const { locale, t, user } = useApp();
+  const { locale, t, user, addToCart } = useApp();
+  const [added, setAdded] = useState(false);
   const multi = l.unit === "per_night" || l.unit === "per_day";
   const [date, setDate] = useState("");
   const [n, setN] = useState(l.unit === "per_night" ? 2 : 1);
@@ -54,6 +56,8 @@ export function BookingBox({ l }: { l: Listing }) {
     setDone(r.code);
   };
 
+  const toCart = () => { addToCart({ listingId: l.id, date, days: length, travellers: g, quantity: qty, total }); setAdded(true); };
+
   const stepper = (id: string, v: number, set: (x: number) => void, max: number) => (
     <div className="stepper">
       <button type="button" aria-label={t.listing.fewer} onClick={() => set(Math.max(1, v - 1))} disabled={v <= 1}>−</button>
@@ -66,7 +70,7 @@ export function BookingBox({ l }: { l: Listing }) {
     <aside className="book" id="book">
       <div className="price"><b>{money(l.price, locale)}</b> <span className="mute">{t.units[l.unit]}</span></div>
       <div className="fld"><label htmlFor="bd">{l.cat === "stay" ? t.listing.checkin : t.listing.date}</label>
-        <input id="bd" type="date" min={iso(new Date())} value={date} onChange={(e) => setDate(e.target.value)} /></div>
+        <input id="bd" type="date" min={iso(new Date())} value={date} onChange={(e) => { setDate(e.target.value); setAdded(false); }} /></div>
       {multi && <div className="fld"><label htmlFor="bn">{l.unit === "per_night" ? t.listing.nights : t.listing.days}</label>{stepper("bn", n, setN, 30)}</div>}
       <div className="fld"><label htmlFor="bg">{l.cat === "rent" ? t.extra.qty : t.listing.travellers}</label>{stepper("bg", g, setG, 12)}</div>
       {offSeason && <p className="warn">{fill(t.listing.outside, { m: t.months[month], s: seasonText(l, t.months, t.common.allYear) })}</p>}
@@ -78,6 +82,8 @@ export function BookingBox({ l }: { l: Listing }) {
       </ul>
       {!!l.deposit && <p className="fine dep">{t.extra.deposit}: <b>{money(l.deposit * g, locale)}</b>, {t.extra.depositNote}</p>}
       <button className="btn" onClick={reserve} disabled={busy || taken || !date || date < iso(new Date())}>{busy ? "…" : t.listing.reserve}</button>
+      <button className="btn ghost" type="button" onClick={toCart} disabled={taken || !date || date < iso(new Date())}>{CART[locale].add}</button>
+      {added && <p className="fine" role="status">{CART[locale].added} · <Link href={href(locale, "/cart")}>{CART[locale].open}</Link></p>}
       <p className="fine">{t.listing.fine}</p>
 
       <Modal open={!!done} onClose={() => setDone(null)} labelledBy="mt">

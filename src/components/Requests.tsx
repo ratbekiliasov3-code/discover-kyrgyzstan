@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { formatDate, money, plural } from "@/i18n";
+import { CART } from "@/i18n/cart";
 import { answerBooking, getListing, getRequests, replyMessage } from "@/lib/api";
 import type { Booking, Message } from "@/lib/types";
 
@@ -46,6 +47,7 @@ export function Requests() {
               <button className="btn ghost sm" onClick={() => answer(b.code, "declined")}>{x.decline}</button>
             </div>
           ) : <span className={`st ${b.status === "confirmed" ? "ok" : "dr"}`}>{b.status === "cancelled" ? t.trips.cancelled : x[b.status]}</span>}
+          {b.status === "confirmed" && <span className={`st ${b.pay === "paid" ? "ok" : "pd"}`}>{b.pay === "paid" ? CART[locale].paid : CART[locale].awaiting}</span>}
         </div>
       ))}
       {[...threads].map(([key, list]) => (

@@ -70,6 +70,12 @@ export interface Booking {
   /** account that booked; empty for a guest */
   email: string;
   status: "sent" | "confirmed" | "declined" | "cancelled";
+  /** payment, kept apart from the booking status; set once the host confirms */
+  pay?: "awaiting" | "paid";
+  /** commission rate this booking was made with */
+  rate?: number;
+  /** bookings sent together from the cart */
+  order?: string;
   /** bookings made together as one ready-made trip */
   trip?: { id: string; slug: string };
   /** traveller name, shown to the host */
@@ -121,4 +127,16 @@ export interface PartnerListing extends ListingDraft {
   id: string;
   status: "review" | "live" | "draft";
   createdAt: string;
+}
+
+/** A service waiting in the cart. The price is copied here, so later changes do not touch it. */
+export interface CartItem {
+  id: string;
+  listingId: string;
+  date: string;
+  /** nights or days the service takes */
+  days: number;
+  travellers: number;
+  quantity: number;
+  total: number;
 }

@@ -5,6 +5,7 @@ import { useApp } from "./Providers";
 import { DEMO_PARTNER } from "./AuthForm";
 import { Modal } from "./Modal";
 import { Requests } from "./Requests";
+import { Finance } from "./Finance";
 import { Availability } from "./Availability";
 import { Gallery } from "./Gallery";
 import { href, money, formatDate } from "@/i18n";
@@ -74,6 +75,7 @@ export function PartnerDashboard() {
         <Link className="btn" href={href(locale, "/partner/new")}>+ {p.add}</Link>
       </div>
       <Requests />
+      <Finance />
       <div className="kpis">
         <div className="kpi"><span>{p.kBookings}</span><b>38</b><span className="up">{p.kUp}</span></div>
         <div className="kpi"><span>{p.kGross}</span><b>{money(9120, locale)}</b><span>38 × {money(240, locale)}</span></div>

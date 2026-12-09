@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { setMoneyCurrency, type Currency, type Dict } from "@/i18n";
 import { storage } from "@/lib/storage";
-import type { Locale, User } from "@/lib/types";
+import type { CartItem, Locale, User } from "@/lib/types";
 
 interface AppState {
   locale: Locale;
@@ -15,6 +15,10 @@ interface AppState {
   setCurrency: (c: Currency) => void;
   signIn: (u: User) => void;
   signOut: () => void;
+  cart: CartItem[];
+  addToCart: (item: Omit<CartItem, "id">) => void;
+  removeFromCart: (id: string) => void;
+  clearCart: () => void;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -23,6 +27,7 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
+  const [cart, setCart] = useState<CartItem[]>([]);
   const [currency, setCur] = useState<Currency>("USD");
   // Set during render so every price drawn below already uses it.
   setMoneyCurrency(currency);
@@ -37,6 +42,7 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
   useEffect(() => {
     setSaved(new Set(storage.get<string[]>("dk-saved", ["song-kul-nomads", "jeti-oguz-horse"])));
     setUser(storage.get<User | null>("dk-user", null));
+    setCart(storage.get<CartItem[]>("dk-cart", []));
     setReady(true);
     setCur(storage.get<Currency>("dk-currency", "USD"));
     storage.set("dk-locale", locale);
@@ -52,10 +58,22 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
     });
   }, []);
 
+  const saveCart = (next: CartItem[]) => { setCart(next); storage.set("dk-cart", next); };
+  const addToCart = useCallback((item: Omit<CartItem, "id">) => {
+    // the same service on the same day is one line, not two
+    setCart((prev) => {
+      const next = [...prev.filter((c) => !(c.listingId === item.listingId && c.date === item.date)), { ...item, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }];
+      storage.set("dk-cart", next);
+      return next;
+    });
+  }, []);
+  const removeFromCart = useCallback((id: string) => setCart((prev) => { const next = prev.filter((c) => c.id !== id); storage.set("dk-cart", next); return next; }), []);
+  const clearCart = useCallback(() => saveCart([]), []);
+
   const signIn = useCallback((u: User) => { setUser(u); storage.set("dk-user", u); }, []);
   const signOut = useCallback(() => { setUser(null); storage.remove("dk-user"); }, []);
 
-  const value = useMemo(() => ({ locale, t: dict, saved, toggleSaved, user, ready, signIn, signOut, currency, setCurrency }), [locale, dict, saved, toggleSaved, user, ready, signIn, signOut, currency, setCurrency]);
+  const value = useMemo(() => ({ locale, t: dict, saved, toggleSaved, user, ready, signIn, signOut, currency, setCurrency, cart, addToCart, removeFromCart, clearCart }), [locale, dict, saved, toggleSaved, user, ready, signIn, signOut, currency, setCurrency, cart, addToCart, removeFromCart, clearCart]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

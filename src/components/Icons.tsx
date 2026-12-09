@@ -61,6 +61,7 @@ export const TripI = () => (
   </svg>
 );
 
+export const CartI = ui(<><path d="M3.5 5h2.2l2 9.5h9l1.8-6.5H6.4" /><circle cx="9" cy="19" r="1.4" /><circle cx="17" cy="19" r="1.4" /></>);
 export const HelpI = ui(<><circle cx="12" cy="12" r="8.5" /><path d="M12 8v5M12 16.2v.1" /></>);
 export const OutI = ui(<path d="M14 5H6v14h8M10 12h10M17 9l3 3-3 3" />);
 export const ChevL = ui(<path d="M15 6l-6 6 6 6" />);

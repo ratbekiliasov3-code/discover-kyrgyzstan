@@ -4,7 +4,8 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "./Providers";
 import { AccountMenu } from "./AccountMenu";
-import { AllI, BizI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, TripI, UserI } from "./Icons";
+import { CART } from "@/i18n/cart";
+import { AllI, BizI, CartI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, TripI, UserI } from "./Icons";
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
 
@@ -59,7 +60,7 @@ function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
 }
 
 export function Header() {
-  const { locale, t, saved, user, ready, currency, setCurrency } = useApp();
+  const { locale, t, saved, user, ready, currency, setCurrency, cart } = useApp();
   const path = usePathname() || "/";
   const router = useRouter();
   const rest = path.replace(/^\/(en|ru|ky)(?=\/|$)/, "");
@@ -108,6 +109,9 @@ export function Header() {
           <Link className="ibtn" href={href(locale, "/saved")} aria-label={t.nav.saved}>
             <HeartI />{ready && saved.size > 0 && <span className="savedn">{saved.size}</span>}
           </Link>
+          {ready && cart.length > 0 && (
+            <Link className="ibtn" href={href(locale, "/cart")} aria-label={CART[locale].title}><CartI /><span className="savedn">{cart.length}</span></Link>
+          )}
           {ready && (user ? (
             <AccountMenu />
           ) : (

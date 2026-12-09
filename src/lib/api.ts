@@ -5,6 +5,7 @@
  * To connect the backend set NEXT_PUBLIC_API_URL; each function below has the
  * request it is expected to make (see docs/API.md).
  */
+import { COMMISSION_RATE } from "./finance";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
 import type { Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
@@ -91,6 +92,7 @@ export interface BookingRequest {
   total: number;
   trip?: { id: string; slug: string };
   group?: string;
+  order?: string;
 }
 
 // POST /bookings -> {code}
@@ -98,7 +100,7 @@ export async function createBooking(req: BookingRequest, email = "", name = ""):
   if (API) return http<{ code: string }>("/bookings", { method: "POST", body: JSON.stringify(req) });
   await wait(400);
   const code = "DK-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-  storage.set("dk-bookings", [{ ...req, code, email, name, status: "sent" }, ...storage.get<Booking[]>("dk-bookings", [])]);
+  storage.set("dk-bookings", [{ ...req, code, email, name, status: "sent", rate: COMMISSION_RATE }, ...storage.get<Booking[]>("dk-bookings", [])]);
   return { code };
 }
 
@@ -108,7 +110,7 @@ export async function getBookings(email = ""): Promise<Booking[]> {
   let all = storage.get<Booking[]>("dk-bookings", []);
   // SAMPLE: the demo traveller has one finished trip, so reviews can be tried.
   if (email === "laura@example.com" && !all.some((b) => b.code === "DK-SAMPLE")) {
-    all = [...all, { code: "DK-SAMPLE", listingId: "jeti-oguz-horse", date: "2026-08-14", travellers: 2, quantity: 2, total: 70, email, status: "confirmed" }];
+    all = [...all, { code: "DK-SAMPLE", listingId: "jeti-oguz-horse", date: "2026-08-14", travellers: 2, quantity: 2, total: 70, email, status: "confirmed", pay: "paid" }];
     storage.set("dk-bookings", all);
   }
   all = all.map((b) => (b.code === "DK-SAMPLE" && b.status === "sent" ? { ...b, status: "confirmed" } : b));
@@ -193,7 +195,13 @@ export async function getRequests(): Promise<{ bookings: Booking[]; messages: Me
 // POST /partner/bookings/:code {status}
 export async function answerBooking(code: string, status: "confirmed" | "declined"): Promise<void> {
   if (API) { await http(`/partner/bookings/${code}`, { method: "POST", body: JSON.stringify({ status }) }); return; }
-  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code && b.status === "sent" ? { ...b, status } : b)));
+  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code && b.status === "sent" ? { ...b, status, ...(status === "confirmed" ? { pay: "awaiting" as const } : {}) } : b)));
+}
+
+// POST /admin/bookings/:code/paid. Until online payment exists the admin confirms it by hand.
+export async function markPaid(code: string): Promise<void> {
+  if (API) { await http(`/admin/bookings/${code}/paid`, { method: "POST" }); return; }
+  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code && b.status === "confirmed" ? { ...b, pay: "paid" as const } : b)));
 }
 
 // POST /partner/messages {listingId, email, text}

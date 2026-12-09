@@ -6,6 +6,7 @@ import { Modal } from "./Modal";
 import { formatDate, href, listingPath, money, plural } from "@/i18n";
 import { cancelBooking, createReview, getBookings, getListing, getReviews } from "@/lib/api";
 import { getRoute } from "@/lib/routes";
+import { CART } from "@/i18n/cart";
 import type { Booking } from "@/lib/types";
 
 export function Bookings() {
@@ -57,9 +58,14 @@ export function Bookings() {
       <div className="trips">
         {list.map((b, i) => ({ b, i }))
           // keep the parts of one trip next to each other, in date order
-          .sort((x, y) => list.findIndex((o) => (o.trip?.id ?? o.code) === (x.b.trip?.id ?? x.b.code)) - list.findIndex((o) => (o.trip?.id ?? o.code) === (y.b.trip?.id ?? y.b.code)) || x.b.date.localeCompare(y.b.date))
+          .sort((x, y) => list.findIndex((o) => (o.trip?.id ?? o.order ?? o.code) === (x.b.trip?.id ?? x.b.order ?? x.b.code)) - list.findIndex((o) => (o.trip?.id ?? o.order ?? o.code) === (y.b.trip?.id ?? y.b.order ?? y.b.code)) || x.b.date.localeCompare(y.b.date))
           .map(({ b }, i, all) => {
           const head = b.trip && all[i - 1]?.b.trip?.id !== b.trip.id ? b.trip : null;
+          const c = CART[locale];
+          const orderHead = !b.trip && b.order && all[i - 1]?.b.order !== b.order ? b.order : null;
+          const parts = b.order ? list.filter((o) => o.order === b.order) : [];
+          const mixed = parts.some((o) => o.status === "declined") && parts.some((o) => o.status === "confirmed" || o.status === "sent");
+          const alive = (o: Booking) => o.status !== "cancelled" && o.status !== "declined";
           const l = getListing(b.listingId);
           if (!l) return null;
           const state = b.status === "confirmed" && b.date < today ? "done" : b.status;
@@ -71,9 +77,17 @@ export function Bookings() {
                 <span className="nowrap">{money(list.filter((o) => o.trip?.id === head.id && o.status !== "cancelled" && o.status !== "declined").reduce((sum, o) => sum + o.total, 0), locale)}</span>
               </h2>
             )}
-            <article className={b.trip ? "trip part" : "trip"}>
+            {orderHead && (
+              <h2 className="trip-h">
+                <span>{c.order} {orderHead} · {parts.length} {plural(locale, parts.length, c.items)}</span>
+                <span className="nowrap">{money(parts.filter(alive).reduce((sum, o) => sum + o.total, 0), locale)}</span>
+              </h2>
+            )}
+            {orderHead && mixed && <p className="warn" role="status">{c.partial}</p>}
+            <article className={b.trip || b.order ? "trip part" : "trip"}>
               <div>
                 <span className={`st ${state === "done" || state === "confirmed" ? "ok" : state === "sent" ? "pd" : "dr"}`}>{state === "confirmed" || state === "declined" ? t.extra[state] : s[state]}</span>
+                {b.status === "confirmed" && <span className={`st ${b.pay === "paid" ? "ok" : "pd"}`} style={{ marginLeft: 8 }}>{b.pay === "paid" ? c.paid : c.awaiting}</span>}
                 <h2><Link href={href(locale, listingPath(l.id))}>{l.title[locale]}</Link></h2>
                 <p className="mute">{formatDate(b.date, locale)} · {getListing(b.listingId)?.cat === "rent" ? `${t.extra.qty}: ${b.travellers}` : `${b.travellers} ${plural(locale, b.travellers, t.pl.traveller)}`} · {b.code}</p>
               </div>
