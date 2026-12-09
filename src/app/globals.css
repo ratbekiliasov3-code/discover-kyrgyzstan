@@ -1129,3 +1129,8 @@ html[lang="zh"] body,html[lang="zh"] h1,html[lang="zh"] h2,html[lang="zh"] h3,ht
 [dir="rtl"] .acc-panel,[dir="rtl"] .acc-drawer{right:auto;left:0}
 [dir="rtl"] .arr,[dir="rtl"] .chev{transform:scaleX(-1)}
 [dir="rtl"] input[type="tel"],[dir="rtl"] input[type="email"],[dir="rtl"] input[type="number"]{direction:ltr;text-align:right}
+[dir="rtl"] .logo{direction:ltr}
+[dir="rtl"] .hp-btn{right:auto;left:20px}
+@media (min-width:601px){[dir="rtl"] .hp{right:auto;left:20px}}
+@media (max-width:600px){[dir="rtl"] .hp-btn{right:auto;left:12px}}
+.catbars>div{grid-template-columns:minmax(96px,150px) minmax(0,1fr) 32px}.catbars>div span{overflow-wrap:anywhere}.catbars b{text-align:end}

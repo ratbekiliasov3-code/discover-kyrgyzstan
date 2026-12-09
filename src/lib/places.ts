@@ -1,5 +1,6 @@
 import type { LStr, LList, Region } from "./types";
 import { deep } from "./fallback";
+import { PLACES_AR, PLACES_ZH } from "./places-tr";
 
 /** Destination pages. `offers` are the listing ids shown on the page and counted on the home tile. */
 export interface Place {
@@ -13,7 +14,7 @@ export interface Place {
   offers: string[];
 }
 
-export const PLACES: Place[] = deep<Place[]>([
+const SOURCE = ([
   {
     slug: "issyk-kul", region: "issyk-kul",
     name: { en: "Issyk-Kul", ru: "Иссык-Куль", ky: "Ысык-Көл" },
@@ -113,6 +114,18 @@ export const PLACES: Place[] = deep<Place[]>([
     todo: { en: ["Walk in the walnut forest", "Hike to the waterfalls", "Stay with a village family"], ru: ["Погулять по ореховому лесу", "Дойти до водопадов", "Пожить в сельской семье"], ky: ["Жаңгак токоюнда сейилдөө", "Шаркыратмаларга жөө баруу", "Айылдагы үй-бүлөдө жашоо"] },
     offers: ["arslanbob-walnut"],
   },
-]);
+] as unknown as Place[]);
+
+const tr = (p: Place): Place => {
+  const a = PLACES_AR[p.slug], z = PLACES_ZH[p.slug];
+  const L = (x: LStr, k: "name" | "short" | "about"): LStr => ({ ...x, ar: a?.[k], zh: z?.[k] } as LStr);
+  return deep<Place>({
+    ...p,
+    name: L(p.name, "name"), short: L(p.short, "short"), about: L(p.about, "about"),
+    facts: { season: { ...p.facts.season, ar: a?.season, zh: z?.season }, height: p.facts.height && { ...p.facts.height, ar: a?.height, zh: z?.height }, road: { ...p.facts.road, ar: a?.road, zh: z?.road } },
+    todo: { ...p.todo, ar: a?.todo, zh: z?.todo },
+  });
+};
+export const PLACES: Place[] = SOURCE.map(tr);
 
 export const getPlace = (slug: string) => PLACES.find((p) => p.slug === slug);

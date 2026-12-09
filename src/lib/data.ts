@@ -1,6 +1,7 @@
 import type { Listing, LStr } from "./types";
 import { deep } from "./fallback";
 import { KY } from "./data-ky";
+import { AR, ZH } from "./data-tr";
 
 /**
  * SAMPLE DATA for the prototype. Replace with the backend (see lib/api.ts).
@@ -351,14 +352,14 @@ const ENRICH: Record<string, Partial<Listing>> = deep({
 });
 
 export const LISTINGS: Listing[] = deep(SOURCE.map((x) => {
-  const k = KY[x.id];
+  const k = KY[x.id], a = AR[x.id], z = ZH[x.id];
   return {
     ...x,
-    title: { ...x.title, ky: k.title },
-    place: { ...x.place, ky: k.place },
-    desc: { ...x.desc, ky: k.desc },
-    inc: { ...x.inc, ky: k.inc },
-    itin: x.itin && { ...x.itin, ky: k.itin ?? x.itin.ru },
+    title: { ...x.title, ky: k.title, ar: a?.title, zh: z?.title },
+    place: { ...x.place, ky: k.place, ar: a?.place, zh: z?.place },
+    desc: { ...x.desc, ky: k.desc, ar: a?.desc, zh: z?.desc },
+    inc: { ...x.inc, ky: k.inc, ar: a?.inc, zh: z?.inc },
+    itin: x.itin && { ...x.itin, ky: k.itin ?? x.itin.ru, ar: a?.itin, zh: z?.itin },
     ...ENRICH[x.id],
   };
 }));

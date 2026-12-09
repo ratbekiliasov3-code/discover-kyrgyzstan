@@ -1,4 +1,4 @@
-import { fb } from "@/lib/fallback";
+import { fb, merge } from "@/lib/fallback";
 import type { Locale } from "@/lib/types";
 
 /** Copy for the travel helper in the corner. With an API key the server model answers; without one, these lines are assembled from the catalog. */
@@ -145,7 +145,26 @@ const ky: HelperDict = {
   form: { h: "Уюштуруучуга өтүнмө", name: "Аты", contact: "Телефон, WhatsApp же email", msg: "Суроо же даталар", send: "Өтүнмө жөнөтүү", sent: "Өтүнмө сакталды. Прототипте ал браузериңизде калат, иштеген версияда уюштуруучуга жөнөтүлөт.", back: "Артка" },
 };
 
-export const HELPER: Record<Locale, HelperDict> = fb({ en, ru, ky });
+/** Arabic and Chinese: the interface is translated, ready answers fall back to English. */
+const ar = merge<HelperDict>(en, {
+  open: "أسئلة", title: "أسئلة عن الرحلة", close: "إغلاق",
+  hello: "اسأل عن المسار أو التواريخ أو السعر أو الحجز. تأتي الإجابات من صفحات العروض والأماكن.",
+  helloAt: "عن «{name}». اسأل عن المسار أو التواريخ أو السعر أو الحجز.",
+  ph: "اكتب سؤالًا", send: "إرسال", typing: "يكتب…",
+  chips: { season: "متى تذهب", price: "كم التكلفة", route: "المسار والأيام", book: "كيف تحجز" },
+  go: { book: "انتقل إلى الحجز", place: "صفحة المكان", explore: "ابحث عن العروض", planner: "مخطط الرحلة", form: "اترك طلبًا", search: "بحث: «{q}»" },
+  form: { h: "طلب إلى المنظم", name: "الاسم", contact: "الهاتف أو واتساب أو البريد", msg: "سؤال أو تواريخ", send: "أرسل الطلب", sent: "تم حفظ الطلب. في هذا النموذج الأولي يبقى في متصفحك، وفي النسخة الفعلية يصل إلى المنظم.", back: "رجوع" },
+});
+const zh = merge<HelperDict>(en, {
+  open: "提问", title: "行程问答", close: "关闭",
+  hello: "可以询问路线、日期、价格或预订。回答来自服务和地点页面。",
+  helloAt: "关于“{name}”。可以询问路线、日期、价格或预订。",
+  ph: "输入问题", send: "发送", typing: "正在输入…",
+  chips: { season: "何时出行", price: "价格多少", route: "路线和天数", book: "如何预订" },
+  go: { book: "去预订", place: "地点页面", explore: "搜索服务", planner: "行程规划", form: "留下请求", search: "搜索：“{q}”" },
+  form: { h: "给组织者的请求", name: "姓名", contact: "电话、WhatsApp 或邮箱", msg: "问题或日期", send: "发送请求", sent: "请求已保存。在此原型中它保存在你的浏览器里，正式版会发送给组织者。", back: "返回" },
+});
+export const HELPER: Record<Locale, HelperDict> = { en, ru, ky, ar, zh };
 
 /** Keyword stems per intent. The intent whose matched stems are longest in total wins; ties go to the earlier one. */
 export const INTENTS: [Intent, string[]][] = [

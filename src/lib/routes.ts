@@ -1,12 +1,13 @@
 /** Ready-made trips assembled from catalogue offers. Prices always come from the offers. */
 import { getListing } from "./api";
 import { deep } from "./fallback";
+import { ROUTES_AR, ROUTES_ZH } from "./places-tr";
 import type { Listing, LStr } from "./types";
 
 export interface RouteStep { id: string; day: number; nights?: number }
 export interface Route { slug: string; photo: string; days: number; name: LStr; about: LStr; steps: RouteStep[] }
 
-export const ROUTES: Route[] = deep<Route[]>([
+const SOURCE = ([
   {
     slug: "issyk-kul-3", photo: "issyk-kul", days: 3,
     name: { en: "3 days at Issyk-Kul", ru: "3 дня на Иссык-Куле", ky: "Ысык-Көлдө 3 күн" },
@@ -25,7 +26,9 @@ export const ROUTES: Route[] = deep<Route[]>([
     about: { en: "A night in Karakol and a four-day trek to a mountain lake", ru: "Ночь в Караколе и четырёхдневный треккинг к горному озеру", ky: "Караколдо бир түн жана тоо көлүнө төрт күндүк жөө жүрүш" },
     steps: [{ id: "karakol-guesthouse", day: 1, nights: 1 }, { id: "ala-kul-trek", day: 2 }],
   },
-]);
+] as unknown as Route[]);
+
+export const ROUTES: Route[] = SOURCE.map((r) => deep<Route>({ ...r, name: { ...r.name, ar: ROUTES_AR[r.slug]?.name, zh: ROUTES_ZH[r.slug]?.name }, about: { ...r.about, ar: ROUTES_AR[r.slug]?.about, zh: ROUTES_ZH[r.slug]?.about } }));
 
 export const getRoute = (slug: string) => ROUTES.find((r) => r.slug === slug);
 

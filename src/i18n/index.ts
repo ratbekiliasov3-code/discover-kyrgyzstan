@@ -31,7 +31,7 @@ export function plural(locale: Locale, n: number, forms: string[]) {
     if (b === 1) return forms[0];
     return forms[2];
   }
-  if (locale === "ky") return forms[0]; // no plural after a number
+  if (locale === "ky" || locale === "zh") return forms[0]; // no plural after a number
   return n === 1 ? forms[0] : forms[1];
 }
 
@@ -43,8 +43,8 @@ export const setMoneyCurrency = (c: Currency) => { currency = c; };
 
 /** Prices are stored in USD and converted only for display. */
 export const money = (n: number, locale: Locale) => {
-  const num = Math.round(currency === "KGS" ? n * KGS_PER_USD : n).toLocaleString(locale === "en" ? "en-US" : "ru-RU");
-  return currency === "KGS" ? `${num}\u00a0${locale === "en" ? "KGS" : "сом"}` : "$" + num;
+  const num = Math.round(currency === "KGS" ? n * KGS_PER_USD : n).toLocaleString(locale === "ru" || locale === "ky" ? "ru-RU" : "en-US");
+  return currency === "KGS" ? `${num}\u00a0${locale === "ru" || locale === "ky" ? "сом" : "KGS"}` : "$" + num;
 };
 
 /** Partner offers have no prebuilt page, so they use a query address. */
@@ -60,5 +60,5 @@ export function formatDate(iso: string, locale: Locale, month: "long" | "short" 
     const m = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"][d.getMonth()];
     return `${d.getDate()}-${m}, ${d.getFullYear()}`;
   }
-  return d.toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month, year: "numeric" });
+  return d.toLocaleDateString(locale === "ru" ? "ru-RU" : locale === "ar" ? "ar-u-nu-latn" : locale === "zh" ? "zh-CN" : "en-GB", { day: "numeric", month, year: "numeric" });
 }

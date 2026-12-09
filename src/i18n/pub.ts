@@ -16,4 +16,14 @@ export const PUB = fb({
     pause: "Тындыруу", resume: "Улантуу", archive: "Архивге", reasonLabel: "Өнөктөш үчүн себеп", reasonPh: "Жарыялоодон мурун эмнени оңдоо керек", reasonIs: "Себеби", reject: "Себеби менен четке кагуу",
     rejectedList: "Четке кагылган жана архив", restore: "Кайтаруу",
   },
+  ar: {
+    status: { draft: "مسودة", review: "قيد المراجعة", live: "منشور", paused: "متوقف مؤقتًا", rejected: "مرفوض", archive: "الأرشيف" },
+    pause: "إيقاف مؤقت", resume: "استئناف", archive: "أرشفة", reasonLabel: "السبب للشريك", reasonPh: "ما يجب إصلاحه قبل النشر", reasonIs: "السبب", reject: "رفض مع ذكر السبب",
+    rejectedList: "المرفوضة والمؤرشفة", restore: "استعادة",
+  },
+  zh: {
+    status: { draft: "草稿", review: "审核中", live: "已发布", paused: "已暂停", rejected: "已拒绝", archive: "已归档" },
+    pause: "暂停", resume: "恢复", archive: "归档", reasonLabel: "给合作伙伴的原因", reasonPh: "发布前需要修改什么", reasonIs: "原因", reject: "说明原因并拒绝",
+    rejectedList: "已拒绝和已归档", restore: "恢复",
+  },
 });
