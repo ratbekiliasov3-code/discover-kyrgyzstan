@@ -10,7 +10,7 @@ import { PLACES, type Place } from "@/lib/places";
 import { askAi, useAiEnabled } from "@/lib/ai";
 import { HELPER, INTENTS, INTEREST_WORDS, PLACE_WORDS, type Intent } from "@/i18n/helper";
 import { KGS_PER_USD, fill, href, money } from "@/i18n";
-import { storage } from "@/lib/storage";
+import { sendSupport } from "@/lib/api";
 import type { Listing, Locale } from "@/lib/types";
 
 type Go = { label: string; to?: string; form?: boolean };
@@ -270,9 +270,7 @@ export function Helper() {
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
-    const req = { name: String(d.get("name") || ""), contact: String(d.get("contact") || ""), msg: String(d.get("msg") || ""), page: path, at: new Date().toISOString() };
-    storage.set("dk-requests", [...storage.get<unknown[]>("dk-requests", []), req]);
-    setSent(true);
+    sendSupport({ name: String(d.get("name") || ""), contact: String(d.get("contact") || ""), msg: String(d.get("msg") || ""), page: path }).finally(() => setSent(true));
   }
 
   const chips = (Object.keys(h.chips) as Chip[]).filter((k) => !used.includes(k));

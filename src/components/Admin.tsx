@@ -5,29 +5,20 @@ import { useApp } from "./Providers";
 import { Gallery } from "./Gallery";
 import { href, money } from "@/i18n";
 import { SUPPORT } from "@/i18n/support";
-import { storage } from "@/lib/storage";
 import { CART } from "@/i18n/cart";
 import { FIN } from "@/i18n/fin";
 import { ADM } from "@/i18n/adm";
 import { PUB } from "@/i18n/pub";
 import { COMMISSION_RATE } from "@/lib/finance";
 import { EVENTS, eventCounts } from "@/lib/analytics";
-import { getCustomCats, getHomeTexts, getRates, getUsers, setCustomCats, setHomeTexts, setRates, type CustomCat, type Rates } from "@/lib/admin";
-import { getListings } from "@/lib/api";
+import { getCustomCats, getHomeTexts, getRates, getUsers, loadSettings, setCustomCats, setHomeTexts, setRates, type CustomCat, type Rates } from "@/lib/admin";
+import { getListings, type Ask } from "@/lib/api";
 import { Requests } from "./Requests";
 import { hasSupabase } from "@/lib/supabase";
 import { split, sums } from "@/lib/finance";
-import { createPartnerListing, getAllListings, getListing, isPic, getRequests, markPaid, setPartnerStatus } from "@/lib/api";
+import { getAllListings, getListing, isPic, getRequests, loadAllReviews, loadSupport, loadUsers, markPaid, setPartnerStatus, setReviewHidden, setVerified, type AdminUser } from "@/lib/api";
 import { deep } from "@/lib/fallback";
-import type { Booking, Category, ListingDraft, Locale, LStr, PartnerListing, User } from "@/lib/types";
-
-// SAMPLE application, so the page can be shown without filling in the partner form.
-const SAMPLE: ListingDraft = {
-  cat: "stay", titleEn: "Yurt camp by Issyk-Kul (sample)", titleRu: "Юрточный лагерь у Иссык-Куля (пример)", region: "issyk-kul", place: "Тамга",
-  descEn: "Six yurts 200 m from the beach, breakfast included.", descRu: "Шесть юрт в 200 м от пляжа, завтрак включён.",
-  includes: "Breakfast\nHot shower", itinerary: "", price: 25, unit: "per_night", capacity: 4, season: [5, 6, 7, 8], languages: ["Русский", "Кыргызча"],
-  photos: [], docs: { id: "passport.pdf", registration: "registration.pdf" },
-};
+import type { Booking, Category, Locale, LStr, PartnerListing, Review } from "@/lib/types";
 
 /** With Supabase only admin and moderator accounts get in. Without it (demo) the page stays open. */
 export function Admin() {
@@ -52,8 +43,10 @@ function AdminPanel() {
   const [ticks, setTicks] = useState<Record<string, boolean[]>>({});
   const load = () => getAllListings().then(setList);
   useEffect(() => { load(); }, []);
-  const [asks, setAsks] = useState<{ topic?: string; name: string; contact: string; msg: string; at: string }[]>([]);
-  useEffect(() => { setAsks(storage.get<typeof asks>("dk-requests", []).slice().reverse()); }, []);
+  const [asks, setAsks] = useState<Ask[]>([]);
+  useEffect(() => { loadSupport().then(setAsks); }, []);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  useEffect(() => { loadAllReviews().then(setReviews); }, []);
   const s = SUPPORT[locale];
   const c = CART[locale];
   const f = FIN[locale];
@@ -81,15 +74,17 @@ function AdminPanel() {
 
   const a = ADM[locale], pb = PUB[locale];
   const [reasons, setReasons] = useState<Record<string, string>>({});
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const loadPeople = () => (hasSupabase ? loadUsers() : Promise.resolve(getUsers().map((u) => ({ ...u, id: u.email, verified: false, role2: u.role })))).then(setUsers);
   const [rates, setRatesState] = useState<Rates>({ cat: {}, host: {} });
   const [cats, setCats] = useState<CustomCat[]>([]);
   const [home, setHome] = useState<Record<string, string | undefined>>({});
   const [draftCat, setDraftCat] = useState({ en: "", ru: "", ky: "", base: "tour" as Category });
   const [savedMsg, setSavedMsg] = useState("");
   const [events, setEvents] = useState<Record<string, number>>({});
-  useEffect(() => { setEvents(eventCounts()); setUsers(getUsers()); setRatesState(getRates()); setCats(getCustomCats()); setHome(getHomeTexts()); }, []);
+  useEffect(() => { setEvents(eventCounts()); loadPeople(); loadSettings().then(() => { setRatesState(getRates()); setCats(getCustomCats()); setHome(getHomeTexts()); }); }, []);
   const flash = (m: string) => { setSavedMsg(m); setTimeout(() => setSavedMsg(""), 2000); };
+  const save = (p: Promise<void>) => p.then(() => flash(a.saved)).catch(() => flash(a.noRights));
   const [denied, setDenied] = useState(false);
   const set = async (m: PartnerListing, status: PartnerListing["status"], reason?: string) => {
     setDenied(false);
@@ -97,7 +92,6 @@ function AdminPanel() {
     load();
   };
   const hosts = [...new Set([...getListings().map((l) => l.host), ...(list ?? []).filter((m) => m.status === "live").map((m) => m.host || "—")])];
-  const sample = async () => { await createPartnerListing(SAMPLE, "review"); load(); };
   const title = (m: PartnerListing) => (locale !== "en" && m.titleRu) || m.titleEn;
   const waiting = list?.filter((m) => m.status === "review") ?? [];
   const live = list?.filter((m) => m.status === "live") ?? [];
@@ -187,7 +181,7 @@ function AdminPanel() {
                   </article>
                 );
               })}
-              <p><button className="btn ghost sm" onClick={sample}>{x.sample}</button></p>
+              <p><Link className="btn ghost sm" href={href(locale, "/partner/new?for=partner")}>{a.addFor}</Link></p>
               {live.length > 0 && <>
                 <h2>{x.published}: {live.length}</h2>
                 <div className="panel adm-list">
@@ -253,7 +247,7 @@ function AdminPanel() {
                   </div>
                 </div>
               </div>
-              <p className="adm-save"><button className="btn" onClick={() => { setRates(rates); flash(a.saved); }}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
+              <p className="adm-save"><button className="btn" onClick={() => save(setRates(rates))}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
             </section>
           )}
 
@@ -265,7 +259,7 @@ function AdminPanel() {
                 <div className="panel adm-list">
                   {cats.map((c) => (
                     <div className="req" key={c.id}><div><b>{c.name[locale]}</b><span className="mute">{a.base2}: {t.cats[c.base]}</span></div>
-                      <button className="btn ghost sm" onClick={() => { const next = cats.filter((x) => x.id !== c.id); setCats(next); setCustomCats(next); }}>{a.remove}</button></div>
+                      <button className="btn ghost sm" onClick={() => { const next = cats.filter((x) => x.id !== c.id); setCats(next); save(setCustomCats(next)); }}>{a.remove}</button></div>
                   ))}
                 </div>
               )}
@@ -274,7 +268,7 @@ function AdminPanel() {
                 if (!draftCat.en.trim() && !draftCat.ru.trim()) return;
                 const name = { en: draftCat.en.trim() || draftCat.ru.trim(), ru: draftCat.ru.trim() || draftCat.en.trim(), ky: draftCat.ky.trim() || draftCat.ru.trim() || draftCat.en.trim() };
                 const next = [...cats, { id: "c" + Date.now().toString(36), name: deep<LStr>(name), base: draftCat.base }];
-                setCats(next); setCustomCats(next); setDraftCat({ en: "", ru: "", ky: "", base: "tour" });
+                setCats(next); save(setCustomCats(next)); setDraftCat({ en: "", ru: "", ky: "", base: "tour" });
               }}>
                 <div className="adm-grid3">
                   {(["en", "ru", "ky"] as const).map((k) => <label key={k} className="in"><span>{a.catName} · {k.toUpperCase()}</span><input value={draftCat[k]} onChange={(e) => setDraftCat({ ...draftCat, [k]: e.target.value })} /></label>)}
@@ -296,7 +290,7 @@ function AdminPanel() {
                   </div>
                 ))}
               </div>
-              <p className="adm-save"><button className="btn" onClick={() => { setHomeTexts(Object.fromEntries(Object.entries(home).filter(([, v]) => v?.trim()))); flash(a.saved); }}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
+              <p className="adm-save"><button className="btn" onClick={() => save(setHomeTexts(Object.fromEntries(Object.entries(home).filter(([, v]) => v?.trim()))))}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
             </section>
           )}
 
@@ -305,8 +299,21 @@ function AdminPanel() {
               <h2>{a.users}: {users.length}</h2>
               <div className="panel adm-list">
                 {!users.length && <p className="mute">{a.noUsers}</p>}
-                {users.map((u) => <div className="req" key={u.email}><div><b>{u.business || u.name}</b><span className="mute">{u.email} · {a.role[u.role]}</span></div></div>)}
+                {users.map((u) => (
+                  <div className="req" key={u.email}><div><b>{u.business || u.name}</b><span className="mute">{u.email} · {a.role[u.role]}{u.verified ? ` · ${a.verified}` : ""}{u.role2 === "admin" || u.role2 === "moderator" ? ` · ${u.role2}` : ""}</span></div>
+                    {hasSupabase && u.role === "partner" && <span className="req-act"><button className="btn ghost sm" onClick={async () => { try { await setVerified(u.id, !u.verified); } catch { flash(a.noRights); } loadPeople(); }}>{u.verified ? a.unverify : a.verify}</button></span>}</div>
+                ))}
               </div>
+              <h2>{a.reviews}: {reviews.length}</h2>
+              {!reviews.length && <p className="mute">{a.noReviews}</p>}
+              {reviews.map((r) => (
+                <article className="panel" key={r.code}>
+                  <h3>{r.name} <span className="star">{"★".repeat(r.rating)}</span>{r.hidden ? <span className="mute"> · {a.hiddenTag}</span> : null}</h3>
+                  <p className="mute">{getListing(r.listingId)?.title[locale] ?? r.listingId} · {r.createdAt.slice(0, 10)}</p>
+                  <p>{r.text}</p>
+                  <p><button className="btn ghost sm" onClick={async () => { try { await setReviewHidden(r.code, !r.hidden); } catch { flash(a.noRights); } loadAllReviews().then(setReviews); }}>{r.hidden ? a.show : a.hide}</button></p>
+                </article>
+              ))}
               <h2>{s.inbox}: {asks.length}</h2>
               {!asks.length && <p className="mute">{s.empty}</p>}
               {asks.map((r) => (

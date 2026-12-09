@@ -6,7 +6,7 @@ import { useApp } from "./Providers";
 import { ListingCard } from "./ListingCard";
 import { fill, href, money, plural } from "@/i18n";
 import { FLT } from "@/i18n/flt";
-import { getCustomCats, type CustomCat } from "@/lib/admin";
+import { getCustomCats, loadSettings, type CustomCat } from "@/lib/admin";
 import { availableOn, isPackage, speaks } from "@/lib/availability";
 import { getListings, loadAvailability, loadPublished } from "@/lib/api";
 import type { Category, Listing, Region } from "@/lib/types";
@@ -20,7 +20,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const { locale, t, saved, ready } = useApp();
   const x2 = FLT[locale];
   const [customs, setCustoms] = useState<CustomCat[]>([]);
-  useEffect(() => setCustoms(getCustomCats()), []);
+  useEffect(() => { loadSettings().then(() => setCustoms(getCustomCats())); }, []);
   const sp = useSearchParams();
   const router = useRouter();
   const [f, setF] = useState(DEFAULT);

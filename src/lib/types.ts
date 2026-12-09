@@ -110,6 +110,8 @@ export interface Booking {
 }
 
 export interface Review {
+  /** hidden by a moderator (only staff and the author still see it) */
+  hidden?: boolean;
   code: string;
   listingId: string;
   name: string;

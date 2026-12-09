@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useApp } from "./Providers";
 import { SUPPORT } from "@/i18n/support";
-import { storage } from "@/lib/storage";
+import { sendSupport } from "@/lib/api";
 
 export function Support() {
   const { locale, user, ready } = useApp();
@@ -14,8 +14,7 @@ export function Support() {
     const d = new FormData(e.currentTarget);
     const get = (k: string) => String(d.get(k) || "").trim();
     // Same list as the requests left in the corner chat, shown in /admin.
-    storage.set("dk-requests", [...storage.get<unknown[]>("dk-requests", []), { topic: get("topic"), name: get("name"), contact: get("contact"), msg: get("msg"), at: new Date().toISOString() }]);
-    setSent(true);
+    sendSupport({ topic: get("topic"), name: get("name"), contact: get("contact"), msg: get("msg") }).finally(() => setSent(true));
   }
 
   return (

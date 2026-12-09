@@ -6,10 +6,11 @@ import { useApp } from "./Providers";
 import { CatIcon, CheckBadge, Upload } from "./Icons";
 import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money } from "@/i18n";
-import { createPartnerListing, getPartnerListings, isPic, updatePartnerListing } from "@/lib/api";
+import { adminCreateListing, createPartnerListing, getPartnerListings, isPic, updatePartnerListing } from "@/lib/api";
 import { hasSupabase } from "@/lib/supabase";
+import { ADM } from "@/i18n/adm";
 import { OFFER } from "@/i18n/offer";
-import { getCustomCats, type CustomCat } from "@/lib/admin";
+import { getCustomCats, loadSettings, type CustomCat } from "@/lib/admin";
 import { shrinkImage } from "@/lib/image";
 import { askAi, useAiEnabled } from "@/lib/ai";
 import type { Category, ListingDraft, Region, Unit } from "@/lib/types";
@@ -45,10 +46,14 @@ export function ListingForm() {
   const [over, setOver] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const editId = useSearchParams().get("edit");
+  const params = useSearchParams();
+  const editId = params.get("edit");
+  // An admin adds an offer in the name of a business and may hand it to a partner account.
+  const asAdmin = hasSupabase && !!user?.staff && params.get("for") === "partner";
+  const [onBehalf, setOnBehalf] = useState({ host: "", email: "" });
   const [editing, setEditing] = useState<string | null>(null);
   const [customs, setCustoms] = useState<CustomCat[]>([]);
-  useEffect(() => setCustoms(getCustomCats()), []);
+  useEffect(() => { loadSettings().then(() => setCustoms(getCustomCats())); }, []);
 
   useEffect(() => {
     if (!editId) { setEditing(null); return; }
@@ -140,6 +145,7 @@ export function ListingForm() {
     setFull(false);
     try {
       if (editing) await updatePartnerListing(editing, draft, status);
+      else if (asAdmin) await adminCreateListing(draft, onBehalf.host, onBehalf.email);
       else await createPartnerListing(draft, status);
     } catch {
       setBusy(false);
@@ -152,7 +158,7 @@ export function ListingForm() {
   };
 
   if (!ready) return <div className="wrap band" style={{ minHeight: "60vh" }} />;
-  if (!user || user.role !== "partner") {
+  if (!user || (user.role !== "partner" && !asAdmin)) {
     return (
       <div className="wrap band"><div className="guard">
         <h1 className="page-h">{f.title}</h1><p className="lead mute">{t.partner.guardP}</p>
@@ -173,8 +179,8 @@ export function ListingForm() {
         <h1 className="page-h">{sent === "review" ? f.successH : t.partner.draft}</h1>
         <p className="lead mute">{sent === "review" ? f.successP : (locale === "en" ? d.titleEn : d.titleRu) || f.title}</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
-          <Link className="btn" href={href(locale, "/partner")}>{f.toDash}</Link>
-          <button className="btn ghost" onClick={() => { setD(EMPTY); setPhotos([]); setAgree(false); setSent(null); setStep(0); setMaxSeen(0); setEditing(null); router.replace(href(locale, "/partner/new")); }}>{f.another}</button>
+          <Link className="btn" href={href(locale, asAdmin ? "/admin" : "/partner")}>{f.toDash}</Link>
+          <button className="btn ghost" onClick={() => { setD(EMPTY); setPhotos([]); setAgree(false); setSent(null); setStep(0); setMaxSeen(0); setEditing(null); router.replace(href(locale, asAdmin ? "/partner/new?for=partner" : "/partner/new")); }}>{f.another}</button>
         </div>
         {!hasSupabase && <p className="note">{f.proto}</p>}
       </div></div>
@@ -368,6 +374,12 @@ export function ListingForm() {
               <dt>{f.photos}</dt><dd>{photos.length}</dd>
               <dt>{f.steps[4]}</dt><dd>{Object.values(d.docs).filter(Boolean).length} / 4</dd>
             </dl>
+            {asAdmin && (
+              <>
+                <label className="in"><span>{ADM[locale].onBehalfHost}</span><input value={onBehalf.host} onChange={(e) => setOnBehalf({ ...onBehalf, host: e.target.value })} /></label>
+                <label className="in"><span>{ADM[locale].onBehalfEmail}</span><input type="email" value={onBehalf.email} onChange={(e) => setOnBehalf({ ...onBehalf, email: e.target.value })} /></label>
+              </>
+            )}
             <div className="in" data-err={!!showErr("agree")}>
               <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{f.agree}</label>
               {showErr("agree") && <span className="err">{showErr("agree")}</span>}

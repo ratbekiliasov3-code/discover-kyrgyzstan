@@ -7,7 +7,7 @@
  */
 import { parseExtras, parseSeasonal } from "./pricing";
 import { placesLeft, remote } from "./availability";
-import { getCustomCats, rateFor } from "./admin";
+import { getCustomCats, loadSettings, rateFor } from "./admin";
 import { track } from "./analytics";
 import { deep } from "./fallback";
 import { LISTINGS } from "./data";
@@ -58,8 +58,9 @@ export function loadPublished(): Promise<Listing[]> {
   const sb = supabase();
   if (!sb) return Promise.resolve(getPublished());
   // several parts of one page ask at once: one request answers all of them
-  inflight ??= Promise.resolve(sb.from("listings").select("id,status,reason,host,data,created_at").eq("status", "live").order("created_at", { ascending: false }))
-    .then(({ data }) => { liveCache = (data ?? []).map((r) => toListing(toPartner(r as Row))); return liveCache; })
+  // custom categories are needed to name the offers, so settings come first
+  inflight ??= loadSettings().then(() => sb.from("listings").select("id,status,reason,host,data,created_at,verified").eq("status", "live").order("created_at", { ascending: false }))
+    .then(({ data }) => { liveCache = (data ?? []).map((r) => ({ ...toListing(toPartner(r as Row)), v: (r as { verified?: boolean }).verified ? (["id", "biz", "docs"] as Listing["v"]) : [] })); return liveCache; })
     .finally(() => { inflight = null; });
   return inflight;
 }
@@ -225,6 +226,7 @@ export async function createBooking(req: BookingRequest, email = "", name = ""):
   const sb = supabase();
   if (sb) {
     await sessionUid(sb);
+    await loadSettings(); // commission rates are read from the settings
     const l = getListing(req.listingId);
     const { data, error } = await sb.from("bookings").insert({
       listing_id: req.listingId, date: req.date, days: req.days ?? 1, travellers: req.travellers, quantity: req.quantity, kids: req.kids ?? null,
@@ -277,7 +279,7 @@ export async function getReviews(listingId?: string): Promise<Review[]> {
   const sb = supabase();
   if (sb) {
     let q = sb.from("reviews").select("code,listing_id,name,rating,text,created_at").order("created_at", { ascending: false });
-    if (listingId) q = q.eq("listing_id", listingId);
+    if (listingId) q = q.eq("listing_id", listingId).eq("hidden", false);
     else { const { data: { session } } = await sb.auth.getSession(); if (!session) return []; q = q.eq("traveller", session.user.id); }
     const { data } = await q;
     return (data ?? []).map((r) => ({ code: r.code, listingId: r.listing_id, name: r.name ?? "—", rating: r.rating, text: r.text, createdAt: r.created_at }));
@@ -615,4 +617,64 @@ export async function removeCartRemote(id?: string): Promise<void> {
   if (!sb) return;
   if (id) await sb.from("cart_items").delete().eq("id", id);
   else { const { data: { session } } = await sb.auth.getSession(); if (session) await sb.from("cart_items").delete().eq("user_id", session.user.id); }
+}
+
+/* ---------- admin: people, verification, reviews, support, offers for partners ---------- */
+
+export type AdminUser = User & { id: string; verified: boolean; role2: string };
+
+export async function loadUsers(): Promise<AdminUser[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data } = await sb.from("profiles").select("id,name,email,role,business,phone,verified").order("created_at", { ascending: false });
+  return (data ?? []).map((p) => ({ ...fromProfile(p as Profile, p.email ?? ""), id: p.id, verified: !!p.verified, role2: p.role }));
+}
+export async function setVerified(userId: string, on: boolean): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  const { error } = await sb.rpc("set_verified", { p_user: userId, p_on: on });
+  if (error) throw new Error("not-allowed");
+}
+
+export interface Ask { topic?: string; name: string; contact: string; msg: string; at: string; page?: string }
+/** A question from the help page or the corner chat. */
+export async function sendSupport(a: Omit<Ask, "at">): Promise<void> {
+  const sb = supabase();
+  if (sb) { await sb.from("support_requests").insert({ topic: a.topic || null, name: a.name, contact: a.contact, msg: a.msg, page: a.page || null }); return; }
+  storage.set("dk-requests", [...storage.get<unknown[]>("dk-requests", []), { ...a, at: new Date().toISOString() }]);
+}
+export async function loadSupport(): Promise<Ask[]> {
+  const sb = supabase();
+  if (!sb) return storage.get<Ask[]>("dk-requests", []).slice().reverse();
+  const { data } = await sb.from("support_requests").select("topic,name,contact,msg,page,created_at").order("created_at", { ascending: false });
+  return (data ?? []).map((r) => ({ topic: r.topic ?? undefined, name: r.name ?? "", contact: r.contact ?? "", msg: r.msg, at: r.created_at, page: r.page ?? undefined }));
+}
+
+/** Every review, hidden ones too: for the moderator. */
+export async function loadAllReviews(): Promise<Review[]> {
+  const sb = supabase();
+  if (!sb) return storage.get<Review[]>("dk-reviews", []);
+  const { data } = await sb.from("reviews").select("code,listing_id,name,rating,text,created_at,hidden").order("created_at", { ascending: false });
+  return (data ?? []).map((r) => ({ code: r.code, listingId: r.listing_id, name: r.name ?? "—", rating: r.rating, text: r.text, createdAt: r.created_at, hidden: !!r.hidden }));
+}
+export async function setReviewHidden(code: string, hidden: boolean): Promise<void> {
+  const sb = supabase();
+  if (!sb) { storage.set("dk-reviews", storage.get<Review[]>("dk-reviews", []).map((r) => (r.code === code ? { ...r, hidden } : r))); return; }
+  const { error } = await sb.rpc("set_review_hidden", { p_code: code, p_hidden: hidden });
+  if (error) throw new Error("not-allowed");
+}
+
+/** The admin adds an offer in the name of a business and may hand it to a partner account at once. */
+export async function adminCreateListing(draft: ListingDraft, host: string, partnerEmail = ""): Promise<void> {
+  const sb = supabase();
+  if (!sb) { await createPartnerListing(draft, "review"); return; }
+  const uid = await sessionUid(sb);
+  const { docs: _docs, ...rest } = draft;
+  const photos = await uploadPhotos(sb, uid, draft.photos);
+  const { data: id, error } = await sb.rpc("admin_create_listing", { p_data: { ...rest, photos }, p_host: host });
+  if (error) throw new Error("save");
+  if (partnerEmail.trim()) {
+    const r = await sb.rpc("transfer_listing", { p_id: id, p_email: partnerEmail.trim() });
+    if (r.error) throw new Error("transfer");
+  }
 }
