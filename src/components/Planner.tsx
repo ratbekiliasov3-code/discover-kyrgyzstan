@@ -6,8 +6,9 @@ import { Modal } from "./Modal";
 import { Share } from "./Share";
 import { askAi, useAiEnabled } from "@/lib/ai";
 import type { AiPlan } from "@/lib/ai.server";
-import { fill, href, money, plural } from "@/i18n";
+import { fill, href, listingPath, money, plural } from "@/i18n";
 import { buildPlan } from "@/lib/planner";
+import { loadPublished } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { storage } from "@/lib/storage";
 import type { Interest } from "@/lib/types";
@@ -48,7 +49,10 @@ export function Planner() {
     track("create_plan", { days: p.days, guests: p.guests });
   }, [p]);
 
-  const rules = useMemo(() => buildPlan(p.days, p.tags, p.guests, locale, t), [p, locale, t]);
+  // partner offers arrive after the page opens; the plan is built again when they are here
+  const [liveN, setLiveN] = useState(0);
+  useEffect(() => { loadPublished().then((l) => setLiveN(l.length)); }, []);
+  const rules = useMemo(() => buildPlan(p.days, p.tags, p.guests, locale, t), [p, locale, t, liveN]); // eslint-disable-line react-hooks/exhaustive-deps
   const plan = ai ?? rules;
   const pp = plan.total / p.guests, ratio = pp / Math.max(1, p.budget);
   const travellers = `${p.guests} ${plural(locale, p.guests, t.pl.traveller)}`;
@@ -107,7 +111,7 @@ export function Planner() {
                 <div className="dn">{i + 1}<small>{d.place}</small></div>
                 <div>{d.items.map((it, j) => (
                   <div className="it" key={j}>
-                    <span><span className="k">{it.kind}</span>{it.id ? <Link href={href(locale, `/listing/${it.id}`)}>{it.name}</Link> : it.name}</span>
+                    <span><span className="k">{it.kind}</span>{it.id ? <Link href={href(locale, listingPath(it.id))}>{it.name}</Link> : it.name}</span>
                     <span className="nowrap">{it.cost ? money(it.cost, locale) : "—"}</span>
                   </div>
                 ))}</div>

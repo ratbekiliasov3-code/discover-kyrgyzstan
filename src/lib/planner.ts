@@ -1,6 +1,7 @@
 import { LISTINGS } from "./data";
 import { fill, plural, type Dict } from "@/i18n";
-import type { Interest, Locale, Region } from "./types";
+import { getPublished } from "./api";
+import type { Interest, Listing, Locale, Region } from "./types";
 
 export interface PlanItem { name: string; cost: number; id?: string; kind: string; stay?: boolean }
 export interface PlanDay { place: string; items: PlanItem[] }
@@ -9,6 +10,18 @@ const STAY: Partial<Record<Region, string>> = { "issyk-kul": "tamga-yurt-camp", 
 const CAR: Record<Region, number> = { "issyk-kul": 95, naryn: 90, "jalal-abad": 140, chuy: 95 };
 const ORDER: Region[] = ["naryn", "issyk-kul", "jalal-abad", "chuy"];
 const get = (id: string) => LISTINGS.find((l) => l.id === id)!;
+
+/** What one offer costs for this trip: by its unit, for N travellers, R rooms, C cars and some days. */
+function costOf(x: Listing, N: number, rooms: number, cars: number, days = 1) {
+  switch (x.unit) {
+    case "per_group": return x.price;
+    case "per_night": return x.price * rooms * days;
+    case "per_day": return x.price * days;
+    case "per_hour": return x.price * 2;
+    case "per_car": return x.price * cars;
+    default: return x.price * N;
+  }
+}
 
 /**
  * Rule-based trip builder used by the prototype.
@@ -20,7 +33,11 @@ export function buildPlan(D: number, tags: Interest[], N: number, locale: Locale
   let total = 0;
   const add = (day: PlanDay, item: PlanItem) => { day.items.push(item); total += item.cost; };
   const roomsTxt = (n: number) => `${t.planner.k.stay} · ${n} ${plural(locale, n, t.pl.room)}`;
+  // offers published by partners join the catalogue: they can be the place to sleep or a tour on the way
+  const live = getPublished();
   const stay = (day: PlanDay, reg: Region) => {
+    const own = live.filter((x) => x.cat === "stay" && x.region === reg).sort((a, b) => a.price - b.price)[0];
+    if (own) { add(day, { name: own.title[locale], cost: costOf(own, N, rooms, cars), id: own.id, stay: true, kind: roomsTxt(rooms) }); return; }
     const id = STAY[reg];
     if (id) { const s = get(id); add(day, { name: s.title[locale], cost: s.price * rooms, id, stay: true, kind: roomsTxt(rooms) }); }
     else add(day, { name: reg === "naryn" ? t.planner.homestayNaryn : t.planner.homestayJA, cost: (reg === "naryn" ? 25 : 22) * rooms, stay: true, kind: t.planner.k.stay });
@@ -36,7 +53,7 @@ export function buildPlan(D: number, tags: Interest[], N: number, locale: Locale
 
   let cur: Region = "chuy";
   const last = D - 1;
-  const pool = LISTINGS
+  const pool = [...LISTINGS, ...live]
     .filter((x) => (x.cat === "tour" || x.cat === "exp") && x.id !== "family-dinner" && (!tags.length || x.tags.some((g) => tags.includes(g))))
     .sort((a, b) => ORDER.indexOf(a.region) - ORDER.indexOf(b.region) || Number(b.cat === "tour") - Number(a.cat === "tour") || b.rating - a.rating);
 
@@ -49,7 +66,7 @@ export function buildPlan(D: number, tags: Interest[], N: number, locale: Locale
         add(day, { name: fill(t.planner.transferTo, { p: x.place[locale] }), cost: CAR[x.region] * cars, id: x.region === "issyk-kul" ? "karakol-transfer" : undefined, kind: t.planner.k.transfer });
         cur = x.region;
       }
-      if (k === 0) add(day, { name: x.title[locale], cost: x.price * N, id: x.id, kind: t.cats[x.cat] });
+      if (k === 0) add(day, { name: x.title[locale], cost: costOf(x, N, rooms, cars, len), id: x.id, kind: t.cats[x.cat] });
       else day.items.push({ name: `${fill(t.listing.day, { n: k + 1 })}: ${x.itin?.[locale][k] ?? x.title[locale]}`, cost: 0, kind: t.planner.k.included });
       if (x.stayIncl && k < len - 1) day.items.push({ name: t.planner.nightIncl, cost: 0, kind: t.planner.k.stay, stay: true });
       else stay(day, cur);

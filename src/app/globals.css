@@ -1204,3 +1204,8 @@ html[lang="zh"] body,html[lang="zh"] h1,html[lang="zh"] h2,html[lang="zh"] h3,ht
 .adm-sec .fin{margin:0}
 .adm-sec .reqs h3,.adm-sec .fin h3{margin-bottom:12px}
 .adm-sec .reqs .req:first-of-type{border-top:0}
+
+/* On a phone the "Questions" button must not cover the booking bar of an offer page */
+@media (max-width:760px){
+  body:has(.buybar) .hp-btn{bottom:calc(140px + env(safe-area-inset-bottom))}
+}
