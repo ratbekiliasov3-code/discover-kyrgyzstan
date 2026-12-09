@@ -28,7 +28,7 @@ const ChatI = () => (
 const SOCIAL: Intent[] = ["greet", "thanks", "bye"];
 const norm = (q: string) => ` ${q.toLowerCase().replace(/[?!.,;:()«»"]/g, " ").replace(/\s+/g, " ")} `;
 /** Long stems match anywhere ("брон" in "забронировать"); short ones only at a word start, so "ат" never fires inside "рахмат". */
-const hit = (s: string, stem: string) => (stem.trim().length <= 3 ? s.includes(` ${stem.trimStart()}`) : s.includes(stem));
+const hit = (s: string, stem: string) => (/[\u4e00-\u9fff]/.test(stem) ? s.includes(stem) : stem.trim().length <= 3 ? s.includes(` ${stem.trimStart()}`) : s.includes(stem));
 
 /** Every intent the text hits, strongest first (score = total length of matched stems). */
 function detect(q: string): Intent[] {
