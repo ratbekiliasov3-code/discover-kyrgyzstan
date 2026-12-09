@@ -53,12 +53,15 @@ export function getPublished(): Listing[] {
 }
 
 /** Fetch the live partner offers. Call it once on a page, then read with getPublished(). */
-export async function loadPublished(): Promise<Listing[]> {
+let inflight: Promise<Listing[]> | null = null;
+export function loadPublished(): Promise<Listing[]> {
   const sb = supabase();
-  if (!sb) return getPublished();
-  const { data } = await sb.from("listings").select("id,status,reason,host,data,created_at").eq("status", "live").order("created_at", { ascending: false });
-  liveCache = (data ?? []).map((r) => toListing(toPartner(r as Row)));
-  return liveCache;
+  if (!sb) return Promise.resolve(getPublished());
+  // several parts of one page ask at once: one request answers all of them
+  inflight ??= Promise.resolve(sb.from("listings").select("id,status,reason,host,data,created_at").eq("status", "live").order("created_at", { ascending: false }))
+    .then(({ data }) => { liveCache = (data ?? []).map((r) => toListing(toPartner(r as Row))); return liveCache; })
+    .finally(() => { inflight = null; });
+  return inflight;
 }
 
 function toListing(p: PartnerListing): Listing {

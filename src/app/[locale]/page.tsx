@@ -9,6 +9,7 @@ import { Tools } from "@/components/Tools";
 import { HomeMotion } from "@/components/Motion";
 import { HomeText } from "@/components/HomeText";
 import { NewOffers } from "@/components/NewOffers";
+import { LiveCards } from "@/components/LiveCards";
 import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
@@ -95,6 +96,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Link className="btn ghost sm" href={href(locale, `/explore?cat=${c}`)}>{t.extra.showAll}</Link>
             </div>
             <Rail className="row-r" label={t.catsPlural[c]}>
+              <LiveCards cat={c} />
               {byRating.filter((x) => x.cat === c).map((x) => <div role="listitem" key={x.id}><ListingCard l={x} /></div>)}
             </Rail>
           </div>
