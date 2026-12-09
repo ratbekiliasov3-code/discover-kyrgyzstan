@@ -3,8 +3,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
-import { href } from "@/i18n";
+import { fill, href } from "@/i18n";
 import { login, register } from "@/lib/api";
+import { hasSupabase } from "@/lib/supabase";
 import type { User } from "@/lib/types";
 
 type Mode = "login" | "register";
@@ -23,6 +24,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [showPw, setShowPw] = useState(false);
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [sent, setSent] = useState(false);
 
   useEffect(() => { if (sp.get("role") === "partner") setRole("partner"); }, [sp]);
 
@@ -49,9 +52,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
       return;
     }
     setBusy(true);
+    setMsg("");
     try {
       const u = mode === "login" ? await login(v.email, v.password) : await register({ name: v.name, email: v.email, password: v.password, role, business: role === "partner" ? v.business : undefined, phone: v.phone });
-      done(u);
+      if ("pending" in u && u.pending) setSent(true);
+      else done(u);
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setMsg(code === "exists" ? a.errExists : code === "confirm" ? a.errConfirm : a.errAuth);
     } finally {
       setBusy(false);
     }
@@ -64,6 +72,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
       {show(k) && <span className="err">{show(k)}</span>}
     </label>
   );
+
+  if (sent) {
+    return (
+      <div className="auth">
+        <div className="auth-f">
+          <div className="auth-sent">
+            <h1>{a.sentH}</h1>
+            <p className="mute" style={{ margin: "8px 0 0" }}>{fill(a.sentP, { email: v.email })}</p>
+            <Link className="btn ghost" style={{ marginTop: 20 }} href={href(locale, "/login")}>{t.nav.login}</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth">
@@ -105,17 +127,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </div>
           )}
 
+          {msg && <p className="err" role="alert" style={{ margin: 0 }}>{msg}</p>}
           <button className="btn" type="submit" disabled={busy} style={{ minHeight: 52 }}>{busy ? "…" : mode === "login" ? a.submitLogin : a.submitRegister}</button>
           <p className="alt">
             {mode === "login" ? a.noAccount : a.haveAccount}{" "}
             <Link href={href(locale, mode === "login" ? "/register" : "/login")}>{mode === "login" ? t.nav.register : t.nav.login}</Link>
           </p>
-          <div className="or">{a.or}</div>
-          <div className="demo">
-            <button type="button" className="btn ghost" onClick={() => done(DEMO_TRAVELLER)}>{a.demoTraveller}</button>
-            <button type="button" className="btn ghost" onClick={() => done(DEMO_PARTNER)}>{a.demoPartner}</button>
-          </div>
-          <p className="note" style={{ textAlign: "center", margin: 0 }}>{a.proto}</p>
+          {!hasSupabase && (<>
+            <div className="or">{a.or}</div>
+            <div className="demo">
+              <button type="button" className="btn ghost" onClick={() => done(DEMO_TRAVELLER)}>{a.demoTraveller}</button>
+              <button type="button" className="btn ghost" onClick={() => done(DEMO_PARTNER)}>{a.demoPartner}</button>
+            </div>
+            <p className="note" style={{ textAlign: "center", margin: 0 }}>{a.proto}</p>
+          </>)}
         </form>
       </div>
     </div>

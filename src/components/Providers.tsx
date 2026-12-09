@@ -2,6 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { setMoneyCurrency, type Currency, type Dict } from "@/i18n";
 import { storage } from "@/lib/storage";
+import { currentUser, logout } from "@/lib/api";
+import { hasSupabase, supabase } from "@/lib/supabase";
 import type { CartItem, Locale, User } from "@/lib/types";
 
 interface AppState {
@@ -41,12 +43,23 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
 
   useEffect(() => {
     setSaved(new Set(storage.get<string[]>("dk-saved", ["song-kul-nomads", "jeti-oguz-horse"])));
-    setUser(storage.get<User | null>("dk-user", null));
+    if (!hasSupabase) setUser(storage.get<User | null>("dk-user", null));
     setCart(storage.get<CartItem[]>("dk-cart", []));
-    setReady(true);
+    if (!hasSupabase) setReady(true);
     setCur(storage.get<Currency>("dk-currency", "USD"));
     storage.set("dk-locale", locale);
   }, [locale]);
+
+  // With Supabase the session is the truth: restore it on load and follow sign-in/out in other tabs.
+  useEffect(() => {
+    const sb = supabase();
+    if (!sb) return;
+    let live = true;
+    const sync = () => currentUser().then((u) => { if (live) { setUser(u); setReady(true); } });
+    sync();
+    const { data } = sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "USER_UPDATED") sync(); });
+    return () => { live = false; data.subscription.unsubscribe(); };
+  }, []);
 
   const toggleSaved = useCallback((id: string) => {
     setSaved((prev) => {
@@ -71,7 +84,7 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
   const clearCart = useCallback(() => saveCart([]), []);
 
   const signIn = useCallback((u: User) => { setUser(u); storage.set("dk-user", u); }, []);
-  const signOut = useCallback(() => { setUser(null); storage.remove("dk-user"); }, []);
+  const signOut = useCallback(() => { setUser(null); storage.remove("dk-user"); logout(); }, []);
 
   const value = useMemo(() => ({ locale, t: dict, saved, toggleSaved, user, ready, signIn, signOut, currency, setCurrency, cart, addToCart, removeFromCart, clearCart }), [locale, dict, saved, toggleSaved, user, ready, signIn, signOut, currency, setCurrency, cart, addToCart, removeFromCart, clearCart]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

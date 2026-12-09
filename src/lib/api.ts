@@ -12,6 +12,7 @@ import { track } from "./analytics";
 import { deep } from "./fallback";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
+import { supabase } from "./supabase";
 import type { Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -68,16 +69,56 @@ function toListing(p: PartnerListing): Listing {
 
 /* ---------- auth ---------- */
 
-// POST /auth/login {email, password} -> User
+type Profile = { name: string | null; email: string | null; role: string; business: string | null; phone: string | null };
+const fromProfile = (p: Profile, email: string): User => ({
+  name: p.name || email.split("@")[0], email: p.email || email, role: p.role === "partner" ? "partner" : "traveller",
+  ...(p.business && { business: p.business }), ...(p.phone && { phone: p.phone }),
+});
+
+/** Signed-in user from the Supabase session, or null. Only with Supabase connected. */
+export async function currentUser(): Promise<User | null> {
+  const sb = supabase();
+  if (!sb) return null;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const { data } = await sb.from("profiles").select("name,email,role,business,phone").eq("id", session.user.id).maybeSingle();
+  const m = session.user.user_metadata ?? {};
+  return fromProfile(data ?? { name: m.name ?? null, email: session.user.email ?? null, role: "traveller", business: null, phone: null }, session.user.email ?? "");
+}
+
+export async function logout(): Promise<void> {
+  await supabase()?.auth.signOut();
+}
+
+// Supabase auth: signInWithPassword. Wrong password throws Error("invalid").
 export async function login(email: string, _password: string): Promise<User> {
+  const sb = supabase();
+  if (sb) {
+    const { error } = await sb.auth.signInWithPassword({ email, password: _password });
+    if (error) throw new Error(/confirm/i.test(error.message) ? "confirm" : "invalid");
+    const u = await currentUser();
+    if (!u) throw new Error("invalid");
+    return u;
+  }
   if (API) return http<User>("/auth/login", { method: "POST", body: JSON.stringify({ email, password: _password }) });
   await wait(350);
   const known = storage.get<User[]>("dk-users", []).find((u) => u.email.toLowerCase() === email.toLowerCase());
   return known ?? { name: email.split("@")[0], email, role: "traveller" };
 }
 
-// POST /auth/register {name, email, password, role, business?, phone?} -> User
-export async function register(data: User & { password: string; phone?: string }): Promise<User> {
+/** `pending: true` means Supabase sent a confirmation email and the person is not signed in yet. */
+export async function register(data: User & { password: string; phone?: string }): Promise<User & { pending?: boolean }> {
+  const sb = supabase();
+  if (sb) {
+    const { data: res, error } = await sb.auth.signUp({
+      email: data.email, password: data.password,
+      options: { data: { name: data.name, role: data.role, business: data.business ?? "", phone: data.phone ?? "" }, emailRedirectTo: window.location.origin },
+    });
+    if (error) throw new Error(/registered|exists/i.test(error.message) ? "exists" : "invalid");
+    const user: User = { name: data.name, email: data.email, role: data.role, business: data.business, phone: data.phone };
+    // No session yet: the project requires the email to be confirmed first.
+    return res.session ? user : { ...user, pending: true };
+  }
   if (API) return http<User>("/auth/register", { method: "POST", body: JSON.stringify(data) });
   await wait(450);
   const user: User = { name: data.name, email: data.email, role: data.role, business: data.business, phone: data.phone };
@@ -86,8 +127,21 @@ export async function register(data: User & { password: string; phone?: string }
   return user;
 }
 
+// Sends the "set a new password" email.
+export async function resetPassword(email: string): Promise<void> {
+  const sb = supabase();
+  if (sb) await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  else await wait(300);
+}
+
 // PATCH /auth/me {name, phone} -> User
 export async function updateProfile(user: User): Promise<User> {
+  const sb = supabase();
+  if (sb) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) await sb.from("profiles").update({ name: user.name, phone: user.phone ?? null, business: user.business ?? null }).eq("id", session.user.id);
+    return user;
+  }
   if (API) return http<User>("/auth/me", { method: "PATCH", body: JSON.stringify({ name: user.name, phone: user.phone }) });
   const users = storage.get<User[]>("dk-users", []).filter((u) => u.email !== user.email);
   storage.set("dk-users", [...users, user]);

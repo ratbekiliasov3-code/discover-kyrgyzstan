@@ -85,6 +85,7 @@ const zh = merge<Dict>(en, {
     agree: "我同意使用条款和隐私政策",
     errEmail: "请输入有效的邮箱", errPassword: "至少 8 个字符", errName: "请输入姓名", errBusiness: "请输入商家名称", errAgree: "请接受条款",
     show: "显示", hide: "隐藏", proto: "原型：账号仅保存在此浏览器中。",
+    errAuth: "邮箱或密码错误", errExists: "该邮箱已注册，请直接登录。", errConfirm: "请先确认邮箱，链接在您的收件箱中", sentH: "请查收邮件", sentP: "我们已向 {email} 发送链接。打开链接完成注册，然后登录。",
   },
   partner: {
     guardH: "合作伙伴后台", guardP: "使用合作伙伴账号登录，管理你的服务、日历和订单。", demo: "打开演示后台",

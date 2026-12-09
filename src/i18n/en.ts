@@ -85,6 +85,7 @@ const en = {
     agree: "I agree to the terms of use and privacy policy",
     errEmail: "Enter a valid email", errPassword: "At least 8 characters", errName: "Enter your name", errBusiness: "Enter the business name", errAgree: "Please accept the terms",
     show: "Show", hide: "Hide", proto: "Prototype: accounts are stored only in this browser.",
+    errAuth: "Wrong email or password", errExists: "This email is already registered. Sign in instead.", errConfirm: "Confirm your email first, the link is in your inbox", sentH: "Check your email", sentP: "We sent a link to {email}. Open it to finish creating your account, then sign in.",
   },
   partner: {
     guardH: "Partner dashboard", guardP: "Sign in with a partner account to manage your offers, calendar and bookings.", demo: "Open demo dashboard",
