@@ -8,6 +8,7 @@ import { ROUTES, routeTotal } from "@/lib/routes";
 import { Tools } from "@/components/Tools";
 import { HomeMotion } from "@/components/Motion";
 import { HomeText } from "@/components/HomeText";
+import { NewOffers } from "@/components/NewOffers";
 import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
@@ -83,6 +84,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+
+      <NewOffers />
 
       {ROWS.map((c) => (
         <section className="row-s" key={c}>

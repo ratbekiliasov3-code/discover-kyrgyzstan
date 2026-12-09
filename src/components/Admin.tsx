@@ -73,7 +73,12 @@ export function Admin() {
   const [events, setEvents] = useState<Record<string, number>>({});
   useEffect(() => { setEvents(eventCounts()); setUsers(getUsers()); setRatesState(getRates()); setCats(getCustomCats()); setHome(getHomeTexts()); }, []);
   const flash = (m: string) => { setSavedMsg(m); setTimeout(() => setSavedMsg(""), 2000); };
-  const set = async (m: PartnerListing, status: PartnerListing["status"], reason?: string) => { await setPartnerStatus(m.id, status, m.host || "—", reason); load(); };
+  const [denied, setDenied] = useState(false);
+  const set = async (m: PartnerListing, status: PartnerListing["status"], reason?: string) => {
+    setDenied(false);
+    try { await setPartnerStatus(m.id, status, m.host || "—", reason); } catch { setDenied(true); }
+    load();
+  };
   const hosts = [...new Set([...getListings().map((l) => l.host), ...(list ?? []).filter((m) => m.status === "live").map((m) => m.host || "—")])];
   const sample = async () => { await createPartnerListing(SAMPLE, "review"); load(); };
   const title = (m: PartnerListing) => (locale !== "en" && m.titleRu) || m.titleEn;
@@ -132,6 +137,7 @@ export function Admin() {
           {tab === "review" && (
             <section className="adm-sec">
               <h2>{x.queue}: {waiting.length}</h2>
+              {denied && <p className="warn" role="alert">{a.noRights}</p>}
               {list && !waiting.length && <p className="mute">{x.none}</p>}
               {waiting.map((m) => {
                 const done = ticks[m.id] ?? [];
