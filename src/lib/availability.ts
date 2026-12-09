@@ -18,11 +18,20 @@ export function speaks(l: Listing, code: string) {
   return (words[code] ?? [code]).some((w) => text.includes(w));
 }
 
-const blocked = (id: string) => storage.get<Record<string, string[]>>("dk-blocked", {})[id] ?? [];
+/** With Supabase the calendars come from the database (filled by loadAvailability in api.ts). */
+export const remote = {
+  on: false,
+  busy: [] as { listingId: string; date: string; days: number; travellers: number }[],
+  blocked: {} as Record<string, string[]>,
+};
+
+const blocked = (id: string) => (remote.on ? remote.blocked[id] ?? [] : storage.get<Record<string, string[]>>("dk-blocked", {})[id] ?? []);
 
 /** Places already taken on each day: only confirmed bookings hold a place. */
 function taken(l: Listing, days: string[]) {
-  const active = storage.get<Booking[]>("dk-bookings", []).filter((b) => b.listingId === l.id && b.status === "confirmed");
+  const active = remote.on
+    ? remote.busy.filter((b) => b.listingId === l.id)
+    : storage.get<Booking[]>("dk-bookings", []).filter((b) => b.listingId === l.id && b.status === "confirmed");
   return days.map((d) => active.filter((b) => spanOf(b.date, b.days).includes(d)).reduce((n, b) => n + b.travellers, 0));
 }
 

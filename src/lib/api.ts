@@ -6,7 +6,7 @@
  * request it is expected to make (see docs/API.md).
  */
 import { parseExtras, parseSeasonal } from "./pricing";
-import { placesLeft } from "./availability";
+import { placesLeft, remote } from "./availability";
 import { getCustomCats, rateFor } from "./admin";
 import { track } from "./analytics";
 import { deep } from "./fallback";
@@ -200,8 +200,36 @@ export interface BookingRequest {
   opts?: string[];
 }
 
-// POST /bookings -> {code}
+type BRow = {
+  code: string; listing_id: string; date: string; days: number; travellers: number; quantity: number; kids: number | null; opts: string[] | null;
+  total: number | string; rate: number | string | null; status: Booking["status"]; pay: Booking["pay"] | null; order_id: string | null;
+  trip: Booking["trip"] | null; name: string | null; email: string | null;
+};
+const BCOLS = "code,listing_id,date,days,travellers,quantity,kids,opts,total,rate,status,pay,order_id,trip,name,email";
+const toBooking = (r: BRow): Booking => ({
+  code: r.code, listingId: r.listing_id, date: r.date, travellers: r.travellers, quantity: r.quantity, total: Number(r.total),
+  email: r.email ?? "", status: r.status, days: r.days,
+  ...(r.pay && { pay: r.pay }), ...(r.kids != null && { kids: r.kids }), ...(r.opts?.length && { opts: r.opts }),
+  ...(r.rate != null && { rate: Number(r.rate) }), ...(r.order_id && { order: r.order_id }), ...(r.trip && { trip: r.trip }), ...(r.name && { name: r.name }),
+});
+
+/** True when the call failed because nobody is signed in: send the person to the sign-in page. */
+export const needsSignIn = (e: unknown) => e instanceof Error && e.message === "signin";
+
+// POST /bookings -> {code}. With Supabase the traveller must be signed in; the database fills in who booked and who hosts.
 export async function createBooking(req: BookingRequest, email = "", name = ""): Promise<{ code: string }> {
+  const sb = supabase();
+  if (sb) {
+    await sessionUid(sb);
+    const l = getListing(req.listingId);
+    const { data, error } = await sb.from("bookings").insert({
+      listing_id: req.listingId, date: req.date, days: req.days ?? 1, travellers: req.travellers, quantity: req.quantity, kids: req.kids ?? null,
+      opts: req.opts ?? null, total: req.total, rate: rateFor(l), spots: l?.spots ?? null, order_id: req.order ?? null, trip: req.trip ?? null, grp: req.group ?? null,
+    }).select("code").single();
+    if (error) throw new Error("book");
+    track("booking_request", { listing: req.listingId, value: req.total });
+    return { code: data.code };
+  }
   if (API) return http<{ code: string }>("/bookings", { method: "POST", body: JSON.stringify(req) });
   await wait(400);
   const code = "DK-" + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -212,6 +240,13 @@ export async function createBooking(req: BookingRequest, email = "", name = ""):
 
 // GET /bookings
 export async function getBookings(email = ""): Promise<Booking[]> {
+  const sb = supabase();
+  if (sb) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return [];
+    const { data } = await sb.from("bookings").select(BCOLS).eq("traveller", session.user.id).order("created_at", { ascending: false });
+    return ((data ?? []) as BRow[]).map(toBooking);
+  }
   if (API) return http<Booking[]>("/bookings");
   let all = storage.get<Booking[]>("dk-bookings", []);
   // SAMPLE: the demo traveller has one finished trip, so reviews can be tried.
@@ -225,6 +260,8 @@ export async function getBookings(email = ""): Promise<Booking[]> {
 
 // POST /bookings/:code/cancel
 export async function cancelBooking(code: string): Promise<void> {
+  const sb = supabase();
+  if (sb) { const { error } = await sb.rpc("cancel_booking", { p_code: code }); if (error) throw new Error("cancel"); return; }
   if (API) { await http(`/bookings/${code}/cancel`, { method: "POST" }); return; }
   storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code ? { ...b, status: "cancelled" } : b)));
 }
@@ -358,8 +395,14 @@ export async function deletePartnerListing(id: string): Promise<void> {
 
 /* ---------- partner requests ---------- */
 
-// GET /partner/requests. The prototype shows every request made in this browser.
+// GET /partner/requests. With Supabase: the requests for this partner's offers (for staff: all of them).
 export async function getRequests(): Promise<{ bookings: Booking[]; messages: Message[] }> {
+  const sb = supabase();
+  if (sb) {
+    const { data: { session } } = await sb.auth.getSession();
+    const { data } = session ? await sb.from("bookings").select(BCOLS).order("created_at", { ascending: false }) : { data: [] };
+    return { bookings: ((data ?? []) as BRow[]).map(toBooking), messages: storage.get<Message[]>("dk-messages", []) };
+  }
   if (API) return http<{ bookings: Booking[]; messages: Message[] }>("/partner/requests");
   return {
     bookings: storage.get<Booking[]>("dk-bookings", []).filter((b) => b.code !== "DK-SAMPLE"),
@@ -367,8 +410,15 @@ export async function getRequests(): Promise<{ bookings: Booking[]; messages: Me
   };
 }
 
-// POST /partner/bookings/:code {status}
+// POST /partner/bookings/:code {status}. The database checks closed days and places again when confirming.
 export async function answerBooking(code: string, status: "confirmed" | "declined"): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const { error } = await sb.rpc("answer_booking", { p_code: code, p_status: status });
+    if (error) throw new Error(/full|closed/.test(error.message) ? "full" : "answer");
+    track(status === "confirmed" ? "booking_confirmed" : "booking_declined", {});
+    return;
+  }
   if (API) { await http(`/partner/bookings/${code}`, { method: "POST", body: JSON.stringify({ status }) }); return; }
   if (status === "confirmed") {
     // Places are held only at confirmation, so check them again here: no overbooking.
@@ -388,16 +438,46 @@ function notify(b: Booking, kind: Note["kind"]) {
   storage.set("dk-notes", [{ email: b.email, kind, listingId: b.listingId, code: b.code, at: new Date().toISOString() }, ...storage.get<Note[]>("dk-notes", [])].slice(0, 50));
 }
 
+// With Supabase the messages are read from the traveller's bookings; only "already read" is kept in the browser.
+let notesCache: Note[] = [];
+const seen = () => new Set(storage.get<string[]>("dk-notes-read", []));
+
+/** Fetch the traveller's messages (answers and payments on their bookings). Then read them with getNotes(). */
+export async function loadNotes(email: string): Promise<Note[]> {
+  const sb = supabase();
+  if (!sb) return getNotes(email);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { notesCache = []; return []; }
+  const { data } = await sb.from("bookings").select("code,listing_id,status,pay,answered_at,paid_at").eq("traveller", session.user.id).in("status", ["confirmed", "declined"]);
+  const read = seen();
+  const out: Note[] = [];
+  for (const r of (data ?? []) as { code: string; listing_id: string; status: string; pay: string | null; answered_at: string | null; paid_at: string | null }[]) {
+    const mk = (kind: Note["kind"], at: string | null): Note => ({ email, kind, listingId: r.listing_id, code: r.code, at: at ?? new Date(0).toISOString(), read: read.has(`${r.code}:${kind}`) });
+    out.push(mk(r.status === "declined" ? "declined" : "confirmed", r.answered_at));
+    if (r.pay === "paid") out.push(mk("paid", r.paid_at));
+  }
+  notesCache = out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 50);
+  return notesCache;
+}
+
 // GET /notifications
 export function getNotes(email: string): Note[] {
+  if (supabase()) return notesCache;
   return storage.get<Note[]>("dk-notes", []).filter((n) => n.email === email);
 }
 export function readNotes(email: string) {
+  if (supabase()) {
+    storage.set("dk-notes-read", [...new Set([...seen(), ...notesCache.map((n) => `${n.code}:${n.kind}`)])]);
+    notesCache = notesCache.map((n) => ({ ...n, read: true }));
+    return;
+  }
   storage.set("dk-notes", storage.get<Note[]>("dk-notes", []).map((n) => (n.email === email ? { ...n, read: true } : n)));
 }
 
 // POST /admin/bookings/:code/paid. Until online payment exists the admin confirms it by hand.
 export async function markPaid(code: string): Promise<void> {
+  const sb = supabase();
+  if (sb) { const { error } = await sb.rpc("mark_paid", { p_code: code }); if (error) throw new Error("not-allowed"); track("payment_paid", {}); return; }
   if (API) { await http(`/admin/bookings/${code}/paid`, { method: "POST" }); return; }
   const hit = storage.get<Booking[]>("dk-bookings", []).find((b) => b.code === code && b.status === "confirmed" && b.pay !== "paid");
   storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code && b.status === "confirmed" ? { ...b, pay: "paid" as const } : b)));
@@ -429,14 +509,39 @@ export async function setPartnerStatus(id: string, status: PartnerListing["statu
 
 /* ---------- availability ---------- */
 
+/** Fetch what the calendars need: places taken on each day and closed days of every offer. Call once per page. */
+export async function loadAvailability(): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  const [busy, closed] = await Promise.all([sb.rpc("listing_busy"), sb.from("blocked_dates").select("listing_id,day")]);
+  remote.on = true;
+  remote.busy = ((busy.data ?? []) as { listing_id: string; date: string; days: number; travellers: number }[]).map((b) => ({ listingId: b.listing_id, date: b.date, days: b.days, travellers: b.travellers }));
+  remote.blocked = {};
+  for (const r of (closed.data ?? []) as { listing_id: string; day: string }[]) (remote.blocked[r.listing_id] ??= []).push(r.day);
+}
+
 // GET /listings/:id/blocked -> ["2027-06-14", ...]
 export async function getBlocked(listingId: string): Promise<string[]> {
+  const sb = supabase();
+  if (sb) {
+    const { data } = await sb.from("blocked_dates").select("day").eq("listing_id", listingId);
+    const days = ((data ?? []) as { day: string }[]).map((r) => r.day).sort();
+    remote.blocked[listingId] = days;
+    return days;
+  }
   if (API) return http<string[]>(`/listings/${listingId}/blocked`);
   return storage.get<Record<string, string[]>>("dk-blocked", {})[listingId] ?? [];
 }
 
 // PUT /partner/listings/:id/blocked
 export async function setBlocked(listingId: string, dates: string[]): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const { error } = await sb.rpc("set_blocked", { p_listing: listingId, p_days: dates });
+    if (error) throw new Error("not-allowed");
+    remote.blocked[listingId] = dates;
+    return;
+  }
   if (API) { await http(`/partner/listings/${listingId}/blocked`, { method: "PUT", body: JSON.stringify(dates) }); return; }
   storage.set("dk-blocked", { ...storage.get<Record<string, string[]>>("dk-blocked", {}), [listingId]: dates });
 }

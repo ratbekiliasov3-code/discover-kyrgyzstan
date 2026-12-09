@@ -13,6 +13,8 @@ import { COMMISSION_RATE } from "@/lib/finance";
 import { EVENTS, eventCounts } from "@/lib/analytics";
 import { getCustomCats, getHomeTexts, getRates, getUsers, setCustomCats, setHomeTexts, setRates, type CustomCat, type Rates } from "@/lib/admin";
 import { getListings } from "@/lib/api";
+import { Requests } from "./Requests";
+import { hasSupabase } from "@/lib/supabase";
 import { split, sums } from "@/lib/finance";
 import { createPartnerListing, getAllListings, getListing, isPic, getRequests, markPaid, setPartnerStatus } from "@/lib/api";
 import { deep } from "@/lib/fallback";
@@ -58,7 +60,6 @@ export function Admin() {
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  useEffect(() => { loadPay(); }, []);
   const unpaid = bookings.filter((b) => b.pay !== "paid");
 
   const a = ADM[locale], pb = PUB[locale];
@@ -79,6 +80,7 @@ export function Admin() {
   const waiting = list?.filter((m) => m.status === "review") ?? [];
   const live = list?.filter((m) => m.status === "live") ?? [];
   const [tab, setTab] = useState<"overview" | "review" | "pay" | "rates" | "catalog" | "people">("overview");
+  useEffect(() => { loadPay(); }, [tab]);
   const [find, setFind] = useState("");
   const TABS: [typeof tab, string, number][] = [
     ["overview", a.tabs.overview, 0], ["review", a.tabs.review, waiting.length], ["pay", a.tabs.pay, unpaid.length],
@@ -188,6 +190,7 @@ export function Admin() {
 
           {tab === "pay" && (
             <section className="adm-sec">
+              {hasSupabase && <Requests />}
               <h2>{c.payments}: {unpaid.length}</h2>
               <div className="panel adm-list">
                 {!unpaid.length && <p className="mute">{c.noPayments}</p>}

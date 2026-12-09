@@ -9,7 +9,9 @@ import { OFFER } from "@/i18n/offer";
 import { track } from "@/lib/analytics";
 import { placesLeft } from "@/lib/availability";
 import { kidPrice, unitPrice } from "@/lib/pricing";
-import { createBooking, getBlocked } from "@/lib/api";
+import { createBooking, getBlocked, loadAvailability } from "@/lib/api";
+import { hasSupabase } from "@/lib/supabase";
+import { useSignInRedirect } from "./useSignInRedirect";
 import { seasonText } from "@/lib/data";
 import type { Listing } from "@/lib/types";
 
@@ -38,11 +40,16 @@ export function BookingBox({ l }: { l: Listing }) {
   const [done, setDone] = useState<string | null>(null);
 
   const [closed, setClosed] = useState<string[]>([]);
+  const [fail, setFail] = useState(false);
+  const [, setTick] = useState(0);
+  const redirect = useSignInRedirect();
 
   useEffect(() => { track("view_item", { listing: l.id }); }, [l.id]);
   useEffect(() => {
     getBlocked(l.id).then((days) => { setClosed(days); setDate(firstDate(l, days)); });
   }, [l]);
+  // With Supabase the taken places come from the database; draw again once they are here.
+  useEffect(() => { loadAvailability().then(() => setTick((x) => x + 1)); }, [l.id]);
   const length = l.unit === "per_hour" ? 1 : multi ? n : (l.days ?? 1);
   const taken = !!date && Array.from({ length }, (_, i) => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() + i); return iso(d); }).some((d) => closed.includes(d));
 
@@ -68,9 +75,14 @@ export function BookingBox({ l }: { l: Listing }) {
 
   const reserve = async () => {
     setBusy(true);
-    const r = await createBooking({ listingId: l.id, date, travellers: people, kids, opts: chosen.map((x) => x.name[locale]), days: length, quantity: qty, total }, user?.email, user?.name);
+    setFail(false);
+    try {
+      const r = await createBooking({ listingId: l.id, date, travellers: people, kids, opts: chosen.map((x) => x.name[locale]), days: length, quantity: qty, total }, user?.email, user?.name);
+      setDone(r.code);
+    } catch (e) {
+      if (!redirect(e)) setFail(true);
+    }
     setBusy(false);
-    setDone(r.code);
   };
 
   const toCart = () => { track("add_to_cart", { listing: l.id, value: total }); addToCart({ listingId: l.id, date, days: length, travellers: people, kids, opts: chosen.map((x) => x.name[locale]), quantity: qty, total }); setAdded(true); };
@@ -119,6 +131,7 @@ export function BookingBox({ l }: { l: Listing }) {
       </ul>
       {!!l.deposit && <p className="fine dep">{t.extra.deposit}: <b>{money(l.deposit * g, locale)}</b>, {t.extra.depositNote}</p>}
       <button className="btn" onClick={reserve} disabled={busy || taken || noRoom || groupBad || !date || date < iso(new Date())}>{busy ? "…" : t.listing.reserve}</button>
+      {fail && <p className="warn" role="alert">{t.extra.saveFail}</p>}
       <button className="btn ghost" type="button" onClick={toCart} disabled={taken || noRoom || groupBad || !date || date < iso(new Date())}>{CART[locale].add}</button>
       {added && <p className="fine" role="status">{CART[locale].added} · <Link href={href(locale, "/cart")}>{CART[locale].open}</Link></p>}
       <p className="fine">{t.listing.fine}</p>
@@ -134,7 +147,7 @@ export function BookingBox({ l }: { l: Listing }) {
         </ul>
         <p>{t.modal.code} <span className="code">{done}</span></p>
         <p className="mute" style={{ fontSize: 15 }}>{t.modal.confirm}</p>
-        <p className="proto">{t.modal.proto}</p>
+        {!hasSupabase && <p className="proto">{t.modal.proto}</p>}
         <button className="btn" style={{ width: "100%", marginTop: 16 }} onClick={() => setDone(null)}>{t.modal.done}</button>
         <Link className="btn ghost" style={{ width: "100%", marginTop: 8 }} href={href(locale, "/bookings")}>{t.trips.title}</Link>
       </Modal>

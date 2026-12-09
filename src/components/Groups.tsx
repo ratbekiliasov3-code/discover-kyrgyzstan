@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { fill, formatDate, href, listingPath, money } from "@/i18n";
 import { createBooking, getBookings, getListing } from "@/lib/api";
+import { useSignInRedirect } from "./useSignInRedirect";
 
 // SAMPLE departures. In production they come from hosts.
 const GROUPS = [
@@ -18,6 +19,7 @@ export function Groups() {
   const x = t.more;
   const [mine, setMine] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState("");
+  const redirect = useSignInRedirect();
   const key = (listing: string, date: string) => `${listing}|${date}`;
 
   useEffect(() => {
@@ -26,8 +28,12 @@ export function Groups() {
 
   const join = async (g: (typeof GROUPS)[number]) => {
     setBusy(g.id);
-    await createBooking({ listingId: g.listing, date: g.date, travellers: 1, quantity: 1, total: g.price, group: g.id }, user?.email, user?.name);
-    setMine((m) => new Set(m).add(key(g.listing, g.date)));
+    try {
+      await createBooking({ listingId: g.listing, date: g.date, travellers: 1, quantity: 1, total: g.price, group: g.id }, user?.email, user?.name);
+      setMine((m) => new Set(m).add(key(g.listing, g.date)));
+    } catch (e) {
+      redirect(e);
+    }
     setBusy("");
   };
 

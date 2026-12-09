@@ -6,6 +6,8 @@ import { Modal } from "./Modal";
 import { formatDate, href, listingPath, money, plural } from "@/i18n";
 import { CART } from "@/i18n/cart";
 import { createBooking, getBlocked, getListing } from "@/lib/api";
+import { hasSupabase } from "@/lib/supabase";
+import { useSignInRedirect } from "./useSignInRedirect";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -16,6 +18,8 @@ export function Cart() {
   const [closed, setClosed] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [fail, setFail] = useState(false);
+  const redirect = useSignInRedirect();
 
   useEffect(() => {
     Promise.all([...new Set(cart.map((i) => i.listingId))].map(async (id) => [id, await getBlocked(id)] as const)).then((p) => setClosed(Object.fromEntries(p)));
@@ -30,11 +34,16 @@ export function Cart() {
 
   const send = async () => {
     setBusy(true);
+    setFail(false);
     const order = "ORD-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    for (const i of cart) await createBooking({ listingId: i.listingId, date: i.date, travellers: i.travellers, kids: i.kids, opts: i.opts, days: i.days, quantity: i.quantity, total: i.total, order }, user?.email, user?.name);
-    clearCart();
+    try {
+      for (const i of cart) await createBooking({ listingId: i.listingId, date: i.date, travellers: i.travellers, kids: i.kids, opts: i.opts, days: i.days, quantity: i.quantity, total: i.total, order }, user?.email, user?.name);
+      clearCart();
+      setDone(order);
+    } catch (e) {
+      if (!redirect(e)) setFail(true);
+    }
     setBusy(false);
-    setDone(order);
   };
 
   if (!ready) return <div className="wrap band" style={{ minHeight: "60vh" }} />;
@@ -69,6 +78,7 @@ export function Cart() {
               <li className="tot"><span>{t.common.total}</span><span className="nowrap">{money(total, locale)}</span></li>
             </ul>
             <button className="btn" disabled={busy || cart.some((i) => bad(i.id))} onClick={send}>{busy ? "…" : c.send}</button>
+            {fail && <p className="warn" role="alert">{t.extra.saveFail}</p>}
             <p className="fine">{c.payNote}. {t.listing.fine}</p>
           </aside>
         </div>
@@ -77,7 +87,7 @@ export function Cart() {
         <h2 id="ct" style={{ fontSize: 24 }}>{c.doneH}</h2>
         <p>{c.orderCode} <span className="code">{done}</span></p>
         <p className="mute">{c.doneP}</p>
-        <p className="proto">{t.modal.proto}</p>
+        {!hasSupabase && <p className="proto">{t.modal.proto}</p>}
         <Link className="btn" style={{ width: "100%", marginTop: 16 }} href={href(locale, "/bookings")}>{t.trips.title}</Link>
       </Modal>
     </div>

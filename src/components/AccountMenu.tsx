@@ -9,7 +9,7 @@ import { AllI, BizI, CloseI, HeartI, HelpI, OutI, TripI, UserI } from "./Icons";
 import { ACC } from "@/i18n/acc";
 import { SUPPORT } from "@/i18n/support";
 import { NOTE } from "@/i18n/note";
-import { getBookings, getListing, getNotes, readNotes, updateProfile } from "@/lib/api";
+import { getBookings, getListing, getNotes, loadNotes, readNotes, updateProfile } from "@/lib/api";
 import type { Booking, Note } from "@/lib/types";
 import { href } from "@/i18n";
 
@@ -22,7 +22,7 @@ export function AccountMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const [trips, setTrips] = useState<Booking[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
-  useEffect(() => { if (user) setNotes(getNotes(user.email)); }, [user, path, open]);
+  useEffect(() => { if (user) loadNotes(user.email).then(setNotes); }, [user, path, open]);
   const [edit, setEdit] = useState<{ name: string; phone: string } | null>(null);
   const close = useCallback(() => setEdit(null), []);
 

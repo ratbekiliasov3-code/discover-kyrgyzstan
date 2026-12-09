@@ -5,6 +5,7 @@ import { useApp } from "./Providers";
 import { useRouteLine } from "./Motion";
 import { fill, formatDate, href, listingPath, money } from "@/i18n";
 import { createBooking, getBlocked } from "@/lib/api";
+import { useSignInRedirect } from "./useSignInRedirect";
 import { getRoute, priceSteps } from "@/lib/routes";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -12,6 +13,7 @@ const addDays = (date: string, n: number) => { const d = new Date(date + "T12:00
 
 export function RouteBooking({ slug }: { slug: string }) {
   const { locale, t, user } = useApp();
+  const redirect = useSignInRedirect();
   const x = t.more;
   const route = getRoute(slug)!;
   const [g, setG] = useState(2);
@@ -42,9 +44,13 @@ export function RouteBooking({ slug }: { slug: string }) {
   const reserve = async () => {
     setBusy(true);
     const trip = { id: Date.now().toString(36), slug };
-    for (const s of steps) await createBooking({ listingId: s.id, date: addDays(date, s.day - 1), travellers: g, days: s.nights ?? s.l.days ?? 1, quantity: s.quantity, total: s.total, trip }, user?.email, user?.name);
+    try {
+      for (const s of steps) await createBooking({ listingId: s.id, date: addDays(date, s.day - 1), travellers: g, days: s.nights ?? s.l.days ?? 1, quantity: s.quantity, total: s.total, trip }, user?.email, user?.name);
+      setDone(true);
+    } catch (e) {
+      redirect(e);
+    }
     setBusy(false);
-    setDone(true);
   };
 
   return (
