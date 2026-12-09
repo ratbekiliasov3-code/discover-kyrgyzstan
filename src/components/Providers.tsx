@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { setMoneyCurrency, type Currency, type Dict } from "@/i18n";
 import { storage } from "@/lib/storage";
-import { currentUser, loadAvailability, loadPublished, logout } from "@/lib/api";
+import { addCartRemote, currentUser, loadAvailability, loadCart, loadPublished, loadSaved, logout, removeCartRemote, setSavedRemote } from "@/lib/api";
 import { hasSupabase, supabase } from "@/lib/supabase";
 import type { CartItem, Locale, User } from "@/lib/types";
 
@@ -42,7 +42,7 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
   }, []);
 
   useEffect(() => {
-    setSaved(new Set(storage.get<string[]>("dk-saved", ["song-kul-nomads", "jeti-oguz-horse"])));
+    setSaved(new Set(storage.get<string[]>("dk-saved", hasSupabase ? [] : ["song-kul-nomads", "jeti-oguz-horse"])));
     if (!hasSupabase) setUser(storage.get<User | null>("dk-user", null));
     setCart(storage.get<CartItem[]>("dk-cart", []));
     if (!hasSupabase) setReady(true);
@@ -63,27 +63,53 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
     return () => { live = false; data.subscription.unsubscribe(); };
   }, []);
 
+  // Signed in with Supabase: saved offers and the cart live in the database.
+  // What a guest saved in this browser is moved there once, at sign-in.
+  const account = hasSupabase && user ? user.email : null;
+  useEffect(() => {
+    if (!hasSupabase || !ready) return;
+    if (!account) { setSaved(new Set(storage.get<string[]>("dk-saved", []))); setCart(storage.get<CartItem[]>("dk-cart", [])); return; }
+    let live = true;
+    (async () => {
+      const guestSaved = storage.get<string[]>("dk-saved", []);
+      const guestCart = storage.get<CartItem[]>("dk-cart", []);
+      await Promise.all([...guestSaved.map((id) => setSavedRemote(id, true)), ...guestCart.map((c) => addCartRemote(c))]);
+      storage.remove("dk-saved"); storage.remove("dk-cart");
+      const [s, c] = await Promise.all([loadSaved(), loadCart()]);
+      if (live) { setSaved(new Set(s)); setCart(c); }
+    })();
+    return () => { live = false; };
+  }, [account, ready]);
+
   const toggleSaved = useCallback((id: string) => {
     setSaved((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      storage.set("dk-saved", [...next]);
+      const on = !next.has(id);
+      if (on) next.add(id); else next.delete(id);
+      if (account) setSavedRemote(id, on);
+      else storage.set("dk-saved", [...next]);
       return next;
     });
-  }, []);
+  }, [account]);
 
-  const saveCart = (next: CartItem[]) => { setCart(next); storage.set("dk-cart", next); };
   const addToCart = useCallback((item: Omit<CartItem, "id">) => {
     // the same service on the same day is one line, not two
+    const line = { ...item, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) };
     setCart((prev) => {
-      const next = [...prev.filter((c) => !(c.listingId === item.listingId && c.date === item.date)), { ...item, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }];
-      storage.set("dk-cart", next);
+      const next = [...prev.filter((c) => !(c.listingId === item.listingId && c.date === item.date)), line];
+      if (!account) storage.set("dk-cart", next);
       return next;
     });
-  }, []);
-  const removeFromCart = useCallback((id: string) => setCart((prev) => { const next = prev.filter((c) => c.id !== id); storage.set("dk-cart", next); return next; }), []);
-  const clearCart = useCallback(() => saveCart([]), []);
+    if (account) addCartRemote(line);
+  }, [account]);
+  const removeFromCart = useCallback((id: string) => {
+    setCart((prev) => { const next = prev.filter((c) => c.id !== id); if (!account) storage.set("dk-cart", next); return next; });
+    if (account) removeCartRemote(id);
+  }, [account]);
+  const clearCart = useCallback(() => {
+    setCart([]);
+    if (account) removeCartRemote(); else storage.set("dk-cart", []);
+  }, [account]);
 
   const signIn = useCallback((u: User) => { setUser(u); storage.set("dk-user", u); }, []);
   const signOut = useCallback(() => { setUser(null); storage.remove("dk-user"); logout(); }, []);

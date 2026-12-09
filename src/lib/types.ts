@@ -75,6 +75,8 @@ export interface User {
   name: string;
   email: string;
   role: "traveller" | "partner";
+  /** admin or moderator account (only known with Supabase) */
+  staff?: boolean;
   business?: string;
   phone?: string;
 }

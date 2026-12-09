@@ -39,7 +39,7 @@ export function Bookings() {
     e.preventDefault();
     if (text.trim().length < 10) { setTried(true); return; }
     const b = reviewing!;
-    await createReview({ code: b.code, listingId: b.listingId, name: user?.name || "—", rating, text: text.trim(), createdAt: new Date().toISOString() });
+    try { await createReview({ code: b.code, listingId: b.listingId, name: user?.name || "—", rating, text: text.trim(), createdAt: new Date().toISOString() }); } catch { /* the database refused: not your trip or not over yet */ }
     setReviewing(null);
     load();
   };

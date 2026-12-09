@@ -32,7 +32,7 @@ export function Requests({ onCount }: { onCount?: (n: number) => void }) {
     const text = drafts[key]?.trim();
     if (!text) return;
     const [listingId, email] = key.split("|");
-    await replyMessage(listingId, email, text);
+    try { await replyMessage(listingId, email, text); } catch { return; }
     setDrafts((d) => ({ ...d, [key]: "" }));
     load();
   };

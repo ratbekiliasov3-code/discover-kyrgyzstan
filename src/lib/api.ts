@@ -13,7 +13,7 @@ import { deep } from "./fallback";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
 import { hasSupabase, supabase } from "./supabase";
-import type { Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
+import type { CartItem, Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -88,6 +88,7 @@ function toListing(p: PartnerListing): Listing {
 type Profile = { name: string | null; email: string | null; role: string; business: string | null; phone: string | null };
 const fromProfile = (p: Profile, email: string): User => ({
   name: p.name || email.split("@")[0], email: p.email || email, role: p.role === "partner" ? "partner" : "traveller",
+  ...(p.role === "admin" || p.role === "moderator" ? { staff: true } : {}),
   ...(p.business && { business: p.business }), ...(p.phone && { phone: p.phone }),
 });
 
@@ -270,24 +271,52 @@ export async function cancelBooking(code: string): Promise<void> {
 
 // GET /listings/:id/reviews (without an id: the signed-in user's own)
 export async function getReviews(listingId?: string): Promise<Review[]> {
+  const sb = supabase();
+  if (sb) {
+    let q = sb.from("reviews").select("code,listing_id,name,rating,text,created_at").order("created_at", { ascending: false });
+    if (listingId) q = q.eq("listing_id", listingId);
+    else { const { data: { session } } = await sb.auth.getSession(); if (!session) return []; q = q.eq("traveller", session.user.id); }
+    const { data } = await q;
+    return (data ?? []).map((r) => ({ code: r.code, listingId: r.listing_id, name: r.name ?? "—", rating: r.rating, text: r.text, createdAt: r.created_at }));
+  }
   if (API) return http<Review[]>(listingId ? `/listings/${listingId}/reviews` : "/me/reviews");
   return storage.get<Review[]>("dk-reviews", []).filter((r) => !listingId || r.listingId === listingId);
 }
 
 // POST /bookings/:code/review
 export async function createReview(review: Review): Promise<void> {
+  const sb = supabase();
+  if (sb) { await sessionUid(sb); const { error } = await sb.from("reviews").insert({ code: review.code, rating: review.rating, text: review.text }); if (error) throw new Error("review"); return; }
   if (API) { await http(`/bookings/${review.code}/review`, { method: "POST", body: JSON.stringify(review) }); return; }
   storage.set("dk-reviews", [review, ...storage.get<Review[]>("dk-reviews", []).filter((r) => r.code !== review.code)]);
 }
 
+const MCOLS = "listing_id,email,text,from_host,created_at";
+const toMessage = (m: { listing_id: string; email: string; text: string; from_host: boolean; created_at: string }): Message =>
+  ({ listingId: m.listing_id, email: m.email, text: m.text, createdAt: m.created_at, ...(m.from_host && { fromHost: true }) });
+
 // GET /listings/:id/messages
 export async function getMessages(listingId: string, email = ""): Promise<Message[]> {
+  const sb = supabase();
+  if (sb) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return [];
+    const { data } = await sb.from("messages").select(MCOLS).eq("listing_id", listingId).eq("traveller", session.user.id).order("created_at");
+    return (data ?? []).map(toMessage);
+  }
   if (API) return http<Message[]>(`/listings/${listingId}/messages`);
   return storage.get<Message[]>("dk-messages", []).filter((m) => m.listingId === listingId && m.email === email);
 }
 
 // POST /listings/:id/messages
 export async function sendMessage(listingId: string, text: string, email = ""): Promise<Message> {
+  const sb = supabase();
+  if (sb) {
+    await sessionUid(sb);
+    const { error } = await sb.rpc("send_message", { p_listing: listingId, p_text: text });
+    if (error) throw new Error("message");
+    return { listingId, email, text, createdAt: new Date().toISOString() };
+  }
   if (API) return http<Message>(`/listings/${listingId}/messages`, { method: "POST", body: JSON.stringify({ text }) });
   const m: Message = { listingId, email, text, createdAt: new Date().toISOString() };
   storage.set("dk-messages", [...storage.get<Message[]>("dk-messages", []), m]);
@@ -401,7 +430,8 @@ export async function getRequests(): Promise<{ bookings: Booking[]; messages: Me
   if (sb) {
     const { data: { session } } = await sb.auth.getSession();
     const { data } = session ? await sb.from("bookings").select(BCOLS).order("created_at", { ascending: false }) : { data: [] };
-    return { bookings: ((data ?? []) as BRow[]).map(toBooking), messages: storage.get<Message[]>("dk-messages", []) };
+    const { data: ms } = session ? await sb.from("messages").select(MCOLS).order("created_at") : { data: [] };
+    return { bookings: ((data ?? []) as BRow[]).map(toBooking), messages: (ms ?? []).map(toMessage) };
   }
   if (API) return http<{ bookings: Booking[]; messages: Message[] }>("/partner/requests");
   return {
@@ -486,6 +516,8 @@ export async function markPaid(code: string): Promise<void> {
 
 // POST /partner/messages {listingId, email, text}
 export async function replyMessage(listingId: string, email: string, text: string): Promise<void> {
+  const sb = supabase();
+  if (sb) { const { error } = await sb.rpc("reply_message", { p_listing: listingId, p_email: email, p_text: text }); if (error) throw new Error("message"); return; }
   if (API) { await http("/partner/messages", { method: "POST", body: JSON.stringify({ listingId, email, text }) }); return; }
   storage.set("dk-messages", [...storage.get<Message[]>("dk-messages", []), { listingId, email, text, createdAt: new Date().toISOString(), fromHost: true }]);
 }
@@ -544,4 +576,40 @@ export async function setBlocked(listingId: string, dates: string[]): Promise<vo
   }
   if (API) { await http(`/partner/listings/${listingId}/blocked`, { method: "PUT", body: JSON.stringify(dates) }); return; }
   storage.set("dk-blocked", { ...storage.get<Record<string, string[]>>("dk-blocked", {}), [listingId]: dates });
+}
+
+/* ---------- saved offers and cart ---------- */
+
+/** Saved offer ids of the signed-in user. */
+export async function loadSaved(): Promise<string[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data } = await sb.from("saved").select("listing_id");
+  return (data ?? []).map((r) => r.listing_id);
+}
+export async function setSavedRemote(id: string, on: boolean): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  if (on) await sb.from("saved").upsert({ listing_id: id }, { onConflict: "user_id,listing_id", ignoreDuplicates: true });
+  else await sb.from("saved").delete().eq("listing_id", id);
+}
+
+export async function loadCart(): Promise<CartItem[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data } = await sb.from("cart_items").select("id,item").order("created_at");
+  return (data ?? []).map((r) => ({ ...(r.item as CartItem), id: r.id }));
+}
+/** One line per service and day: a second add replaces the first. */
+export async function addCartRemote(item: CartItem): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  await sb.from("cart_items").delete().eq("listing_id", item.listingId).eq("date", item.date);
+  await sb.from("cart_items").insert({ id: item.id, listing_id: item.listingId, date: item.date, item });
+}
+export async function removeCartRemote(id?: string): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  if (id) await sb.from("cart_items").delete().eq("id", id);
+  else { const { data: { session } } = await sb.auth.getSession(); if (session) await sb.from("cart_items").delete().eq("user_id", session.user.id); }
 }

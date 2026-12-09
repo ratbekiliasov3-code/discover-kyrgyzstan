@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useApp } from "./Providers";
 import { Gallery } from "./Gallery";
-import { money } from "@/i18n";
+import { href, money } from "@/i18n";
 import { SUPPORT } from "@/i18n/support";
 import { storage } from "@/lib/storage";
 import { CART } from "@/i18n/cart";
@@ -28,7 +29,23 @@ const SAMPLE: ListingDraft = {
   photos: [], docs: { id: "passport.pdf", registration: "registration.pdf" },
 };
 
+/** With Supabase only admin and moderator accounts get in. Without it (demo) the page stays open. */
 export function Admin() {
+  const { locale, user, ready } = useApp();
+  if (!hasSupabase) return <AdminPanel />;
+  const g = ADM[locale].gate;
+  if (!ready) return <div className="wrap band" style={{ minHeight: "60vh" }}><p className="mute" role="status">{g.wait}</p></div>;
+  if (!user?.staff) return (
+    <div className="wrap band" style={{ minHeight: "60vh" }}>
+      <h1 className="page-h">{g.h}</h1>
+      <p className="mute">{g.p}</p>
+      <p><Link className="btn" href={href(locale, "/login?next=" + encodeURIComponent(href(locale, "/admin")))}>{g.login}</Link></p>
+    </div>
+  );
+  return <AdminPanel />;
+}
+
+function AdminPanel() {
   const { locale, t } = useApp();
   const x = t.more;
   const [list, setList] = useState<PartnerListing[] | null>(null);

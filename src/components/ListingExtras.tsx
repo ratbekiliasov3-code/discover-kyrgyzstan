@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { formatDate } from "@/i18n";
+import { useSignInRedirect } from "./useSignInRedirect";
 import { getMessages, getReviews, sendMessage } from "@/lib/api";
 import type { Message, Review } from "@/lib/types";
 
@@ -12,6 +13,7 @@ export function ContactHost({ id, host }: { id: string; host: string }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [sent, setSent] = useState<Message[]>([]);
+  const toSignIn = useSignInRedirect();
 
   useEffect(() => { if (ready) getMessages(id, user?.email).then(setSent); }, [id, user, ready]);
   const close = useCallback(() => setOpen(false), []);
@@ -22,9 +24,11 @@ export function ContactHost({ id, host }: { id: string; host: string }) {
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    const m = await sendMessage(id, text.trim(), user?.email);
-    setSent((p) => [...p, m]);
-    setText("");
+    try {
+      const m = await sendMessage(id, text.trim(), user?.email);
+      setSent((p) => [...p, m]);
+      setText("");
+    } catch (err) { toSignIn(err); }
   };
 
   return (
