@@ -200,7 +200,7 @@ const en = {
     showAll: "Show all",
     rentKinds: { all: "All", car: "Cars", gear: "Gear" }, rentWhat: "What you rent out", deposit: "Deposit", depositField: "Deposit, USD", qty: "How many", depositNote: "returned after the rental",
     fresh: "New", publish: "Publish (demo)", unpublish: "Unpublish", open: "Open page",
-    photos: "Photos", full: "The browser has no room for these photos. Remove some and try again",
+    photos: "Photos", full: "The browser has no room for these photos. Remove some and try again", saveFail: "Could not save. Check your connection and sign in again if needed, then retry",
     currency: "Currency", month: "Travel month", map: "On the map", share: "Share", copy: "Copy link", copied: "Copied",
     requests: "Requests from travellers", noRequests: "New bookings and questions will appear here", guest: "Guest",
     confirm: "Confirm", decline: "Decline", confirmed: "Confirmed", declined: "Declined", reply: "Your reply", chat: "Messages",

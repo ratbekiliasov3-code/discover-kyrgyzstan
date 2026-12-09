@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { setMoneyCurrency, type Currency, type Dict } from "@/i18n";
 import { storage } from "@/lib/storage";
-import { currentUser, logout } from "@/lib/api";
+import { currentUser, loadPublished, logout } from "@/lib/api";
 import { hasSupabase, supabase } from "@/lib/supabase";
 import type { CartItem, Locale, User } from "@/lib/types";
 
@@ -57,6 +57,7 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
     let live = true;
     const sync = () => currentUser().then((u) => { if (live) { setUser(u); setReady(true); } });
     sync();
+    loadPublished(); // partner offers, so cart and bookings can name them
     const { data } = sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "USER_UPDATED") sync(); });
     return () => { live = false; data.subscription.unsubscribe(); };
   }, []);

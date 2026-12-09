@@ -8,7 +8,7 @@ import { Gallery } from "./Gallery";
 import { ContactHost, UserReviews } from "./ListingExtras";
 import { Share } from "./Share";
 import { fill, href, money } from "@/i18n";
-import { getPublished } from "@/lib/api";
+import { loadPublished } from "@/lib/api";
 import { seasonText } from "@/lib/data";
 import type { Listing } from "@/lib/types";
 
@@ -17,7 +17,7 @@ export function OfferView() {
   const { locale, t } = useApp();
   const id = useSearchParams().get("id");
   const [l, setL] = useState<Listing | null | undefined>(undefined);
-  useEffect(() => setL(getPublished().find((x) => x.id === id) ?? null), [id]);
+  useEffect(() => { loadPublished().then((all) => setL(all.find((x) => x.id === id) ?? null)); }, [id]);
 
   if (l === undefined) return <div className="wrap band" style={{ minHeight: "60vh" }} />;
   if (!l) {

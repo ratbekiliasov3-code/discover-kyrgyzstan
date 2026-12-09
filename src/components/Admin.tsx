@@ -14,7 +14,7 @@ import { EVENTS, eventCounts } from "@/lib/analytics";
 import { getCustomCats, getHomeTexts, getRates, getUsers, setCustomCats, setHomeTexts, setRates, type CustomCat, type Rates } from "@/lib/admin";
 import { getListings } from "@/lib/api";
 import { split, sums } from "@/lib/finance";
-import { createPartnerListing, getListing, getPartnerListings, getRequests, markPaid, setPartnerStatus } from "@/lib/api";
+import { createPartnerListing, getAllListings, getListing, isPic, getRequests, markPaid, setPartnerStatus } from "@/lib/api";
 import { deep } from "@/lib/fallback";
 import type { Booking, Category, ListingDraft, Locale, LStr, PartnerListing, User } from "@/lib/types";
 
@@ -31,7 +31,7 @@ export function Admin() {
   const x = t.more;
   const [list, setList] = useState<PartnerListing[] | null>(null);
   const [ticks, setTicks] = useState<Record<string, boolean[]>>({});
-  const load = () => getPartnerListings().then(setList);
+  const load = () => getAllListings().then(setList);
   useEffect(() => { load(); }, []);
   const [asks, setAsks] = useState<{ topic?: string; name: string; contact: string; msg: string; at: string }[]>([]);
   useEffect(() => { setAsks(storage.get<typeof asks>("dk-requests", []).slice().reverse()); }, []);
@@ -134,7 +134,7 @@ export function Admin() {
               {waiting.map((m) => {
                 const done = ticks[m.id] ?? [];
                 const docs = Object.values(m.docs).filter(Boolean);
-                const photos = m.photos.filter((p) => p.startsWith("data:"));
+                const photos = m.photos.filter(isPic);
                 return (
                   <article className="panel adm-review" key={m.id}>
                     <div className="adm-review-top">

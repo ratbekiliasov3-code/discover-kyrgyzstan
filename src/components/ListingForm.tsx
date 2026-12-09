@@ -6,7 +6,8 @@ import { useApp } from "./Providers";
 import { CatIcon, CheckBadge, Upload } from "./Icons";
 import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money } from "@/i18n";
-import { createPartnerListing, getPartnerListings, updatePartnerListing } from "@/lib/api";
+import { createPartnerListing, getPartnerListings, isPic, updatePartnerListing } from "@/lib/api";
+import { hasSupabase } from "@/lib/supabase";
 import { OFFER } from "@/i18n/offer";
 import { getCustomCats, type CustomCat } from "@/lib/admin";
 import { shrinkImage } from "@/lib/image";
@@ -57,7 +58,7 @@ export function ListingForm() {
       const { id, status: _s, createdAt: _c, reason: _r, host: _h, ...draft } = found;
       setD(draft);
       // Offers saved earlier kept only the file name.
-      setPhotos(draft.photos.map((x, i) => (x.startsWith("data:") ? { name: `${i + 1}.jpg`, url: x } : { name: x, url: "" })));
+      setPhotos(draft.photos.map((x, i) => (isPic(x) ? { name: `${i + 1}.jpg`, url: x } : { name: x, url: "" })));
       setEditing(id);
       setMaxSeen(5);
     });
@@ -157,7 +158,7 @@ export function ListingForm() {
         <h1 className="page-h">{f.title}</h1><p className="lead mute">{t.partner.guardP}</p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
           <Link className="btn" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link>
-          <button className="btn ghost" onClick={() => signIn(DEMO_PARTNER)}>{t.partner.demo}</button>
+          {!hasSupabase && <button className="btn ghost" onClick={() => signIn(DEMO_PARTNER)}>{t.partner.demo}</button>}
         </div>
       </div></div>
     );
@@ -175,7 +176,7 @@ export function ListingForm() {
           <Link className="btn" href={href(locale, "/partner")}>{f.toDash}</Link>
           <button className="btn ghost" onClick={() => { setD(EMPTY); setPhotos([]); setAgree(false); setSent(null); setStep(0); setMaxSeen(0); setEditing(null); router.replace(href(locale, "/partner/new")); }}>{f.another}</button>
         </div>
-        <p className="note">{f.proto}</p>
+        {!hasSupabase && <p className="note">{f.proto}</p>}
       </div></div>
     );
   }
@@ -378,10 +379,10 @@ export function ListingForm() {
             <div>
               <button type="button" className="btn ghost" onClick={() => submit("draft")} disabled={busy}>{f.saveDraft}</button>
               <button type="submit" className="btn" disabled={busy}>{busy ? "…" : step < 5 ? `${f.next} →` : f.submit}</button>
-              {full && <span role="alert" style={{ color: "var(--red)" }}>{t.extra.full}</span>}
+              {full && <span role="alert" style={{ color: "var(--red)" }}>{hasSupabase ? t.extra.saveFail : t.extra.full}</span>}
             </div>
           </div>
-          <p className="note" style={{ margin: 0 }}>{f.proto}</p>
+          {!hasSupabase && <p className="note" style={{ margin: 0 }}>{f.proto}</p>}
         </form>
 
         <aside className="side">

@@ -8,7 +8,7 @@ import { fill, href, money, plural } from "@/i18n";
 import { FLT } from "@/i18n/flt";
 import { getCustomCats, type CustomCat } from "@/lib/admin";
 import { availableOn, isPackage, speaks } from "@/lib/availability";
-import { getListings, getPublished } from "@/lib/api";
+import { getListings, loadPublished } from "@/lib/api";
 import type { Category, Listing, Region } from "@/lib/types";
 
 const CATS: ("all" | Category)[] = ["all", "tour", "stay", "guide", "transfer", "exp", "rent"];
@@ -26,7 +26,7 @@ export function Explore({ savedOnly = false }: { savedOnly?: boolean }) {
   const [f, setF] = useState(DEFAULT);
   const [open, setOpen] = useState(false);
   const [published, setPublished] = useState<Listing[]>([]);
-  useEffect(() => setPublished(getPublished()), []);
+  useEffect(() => { loadPublished().then(setPublished); }, []);
 
   // Filters arrive in the URL from the home search, footer and destination tiles.
   useEffect(() => {

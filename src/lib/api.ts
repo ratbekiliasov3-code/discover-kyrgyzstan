@@ -12,7 +12,7 @@ import { track } from "./analytics";
 import { deep } from "./fallback";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
-import { supabase } from "./supabase";
+import { hasSupabase, supabase } from "./supabase";
 import type { Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -40,9 +40,25 @@ export function getListing(id: string): Listing | undefined {
   return LISTINGS.find((l) => l.id === id) ?? getPublished().find((l) => l.id === id);
 }
 
-/** Partner offers that are live. Browser only: empty while the page is rendered on the server. */
+/** Photo kept in an offer: a data URL (demo) or an address in Supabase Storage. */
+export const isPic = (x: string) => /^(data:|https?:\/\/)/.test(x);
+
+let liveCache: Listing[] = [];
+
+/** Partner offers that are live. Browser only: empty while the page is rendered on the server.
+ *  With Supabase it returns what loadPublished() fetched last. */
 export function getPublished(): Listing[] {
+  if (hasSupabase) return liveCache;
   return storage.get<PartnerListing[]>("dk-partner-listings", []).filter((p) => p.status === "live").map(toListing);
+}
+
+/** Fetch the live partner offers. Call it once on a page, then read with getPublished(). */
+export async function loadPublished(): Promise<Listing[]> {
+  const sb = supabase();
+  if (!sb) return getPublished();
+  const { data } = await sb.from("listings").select("id,status,reason,host,data,created_at").eq("status", "live").order("created_at", { ascending: false });
+  liveCache = (data ?? []).map((r) => toListing(toPartner(r as Row)));
+  return liveCache;
 }
 
 function toListing(p: PartnerListing): Listing {
@@ -54,7 +70,7 @@ function toListing(p: PartnerListing): Listing {
     title: both(p.titleEn, p.titleRu), place: both(p.place, p.place), desc: both(p.descEn, p.descRu),
     host: p.host || "—", lang: p.languages.join(", "), tags: [], season: p.season, sc: { k: "lake", s: 1 },
     inc: same(lines(p.includes)), itin: (p.cat === "tour" || p.format === "package") && lines(p.itinerary).length ? same(lines(p.itinerary)) : undefined,
-    photos: p.photos.filter((x) => x.startsWith("data:")),
+    photos: p.photos.filter(isPic),
     ...(p.customCat && getCustomCats().some((c) => c.id === p.customCat) && { customCat: p.customCat, catLabel: getCustomCats().find((c) => c.id === p.customCat)!.name }),
     ...(p.format && { format: p.format }),
     group: [p.groupMin || 1, p.capacity],
@@ -243,14 +259,71 @@ export async function sendMessage(listingId: string, text: string, email = ""): 
 
 /* ---------- partner offers ---------- */
 
-// GET /partner/listings
+type Row = { id: string; status: PartnerListing["status"]; reason: string | null; host: string | null; data: Omit<ListingDraft, "docs">; created_at: string };
+const COLS = "id,status,reason,host,data,created_at";
+const toPartner = (r: Row, docs: ListingDraft["docs"] = {}): PartnerListing => ({
+  ...r.data, docs, id: r.id, status: r.status, reason: r.reason ?? undefined, host: r.host ?? undefined, createdAt: r.created_at,
+});
+
+/** Rows plus their private documents (the database only returns documents the person may see). */
+async function withDocs(sb: NonNullable<ReturnType<typeof supabase>>, rows: Row[]): Promise<PartnerListing[]> {
+  const { data } = rows.length ? await sb.from("listing_docs").select("listing_id,docs") : { data: [] };
+  const docs = new Map((data ?? []).map((d: { listing_id: string; docs: ListingDraft["docs"] }) => [d.listing_id, d.docs]));
+  return rows.map((r) => toPartner(r, docs.get(r.id) ?? {}));
+}
+
+/** Move new photos (data URLs) into Storage and return the final addresses. */
+async function uploadPhotos(sb: NonNullable<ReturnType<typeof supabase>>, uid: string, photos: string[]): Promise<string[]> {
+  const out = await Promise.all(photos.map(async (p) => {
+    if (!p.startsWith("data:")) return /^https?:\/\//.test(p) ? p : "";
+    const blob = await (await fetch(p)).blob();
+    const path = `${uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const { error } = await sb.storage.from("listing-photos").upload(path, blob, { contentType: "image/jpeg" });
+    if (error) throw new Error("upload");
+    return sb.storage.from("listing-photos").getPublicUrl(path).data.publicUrl;
+  }));
+  return out.filter(Boolean);
+}
+
+async function sessionUid(sb: NonNullable<ReturnType<typeof supabase>>): Promise<string> {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error("signin");
+  return session.user.id;
+}
+
+// The partner's own offers (RLS: only rows where owner is the signed-in user).
 export async function getPartnerListings(): Promise<PartnerListing[]> {
+  const sb = supabase();
+  if (sb) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return [];
+    const { data } = await sb.from("listings").select(COLS).eq("owner", session.user.id).order("created_at", { ascending: false });
+    return withDocs(sb, (data ?? []) as Row[]);
+  }
   if (API) return http<PartnerListing[]>("/partner/listings");
   return storage.get<PartnerListing[]>("dk-partner-listings", []);
 }
 
+/** For moderators: every offer the database lets this person see (all of them for staff). */
+export async function getAllListings(): Promise<PartnerListing[]> {
+  const sb = supabase();
+  if (!sb) return getPartnerListings();
+  const { data } = await sb.from("listings").select(COLS).order("created_at", { ascending: false });
+  return withDocs(sb, (data ?? []) as Row[]);
+}
+
 // POST /partner/listings (multipart in production: fields + photos + documents)
 export async function createPartnerListing(draft: ListingDraft, status: PartnerListing["status"]): Promise<PartnerListing> {
+  const sb = supabase();
+  if (sb) {
+    const uid = await sessionUid(sb);
+    const { docs, ...rest } = draft;
+    const photos = await uploadPhotos(sb, uid, draft.photos);
+    const { data, error } = await sb.from("listings").insert({ data: { ...rest, photos }, status }).select(COLS).single();
+    if (error) throw new Error("save");
+    if (Object.keys(docs).length) await sb.from("listing_docs").upsert({ listing_id: data.id, docs });
+    return toPartner(data as Row, docs);
+  }
   if (API) return http<PartnerListing>("/partner/listings", { method: "POST", body: JSON.stringify({ ...draft, status }) });
   await wait(600);
   const item: PartnerListing = { ...draft, id: "p-" + Date.now().toString(36), status, createdAt: new Date().toISOString() };
@@ -260,6 +333,16 @@ export async function createPartnerListing(draft: ListingDraft, status: PartnerL
 
 // PUT /partner/listings/:id
 export async function updatePartnerListing(id: string, draft: ListingDraft, status: PartnerListing["status"]): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const uid = await sessionUid(sb);
+    const { docs, ...rest } = draft;
+    const photos = await uploadPhotos(sb, uid, draft.photos);
+    const { error } = await sb.from("listings").update({ data: { ...rest, photos }, status }).eq("id", id);
+    if (error) throw new Error("save");
+    await sb.from("listing_docs").upsert({ listing_id: id, docs });
+    return;
+  }
   if (API) { await http(`/partner/listings/${id}`, { method: "PUT", body: JSON.stringify({ ...draft, status }) }); return; }
   await wait(600);
   if (!storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).map((l) => (l.id === id ? { ...l, ...draft, status } : l)))) throw new Error("storage-full");
@@ -267,6 +350,8 @@ export async function updatePartnerListing(id: string, draft: ListingDraft, stat
 
 // DELETE /partner/listings/:id
 export async function deletePartnerListing(id: string): Promise<void> {
+  const sb = supabase();
+  if (sb) { await sb.from("listings").delete().eq("id", id); return; }
   if (API) { await http(`/partner/listings/${id}`, { method: "DELETE" }); return; }
   storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).filter((l) => l.id !== id));
 }
@@ -325,8 +410,19 @@ export async function replyMessage(listingId: string, email: string, text: strin
   storage.set("dk-messages", [...storage.get<Message[]>("dk-messages", []), { listingId, email, text, createdAt: new Date().toISOString(), fromHost: true }]);
 }
 
-// POST /partner/listings/:id/status. In production only a moderator may publish.
+// POST /partner/listings/:id/status. Only a moderator may publish or reject.
 export async function setPartnerStatus(id: string, status: PartnerListing["status"], host: string, reason?: string): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    // The owner may pause, archive, or resume an offer a moderator already approved. Anything else is a moderator's call.
+    if (status !== "rejected") {
+      const { data } = await sb.from("listings").update({ status }).eq("id", id).select("id");
+      if (data?.length) return;
+    }
+    const { error } = await sb.rpc("moderate_listing", { p_id: id, p_status: status, p_reason: reason ?? null });
+    if (error) throw new Error("not-allowed");
+    return;
+  }
   if (API) { await http(`/partner/listings/${id}/status`, { method: "POST", body: JSON.stringify({ status, reason }) }); return; }
   storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).map((l) => (l.id === id ? { ...l, status, host, reason: status === "rejected" ? reason : undefined } : l)));
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { DEMO_PARTNER } from "./AuthForm";
+import { hasSupabase } from "@/lib/supabase";
 import { Modal } from "./Modal";
 import { Requests } from "./Requests";
 import { Finance } from "./Finance";
@@ -11,7 +12,7 @@ import { PTAB } from "@/i18n/ptab";
 import { Availability } from "./Availability";
 import { Gallery } from "./Gallery";
 import { fill, href, money, formatDate } from "@/i18n";
-import { deletePartnerListing, getListing, getPartnerListings, getRequests, setPartnerStatus } from "@/lib/api";
+import { deletePartnerListing, getListing, getPartnerListings, isPic, getRequests, setPartnerStatus } from "@/lib/api";
 import type { PartnerListing } from "@/lib/types";
 
 // SAMPLE dashboard figures for the prototype.
@@ -35,7 +36,7 @@ export function PartnerDashboard() {
   const [removing, setRemoving] = useState<PartnerListing | null>(null);
   const [viewing, setViewing] = useState<PartnerListing | null>(null);
   const closeView = useCallback(() => setViewing(null), []);
-  const pics = (m: PartnerListing) => m.photos.filter((x) => x.startsWith("data:"));
+  const pics = (m: PartnerListing) => m.photos.filter(isPic);
   const setStatus = async (m: PartnerListing, status: PartnerListing["status"]) => {
     await setPartnerStatus(m.id, status, user!.business || user!.name);
     setMine(await getPartnerListings());
@@ -62,7 +63,7 @@ export function PartnerDashboard() {
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
             <Link className="btn" href={href(locale, "/login?next=" + encodeURIComponent(href(locale, "/partner")))}>{t.nav.login}</Link>
             <Link className="btn ghost" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link>
-            <button className="btn ghost" onClick={() => signIn(DEMO_PARTNER)}>{p.demo}</button>
+            {!hasSupabase && <button className="btn ghost" onClick={() => signIn(DEMO_PARTNER)}>{p.demo}</button>}
           </div>
         </div>
       </div>

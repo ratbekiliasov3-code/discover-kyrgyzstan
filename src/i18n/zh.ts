@@ -200,7 +200,7 @@ const zh = merge<Dict>(en, {
     showAll: "显示全部",
     rentKinds: { all: "全部", car: "车辆", gear: "装备" }, rentWhat: "你出租什么", deposit: "押金", depositField: "押金（美元）", qty: "数量", depositNote: "租赁结束后退还",
     fresh: "新", publish: "发布（演示）", unpublish: "取消发布", open: "打开页面",
-    photos: "照片", full: "浏览器空间不足，无法存放这些照片。请移除一些后重试",
+    photos: "照片", full: "浏览器空间不足，无法存放这些照片。请移除一些后重试", saveFail: "保存失败。请检查网络，必要时重新登录后重试",
     currency: "货币", month: "出行月份", map: "在地图上", share: "分享", copy: "复制链接", copied: "已复制",
     requests: "旅客的请求", noRequests: "新的订单和提问会显示在这里", guest: "客人",
     confirm: "确认", decline: "拒绝", confirmed: "已确认", declined: "已拒绝", reply: "你的回复", chat: "消息",
