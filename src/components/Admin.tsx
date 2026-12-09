@@ -78,148 +78,222 @@ export function Admin() {
   const title = (m: PartnerListing) => (locale !== "en" && m.titleRu) || m.titleEn;
   const waiting = list?.filter((m) => m.status === "review") ?? [];
   const live = list?.filter((m) => m.status === "live") ?? [];
+  const [tab, setTab] = useState<"overview" | "review" | "pay" | "rates" | "catalog" | "people">("overview");
+  const [find, setFind] = useState("");
+  const TABS: [typeof tab, string, number][] = [
+    ["overview", a.tabs.overview, 0], ["review", a.tabs.review, waiting.length], ["pay", a.tabs.pay, unpaid.length],
+    ["rates", a.tabs.rates, 0], ["catalog", a.tabs.catalog, 0], ["people", a.tabs.people, users.length + asks.length],
+  ];
+  const shownHosts = hosts.filter((h) => h.toLowerCase().includes(find.trim().toLowerCase()));
 
   return (
-    <div className="wrap band admin">
-      <h1 className="page-h">{x.admin}</h1>
-      <p className="mute">{x.adminSub}</p>
-      <h2>{x.queue}: {waiting.length}</h2>
-      {list && !waiting.length && <p className="mute">{x.none}</p>}
-      {waiting.map((m) => {
-        const done = ticks[m.id] ?? [];
-        const docs = Object.values(m.docs).filter(Boolean);
-        const photos = m.photos.filter((p) => p.startsWith("data:"));
-        return (
-          <article className="panel" key={m.id}>
-            <h3>{title(m)}</h3>
-            <p className="mute">{t.cats[m.cat]} · {m.place} · {money(m.price, locale)} {t.units[m.unit]}</p>
-            {photos.length > 0 && <Gallery photos={photos} alt={title(m)} />}
-            <p>{(locale !== "en" && m.descRu) || m.descEn}</p>
-            <p><b>{x.docs}:</b> {docs.length ? docs.join(", ") : x.noDocs}</p>
-            {x.checks.map((c, i) => (
-              <label className="tick" key={c}>
-                <input type="checkbox" checked={!!done[i]} onChange={(e) => { const next = [...done]; next[i] = e.target.checked; setTicks({ ...ticks, [m.id]: next }); }} />{c}
-              </label>
-            ))}
-            <div className="contact">
-              <button className="btn" disabled={x.checks.some((_, i) => !done[i])} onClick={() => set(m, "live")}>{x.approve}</button>
-            </div>
-            <label className="in"><span>{a.reasonFor}</span>
-              <input value={reasons[m.id] ?? ""} placeholder={pb.reasonPh} onChange={(e) => setReasons({ ...reasons, [m.id]: e.target.value })} /></label>
-            <div className="contact">
-              <button className="btn ghost" disabled={!reasons[m.id]?.trim()} title={!reasons[m.id]?.trim() ? a.noReason : undefined} onClick={() => set(m, "rejected", reasons[m.id].trim())}>{pb.reject}</button>
-            </div>
-          </article>
-        );
-      })}
-      <button className="btn ghost sm" onClick={sample}>{x.sample}</button>
-      {live.length > 0 && <>
-        <h2>{x.published}: {live.length}</h2>
-        {live.map((m) => (
-          <div className="req" key={m.id}><div><b>{title(m)}</b><span className="mute">{m.place}</span></div>
-            <span className="req-act"><button className="btn ghost sm" onClick={() => set(m, "review")}>{t.extra.unpublish}</button><button className="btn ghost sm" onClick={() => set(m, "archive")}>{pb.archive}</button></span></div>
-        ))}
-      </>}
-      <h2>{f.stats}</h2>
-      <div className="kpis">
-        <div className="kpi"><span>{f.bookings}</span><b>{all.length}</b><span>{f.confirmed}: {st.sold.length} · {f.waiting}: {all.filter((b) => b.status === "sent").length}</span></div>
-        <div className="kpi"><span>{f.gmv}</span><b>{money(st.gross, locale)}</b><span>{f.avg}: {money(st.sold.length ? Math.round(st.gross / st.sold.length) : 0, locale)}</span></div>
-        <div className="kpi"><span>{f.income}</span><b>{money(st.fee, locale)}</b><span>{f.incomeSub}: {money(st.feePaid, locale)}</span></div>
-        <div className="kpi"><span>{f.lost}</span><b>{all.filter((b) => b.status === "declined" || b.status === "cancelled").length}</b></div>
-      </div>
-      {byCat.length > 0 && (
-        <div className="catbars"><h3>{f.byCat}</h3>
-          {byCat.map(([cat, v]) => (
-            <div key={cat}><span>{t.catsPlural[cat as keyof typeof t.catsPlural]}</span><i style={{ width: `${Math.max(4, (v / topCat) * 100)}%` }} /><b>{money(v, locale)}</b></div>
+    <div className="wrap band adm-page">
+      <header className="adm-head">
+        <h1 className="page-h">{a.tabs.title}</h1>
+        <p className="mute">{x.adminSub}</p>
+      </header>
+      <div className="adm">
+        <nav className="adm-nav" aria-label={x.admin}>
+          {TABS.map(([id, label, n]) => (
+            <button key={id} type="button" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
+              <span>{label}</span>
+              {n > 0 && <span className={"adm-n" + (id === "review" || id === "pay" ? " hot" : "")}>{n}</span>}
+            </button>
           ))}
+        </nav>
+
+        <div className="adm-main">
+          {tab === "overview" && (
+            <section className="adm-sec">
+              <h2>{f.stats}</h2>
+              <div className="kpis">
+                <div className="kpi"><span>{f.bookings}</span><b>{all.length}</b><span>{f.confirmed}: {st.sold.length} · {f.waiting}: {all.filter((b) => b.status === "sent").length}</span></div>
+                <div className="kpi"><span>{f.gmv}</span><b>{money(st.gross, locale)}</b><span>{f.avg}: {money(st.sold.length ? Math.round(st.gross / st.sold.length) : 0, locale)}</span></div>
+                <div className="kpi"><span>{f.income}</span><b>{money(st.fee, locale)}</b><span>{f.incomeSub}: {money(st.feePaid, locale)}</span></div>
+                <div className="kpi"><span>{f.lost}</span><b>{all.filter((b) => b.status === "declined" || b.status === "cancelled").length}</b></div>
+              </div>
+              <div className="adm-two">
+                <div className="panel catbars"><h3>{f.byCat}</h3>
+                  {!byCat.length && <p className="mute">—</p>}
+                  {byCat.map(([cat, v]) => (
+                    <div key={cat}><span>{t.catsPlural[cat as keyof typeof t.catsPlural]}</span><span className="trk"><i style={{ width: `${Math.max(4, (v / topCat) * 100)}%` }} /></span><b>{money(v, locale)}</b></div>
+                  ))}
+                </div>
+                <div className="panel catbars"><h3>{a.events}</h3>
+                  {EVENTS.map((e) => <div key={e}><span>{e}</span><span className="trk"><i style={{ width: `${((events[e] ?? 0) / Math.max(1, ...Object.values(events))) * 100}%` }} /></span><b>{events[e] ?? 0}</b></div>)}
+                </div>
+              </div>
+              <p><button className="btn ghost sm" onClick={download} disabled={!all.length}>{f.export}</button> <span className="mute">{f.exportNote}</span></p>
+            </section>
+          )}
+
+          {tab === "review" && (
+            <section className="adm-sec">
+              <h2>{x.queue}: {waiting.length}</h2>
+              {list && !waiting.length && <p className="mute">{x.none}</p>}
+              {waiting.map((m) => {
+                const done = ticks[m.id] ?? [];
+                const docs = Object.values(m.docs).filter(Boolean);
+                const photos = m.photos.filter((p) => p.startsWith("data:"));
+                return (
+                  <article className="panel adm-review" key={m.id}>
+                    <div className="adm-review-top">
+                      <div>
+                        <h3>{title(m)}</h3>
+                        <p className="mute">{t.cats[m.cat]} · {m.place} · {money(m.price, locale)} {t.units[m.unit]}</p>
+                      </div>
+                    </div>
+                    {photos.length > 0 && <Gallery photos={photos} alt={title(m)} />}
+                    <p>{(locale !== "en" && m.descRu) || m.descEn}</p>
+                    <p><b>{x.docs}:</b> {docs.length ? docs.join(", ") : x.noDocs}</p>
+                    <div className="adm-checks">
+                      {x.checks.map((c, i) => (
+                        <label className="tick" key={c}>
+                          <input type="checkbox" checked={!!done[i]} onChange={(e) => { const next = [...done]; next[i] = e.target.checked; setTicks({ ...ticks, [m.id]: next }); }} />{c}
+                        </label>
+                      ))}
+                    </div>
+                    <div className="adm-decide">
+                      <button className="btn" disabled={x.checks.some((_, i) => !done[i])} onClick={() => set(m, "live")}>{x.approve}</button>
+                      <label className="in"><span>{a.reasonFor}</span>
+                        <input value={reasons[m.id] ?? ""} placeholder={pb.reasonPh} onChange={(e) => setReasons({ ...reasons, [m.id]: e.target.value })} /></label>
+                      <button className="btn ghost" disabled={!reasons[m.id]?.trim()} title={!reasons[m.id]?.trim() ? a.noReason : undefined} onClick={() => set(m, "rejected", reasons[m.id].trim())}>{pb.reject}</button>
+                    </div>
+                  </article>
+                );
+              })}
+              <p><button className="btn ghost sm" onClick={sample}>{x.sample}</button></p>
+              {live.length > 0 && <>
+                <h2>{x.published}: {live.length}</h2>
+                <div className="panel adm-list">
+                  {live.map((m) => (
+                    <div className="req" key={m.id}><div><b>{title(m)}</b><span className="mute">{m.place}</span></div>
+                      <span className="req-act"><button className="btn ghost sm" onClick={() => set(m, "review")}>{t.extra.unpublish}</button><button className="btn ghost sm" onClick={() => set(m, "archive")}>{pb.archive}</button></span></div>
+                  ))}
+                </div>
+              </>}
+              {(list ?? []).some((m) => ["paused", "rejected", "archive"].includes(m.status)) && <>
+                <h2>{a.others}</h2>
+                <div className="panel adm-list">
+                  {(list ?? []).filter((m) => ["paused", "rejected", "archive"].includes(m.status)).map((m) => (
+                    <div className="req" key={m.id}>
+                      <div><b>{title(m)}</b><span className="mute">{pb.status[m.status]}{m.reason ? ` · ${pb.reasonIs}: ${m.reason}` : ""}</span></div>
+                      <button className="btn ghost sm" onClick={() => set(m, "review")}>{pb.restore}</button>
+                    </div>
+                  ))}
+                </div>
+              </>}
+            </section>
+          )}
+
+          {tab === "pay" && (
+            <section className="adm-sec">
+              <h2>{c.payments}: {unpaid.length}</h2>
+              <div className="panel adm-list">
+                {!unpaid.length && <p className="mute">{c.noPayments}</p>}
+                {unpaid.map((b) => (
+                  <div className="req" key={b.code}>
+                    <div><b>{getListing(b.listingId)?.title[locale]}</b><span className="mute">{b.name || b.email || "—"} · {b.code} · {money(b.total, locale)}</span></div>
+                    <button className="btn ghost sm" onClick={async () => { await markPaid(b.code); loadPay(); }}>{c.markPaid}</button>
+                  </div>
+                ))}
+              </div>
+              {bookings.length > unpaid.length && <p className="mute">{c.paidCount}: {bookings.length - unpaid.length}</p>}
+            </section>
+          )}
+
+          {tab === "rates" && (
+            <section className="adm-sec">
+              <h2>{a.rates}</h2>
+              <p className="mute">{a.ratesSub}</p>
+              <div className="adm-two">
+                <div className="panel rates">
+                  <h3>{a.cat}</h3>
+                  {(["tour", "stay", "guide", "transfer", "exp", "rent"] as Category[]).map((c) => (
+                    <label key={c}><span>{t.catsPlural[c]}</span>
+                      <input type="number" min={0} max={50} step={0.5} placeholder={String(COMMISSION_RATE * 100)} value={rates.cat[c] !== undefined ? +(rates.cat[c]! * 100).toFixed(1) : ""}
+                        onChange={(e) => { const cat = { ...rates.cat }; if (e.target.value === "") delete cat[c]; else cat[c] = Math.min(0.5, Math.max(0, +e.target.value / 100)); setRatesState({ ...rates, cat }); }} />%</label>
+                  ))}
+                </div>
+                <div className="panel rates">
+                  <h3>{a.host}</h3>
+                  <input className="adm-find" type="search" value={find} placeholder={a.tabs.find} onChange={(e) => setFind(e.target.value)} />
+                  <div className="rates-scroll">
+                    {shownHosts.map((h) => (
+                      <label key={h}><span>{h}</span>
+                        <input type="number" min={0} max={50} step={0.5} placeholder={String(COMMISSION_RATE * 100)} value={rates.host[h] !== undefined ? +(rates.host[h] * 100).toFixed(1) : ""}
+                          onChange={(e) => { const host = { ...rates.host }; if (e.target.value === "") delete host[h]; else host[h] = Math.min(0.5, Math.max(0, +e.target.value / 100)); setRatesState({ ...rates, host }); }} />%</label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <p className="adm-save"><button className="btn" onClick={() => { setRates(rates); flash(a.saved); }}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
+            </section>
+          )}
+
+          {tab === "catalog" && (
+            <section className="adm-sec">
+              <h2>{a.cats}</h2>
+              <p className="mute">{a.catsSub}</p>
+              {cats.length > 0 && (
+                <div className="panel adm-list">
+                  {cats.map((c) => (
+                    <div className="req" key={c.id}><div><b>{c.name[locale]}</b><span className="mute">{a.base2}: {t.cats[c.base]}</span></div>
+                      <button className="btn ghost sm" onClick={() => { const next = cats.filter((x) => x.id !== c.id); setCats(next); setCustomCats(next); }}>{a.remove}</button></div>
+                  ))}
+                </div>
+              )}
+              <form className="panel adm-form" onSubmit={(e) => {
+                e.preventDefault();
+                if (!draftCat.en.trim() && !draftCat.ru.trim()) return;
+                const name = { en: draftCat.en.trim() || draftCat.ru.trim(), ru: draftCat.ru.trim() || draftCat.en.trim(), ky: draftCat.ky.trim() || draftCat.ru.trim() || draftCat.en.trim() };
+                const next = [...cats, { id: "c" + Date.now().toString(36), name: deep<LStr>(name), base: draftCat.base }];
+                setCats(next); setCustomCats(next); setDraftCat({ en: "", ru: "", ky: "", base: "tour" });
+              }}>
+                <div className="adm-grid3">
+                  {(["en", "ru", "ky"] as const).map((k) => <label key={k} className="in"><span>{a.catName} · {k.toUpperCase()}</span><input value={draftCat[k]} onChange={(e) => setDraftCat({ ...draftCat, [k]: e.target.value })} /></label>)}
+                </div>
+                <div className="adm-row">
+                  <label className="in"><span>{a.base2}</span><select value={draftCat.base} onChange={(e) => setDraftCat({ ...draftCat, base: e.target.value as Category })}>
+                    {(["tour", "stay", "guide", "transfer", "exp", "rent"] as Category[]).map((c) => <option key={c} value={c}>{t.cats[c]}</option>)}</select></label>
+                  <button className="btn ghost" type="submit">{a.add}</button>
+                </div>
+              </form>
+
+              <h2>{a.home}</h2>
+              <p className="mute">{a.homeSub}</p>
+              <div className="adm-grid3">
+                {(["en", "ru", "ky"] as Locale[]).map((k) => (
+                  <div key={k} className="panel adm-form">
+                    <label className="in"><span>{a.h1} · {k.toUpperCase()}</span><input value={home[`h1.${k}`] ?? ""} onChange={(e) => setHome({ ...home, [`h1.${k}`]: e.target.value })} /></label>
+                    <label className="in"><span>{a.sub} · {k.toUpperCase()}</span><input value={home[`sub.${k}`] ?? ""} onChange={(e) => setHome({ ...home, [`sub.${k}`]: e.target.value })} /></label>
+                  </div>
+                ))}
+              </div>
+              <p className="adm-save"><button className="btn" onClick={() => { setHomeTexts(Object.fromEntries(Object.entries(home).filter(([, v]) => v?.trim()))); flash(a.saved); }}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
+            </section>
+          )}
+
+          {tab === "people" && (
+            <section className="adm-sec">
+              <h2>{a.users}: {users.length}</h2>
+              <div className="panel adm-list">
+                {!users.length && <p className="mute">{a.noUsers}</p>}
+                {users.map((u) => <div className="req" key={u.email}><div><b>{u.business || u.name}</b><span className="mute">{u.email} · {a.role[u.role]}</span></div></div>)}
+              </div>
+              <h2>{s.inbox}: {asks.length}</h2>
+              {!asks.length && <p className="mute">{s.empty}</p>}
+              {asks.map((r) => (
+                <article className="panel" key={r.at}>
+                  <h3>{r.topic ? `${r.topic} · ` : ""}{r.name}</h3>
+                  <p className="mute">{r.contact} · {r.at.slice(0, 10)}</p>
+                  <p>{r.msg}</p>
+                </article>
+              ))}
+            </section>
+          )}
         </div>
-      )}
-      <div className="catbars"><h3>{a.events}</h3>
-        {EVENTS.map((e) => <div key={e}><span>{e}</span><i style={{ width: `${Math.max(2, ((events[e] ?? 0) / Math.max(1, ...Object.values(events))) * 100)}%` }} /><b>{events[e] ?? 0}</b></div>)}
       </div>
-      <p style={{ marginTop: 16 }}><button className="btn ghost sm" onClick={download} disabled={!all.length}>{f.export}</button> <span className="mute">{f.exportNote}</span></p>
-      <h2>{c.payments}: {unpaid.length}</h2>
-      {!unpaid.length && <p className="mute">{c.noPayments}</p>}
-      {unpaid.map((b) => (
-        <div className="req" key={b.code}>
-          <div><b>{getListing(b.listingId)?.title[locale]}</b><span className="mute">{b.name || b.email || "—"} · {b.code} · {money(b.total, locale)}</span></div>
-          <button className="btn ghost sm" onClick={async () => { await markPaid(b.code); loadPay(); }}>{c.markPaid}</button>
-        </div>
-      ))}
-      {bookings.length > unpaid.length && <p className="mute">{c.paidCount}: {bookings.length - unpaid.length}</p>}
-      {(list ?? []).some((m) => ["paused", "rejected", "archive"].includes(m.status)) && <>
-        <h2>{a.others}</h2>
-        {(list ?? []).filter((m) => ["paused", "rejected", "archive"].includes(m.status)).map((m) => (
-          <div className="req" key={m.id}>
-            <div><b>{title(m)}</b><span className="mute">{pb.status[m.status]}{m.reason ? ` · ${pb.reasonIs}: ${m.reason}` : ""}</span></div>
-            <button className="btn ghost sm" onClick={() => set(m, "review")}>{pb.restore}</button>
-          </div>
-        ))}
-      </>}
-
-      <h2>{a.rates}</h2>
-      <p className="mute">{a.ratesSub}</p>
-      <div className="rates">
-        <h3>{a.cat}</h3>
-        {(["tour", "stay", "guide", "transfer", "exp", "rent"] as Category[]).map((c) => (
-          <label key={c}><span>{t.catsPlural[c]}</span>
-            <input type="number" min={0} max={50} step={0.5} placeholder={String(COMMISSION_RATE * 100)} value={rates.cat[c] !== undefined ? +(rates.cat[c]! * 100).toFixed(1) : ""}
-              onChange={(e) => { const cat = { ...rates.cat }; if (e.target.value === "") delete cat[c]; else cat[c] = Math.min(0.5, Math.max(0, +e.target.value / 100)); setRatesState({ ...rates, cat }); }} />%</label>
-        ))}
-        <h3>{a.host}</h3>
-        {hosts.map((h) => (
-          <label key={h}><span>{h}</span>
-            <input type="number" min={0} max={50} step={0.5} placeholder={String(COMMISSION_RATE * 100)} value={rates.host[h] !== undefined ? +(rates.host[h] * 100).toFixed(1) : ""}
-              onChange={(e) => { const host = { ...rates.host }; if (e.target.value === "") delete host[h]; else host[h] = Math.min(0.5, Math.max(0, +e.target.value / 100)); setRatesState({ ...rates, host }); }} />%</label>
-        ))}
-        <button className="btn ghost sm" onClick={() => { setRates(rates); flash(a.saved); }}>{a.save}</button>
-      </div>
-
-      <h2>{a.cats}</h2>
-      <p className="mute">{a.catsSub}</p>
-      {cats.map((c) => (
-        <div className="req" key={c.id}><div><b>{c.name[locale]}</b><span className="mute">{a.base2}: {t.cats[c.base]}</span></div>
-          <button className="btn ghost sm" onClick={() => { const next = cats.filter((x) => x.id !== c.id); setCats(next); setCustomCats(next); }}>{a.remove}</button></div>
-      ))}
-      <form className="cat-f" onSubmit={(e) => {
-        e.preventDefault();
-        if (!draftCat.en.trim() && !draftCat.ru.trim()) return;
-        const name = { en: draftCat.en.trim() || draftCat.ru.trim(), ru: draftCat.ru.trim() || draftCat.en.trim(), ky: draftCat.ky.trim() || draftCat.ru.trim() || draftCat.en.trim() };
-        const next = [...cats, { id: "c" + Date.now().toString(36), name: deep<LStr>(name), base: draftCat.base }];
-        setCats(next); setCustomCats(next); setDraftCat({ en: "", ru: "", ky: "", base: "tour" });
-      }}>
-        {(["en", "ru", "ky"] as const).map((k) => <label key={k} className="in"><span>{a.catName} · {k.toUpperCase()}</span><input value={draftCat[k]} onChange={(e) => setDraftCat({ ...draftCat, [k]: e.target.value })} /></label>)}
-        <label className="in"><span>{a.base2}</span><select value={draftCat.base} onChange={(e) => setDraftCat({ ...draftCat, base: e.target.value as Category })}>
-          {(["tour", "stay", "guide", "transfer", "exp", "rent"] as Category[]).map((c) => <option key={c} value={c}>{t.cats[c]}</option>)}</select></label>
-        <button className="btn ghost sm" type="submit">{a.add}</button>
-      </form>
-
-      <h2>{a.home}</h2>
-      <p className="mute">{a.homeSub}</p>
-      <div className="cat-f">
-        {(["en", "ru", "ky"] as Locale[]).map((k) => (
-          <div key={k} className="panel">
-            <label className="in"><span>{a.h1} · {k.toUpperCase()}</span><input value={home[`h1.${k}`] ?? ""} onChange={(e) => setHome({ ...home, [`h1.${k}`]: e.target.value })} /></label>
-            <label className="in"><span>{a.sub} · {k.toUpperCase()}</span><input value={home[`sub.${k}`] ?? ""} onChange={(e) => setHome({ ...home, [`sub.${k}`]: e.target.value })} /></label>
-          </div>
-        ))}
-        <button className="btn ghost sm" onClick={() => { setHomeTexts(Object.fromEntries(Object.entries(home).filter(([, v]) => v?.trim()))); flash(a.saved); }}>{a.save}</button>
-      </div>
-      {savedMsg && <p role="status" className="mute">{savedMsg}</p>}
-
-      <h2>{a.users}: {users.length}</h2>
-      {!users.length && <p className="mute">{a.noUsers}</p>}
-      {users.map((u) => <div className="req" key={u.email}><div><b>{u.business || u.name}</b><span className="mute">{u.email} · {a.role[u.role]}</span></div></div>)}
-
-      <h2>{s.inbox}: {asks.length}</h2>
-      {!asks.length && <p className="mute">{s.empty}</p>}
-      {asks.map((r) => (
-        <article className="panel" key={r.at}>
-          <h3>{r.topic ? `${r.topic} · ` : ""}{r.name}</h3>
-          <p className="mute">{r.contact} · {r.at.slice(0, 10)}</p>
-          <p>{r.msg}</p>
-        </article>
-      ))}
     </div>
   );
 }
