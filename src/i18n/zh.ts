@@ -86,6 +86,7 @@ const zh = merge<Dict>(en, {
     errEmail: "请输入有效的邮箱", errPassword: "至少 8 个字符", errName: "请输入姓名", errBusiness: "请输入商家名称", errAgree: "请接受条款",
     show: "显示", hide: "隐藏", proto: "原型：账号仅保存在此浏览器中。",
     errAuth: "邮箱或密码错误", errExists: "该邮箱已注册，请直接登录。", errConfirm: "请先确认邮箱，链接在您的收件箱中", sentH: "请查收邮件", sentP: "我们已向 {email} 发送链接。打开链接完成注册，然后登录。",
+    forgotH: "重置密码", forgotSub: "输入您的邮箱，我们会发送设置新密码的链接。", sendLink: "发送链接", linkSentH: "请查收邮件", linkSentP: "如果 {email} 已注册，设置新密码的链接已在路上，一小时内有效。", backLogin: "返回登录", resetH: "设置新密码", resetSub: "请选择一个您在这里没用过的密码。", newPassword: "新密码", savePassword: "保存密码", linkBadH: "链接已过期", linkBadP: "该链接已被使用或过旧，请重新申请。", errSame: "请选择与旧密码不同的密码",
   },
   partner: {
     guardH: "合作伙伴后台", guardP: "使用合作伙伴账号登录，管理你的服务、日历和订单。", demo: "打开演示后台",

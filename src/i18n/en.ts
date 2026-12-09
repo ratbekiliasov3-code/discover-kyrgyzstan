@@ -86,6 +86,7 @@ const en = {
     errEmail: "Enter a valid email", errPassword: "At least 8 characters", errName: "Enter your name", errBusiness: "Enter the business name", errAgree: "Please accept the terms",
     show: "Show", hide: "Hide", proto: "Prototype: accounts are stored only in this browser.",
     errAuth: "Wrong email or password", errExists: "This email is already registered. Sign in instead.", errConfirm: "Confirm your email first, the link is in your inbox", sentH: "Check your email", sentP: "We sent a link to {email}. Open it to finish creating your account, then sign in.",
+    forgotH: "Reset your password", forgotSub: "Enter your email and we will send a link to set a new password.", sendLink: "Send the link", linkSentH: "Check your email", linkSentP: "If {email} has an account, a link to set a new password is on its way. It works for one hour.", backLogin: "Back to sign in", resetH: "Set a new password", resetSub: "Choose a password you have not used here before.", newPassword: "New password", savePassword: "Save password", linkBadH: "The link has expired", linkBadP: "This link was already used or is too old. Ask for a new one.", errSame: "Choose a password different from the old one",
   },
   partner: {
     guardH: "Partner dashboard", guardP: "Sign in with a partner account to manage your offers, calendar and bookings.", demo: "Open demo dashboard",

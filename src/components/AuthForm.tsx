@@ -119,7 +119,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             {show("password") ? <span className="err">{show("password")}</span> : mode === "register" && <span className="hint">{a.errPassword}</span>}
           </label>
 
-          {mode === "login" && <a className="alt" style={{ textAlign: "right", margin: "-6px 0 0" }} href="#forgot">{a.forgot}</a>}
+          {mode === "login" && <Link className="alt" style={{ textAlign: "right", margin: "-6px 0 0" }} href={href(locale, "/forgot")}>{a.forgot}</Link>}
           {mode === "register" && (
             <div className="in" data-err={!!show("agree")}>
               <label className="check"><input type="checkbox" checked={v.agree} onChange={(e) => setV({ ...v, agree: e.target.checked })} />{a.agree}</label>

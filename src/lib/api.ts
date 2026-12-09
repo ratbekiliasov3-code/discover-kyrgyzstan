@@ -127,11 +127,31 @@ export async function register(data: User & { password: string; phone?: string }
   return user;
 }
 
-// Sends the "set a new password" email.
-export async function resetPassword(email: string): Promise<void> {
+// Sends the "set a new password" email. `redirectTo` is the full address of the reset page.
+export async function resetPassword(email: string, redirectTo: string): Promise<void> {
   const sb = supabase();
-  if (sb) await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  if (sb) await sb.auth.resetPasswordForEmail(email, { redirectTo });
   else await wait(300);
+}
+
+/** True when the page was opened from a reset link and Supabase has a recovery session. */
+export async function hasRecoverySession(): Promise<boolean> {
+  const sb = supabase();
+  if (!sb) return false;
+  const first = await sb.auth.getSession();
+  if (first.data.session) return true;
+  // The link's tokens are read from the address a moment after the page loads.
+  return new Promise((resolve) => {
+    const { data } = sb.auth.onAuthStateChange((_e, session) => { if (session) { data.subscription.unsubscribe(); resolve(true); } });
+    setTimeout(() => { data.subscription.unsubscribe(); resolve(false); }, 2500);
+  });
+}
+
+export async function setNewPassword(password: string): Promise<void> {
+  const sb = supabase();
+  if (!sb) throw new Error("link");
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw new Error(/same|different/i.test(error.message) ? "same" : "invalid");
 }
 
 // PATCH /auth/me {name, phone} -> User
