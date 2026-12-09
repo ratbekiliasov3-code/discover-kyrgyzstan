@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/base";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -36,7 +37,7 @@ export function PasswordForm({ mode }: { mode: "forgot" | "reset" }) {
     setMsg("");
     try {
       if (mode === "forgot") {
-        await resetPassword(email, window.location.origin + href(locale, "/reset"));
+        await resetPassword(email, window.location.origin + asset(href(locale, "/reset")));
         setSent(true);
       } else {
         await setNewPassword(pw);

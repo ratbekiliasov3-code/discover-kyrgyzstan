@@ -11,7 +11,7 @@ import { PUB } from "@/i18n/pub";
 import { PTAB } from "@/i18n/ptab";
 import { Availability } from "./Availability";
 import { Gallery } from "./Gallery";
-import { fill, href, money, formatDate } from "@/i18n";
+import { fill, href, listingPath, money, formatDate } from "@/i18n";
 import { FIN } from "@/i18n/fin";
 import { FIN2 } from "@/i18n/final";
 import { sums } from "@/lib/finance";
@@ -159,7 +159,7 @@ export function PartnerDashboard() {
                         )}
                         {m.status !== "archive" && m.status !== "review" && <button className="btn ghost sm" onClick={() => setStatus(m, "archive")}>{PUB[locale].archive}</button>}
                         {m.status === "archive" && <button className="btn ghost sm" onClick={() => setStatus(m, "draft")}>{PUB[locale].restore}</button>}
-                        {m.status === "live" && <Link className="btn ghost sm" href={href(locale, `/offer/${m.id}`)}>{t.extra.open}</Link>}
+                        {m.status === "live" && <Link className="btn ghost sm" href={href(locale, listingPath(m.id))}>{t.extra.open}</Link>}
                         <Link className="btn ghost sm" href={href(locale, `/partner/new?edit=${m.id}`)}>{t.trips.edit}</Link>
                         <button className="btn ghost sm" onClick={() => setRemoving(m)}>{t.trips.remove}</button>
                       </div>

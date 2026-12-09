@@ -10,6 +10,7 @@ import { placesLeft, remote } from "./availability";
 import { getCustomCats, loadSettings, rateFor } from "./admin";
 import { track } from "./analytics";
 import { deep } from "./fallback";
+import { BASE } from "./base";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
 import { hasSupabase, supabase } from "./supabase";
@@ -140,7 +141,7 @@ export async function register(data: User & { password: string; phone?: string }
   if (sb) {
     const { data: res, error } = await sb.auth.signUp({
       email: data.email, password: data.password,
-      options: { data: { name: data.name, role: data.role, business: data.business ?? "", phone: data.phone ?? "" }, emailRedirectTo: window.location.origin },
+      options: { data: { name: data.name, role: data.role, business: data.business ?? "", phone: data.phone ?? "" }, emailRedirectTo: window.location.origin + BASE },
     });
     if (error) throw new Error(/registered|exists/i.test(error.message) ? "exists" : "invalid");
     const user: User = { name: data.name, email: data.email, role: data.role, business: data.business, phone: data.phone };

@@ -4,6 +4,7 @@ import { setMoneyCurrency, type Currency, type Dict } from "@/i18n";
 import { storage } from "@/lib/storage";
 import { addCartRemote, currentUser, loadAvailability, loadCart, loadPublished, loadSaved, logout, removeCartRemote, setSavedRemote } from "@/lib/api";
 import { hasSupabase, supabase } from "@/lib/supabase";
+import { asset } from "@/lib/base";
 import type { CartItem, Locale, User } from "@/lib/types";
 
 interface AppState {
@@ -38,7 +39,7 @@ export function Providers({ locale, dict, children }: { locale: Locale; dict: Di
   // Read browser-only state after mount so server and client HTML match.
   // Offline copy of visited pages. Not in development, where it would serve stale files.
   useEffect(() => {
-    if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("/sw.js").catch(() => {});
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register(asset("/sw.js")).catch(() => {});
   }, []);
 
   useEffect(() => {

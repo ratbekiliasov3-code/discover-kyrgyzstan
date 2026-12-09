@@ -13,6 +13,7 @@ import { LiveCards } from "@/components/LiveCards";
 import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
+import { asset } from "@/lib/base";
 import { buildPlan } from "@/lib/planner";
 import { fill, getDict, href, isLocale, plural } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
@@ -40,12 +41,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <Link className="btn" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link></div>
           </article>
           <article className="bn-i bn-plan" role="listitem">
-            <div className="bn-trio">{[1, 2, 3].map((n) => <img key={n} src={`/photos/banner-plan-${n}.jpg`} alt="" />)}</div>
+            <div className="bn-trio">{[1, 2, 3].map((n) => <img key={n} src={asset(`/photos/banner-plan-${n}.jpg`)} alt="" />)}</div>
             <div className="bn-t"><h2>{t.home.planH}</h2><p>{t.more.bnPlan}</p>
               <Link className="btn" href={href(locale, "/planner")}>{t.home.planBtn}</Link></div>
           </article>
           <article className="bn-i bn-biz" role="listitem">
-            <div className="bn-trio">{[3, 2, 1].map((n) => <img key={n} src={`/photos/banner-biz-${n}.jpg`} alt="" />)}</div>
+            <div className="bn-trio">{[3, 2, 1].map((n) => <img key={n} src={asset(`/photos/banner-biz-${n}.jpg`)} alt="" />)}</div>
             <div className="bn-t"><h2>{t.home.bizH}</h2><p>{t.more.bnBiz}</p>
               <Link className="btn" href={href(locale, "/register?role=partner")}>{t.home.bizBtn}</Link></div>
           </article>

@@ -1,0 +1,51 @@
+# Publishes the site to GitHub Pages on every push to main.
+# One-time setup in the repository: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:static
+        env:
+          # The site is served from /<repository> and has no server, so offers of partners open at /offer?id=...
+          NEXT_PUBLIC_BASE_PATH: /discover-kyrgyzstan
+          NEXT_PUBLIC_STATIC: "1"
+          NEXT_PUBLIC_SITE_URL: https://ratbekiliasov3-code.github.io/discover-kyrgyzstan
+          # Public values (the same ones every visitor's browser receives). Never put the service_role key here.
+          NEXT_PUBLIC_SUPABASE_URL: https://trftzpajeomuiqsqbajy.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_Zlu4MerBMrUAjL8gqr7qSA_8tuZG1kp
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/base";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "./Providers";
@@ -95,7 +96,7 @@ export function ListingPhotos({ photos, title }: { photos: string[]; title: stri
         </div>
         {photos.length > 1 && <span className="lg-count" aria-hidden="true">{i + 1} / {photos.length}</span>}
       </div>
-      {photos.some((p) => p.startsWith("/images/")) && <a className="note" href="/images/CREDITS.md" target="_blank" rel="noopener">{t.gal.src}</a>}
+      {photos.some((p) => p.includes("/images/")) && <a className="note" href={asset("/images/CREDITS.md")} target="_blank" rel="noopener">{t.gal.src}</a>}
       {photos.length > 1 && <button type="button" className="lg-all" onClick={() => setOpen(0)}><AllI />{t.gal.all}</button>}
       {open !== null && <Viewer photos={photos} start={open} title={title} onClose={close} />}
     </div>

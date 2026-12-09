@@ -1,3 +1,4 @@
+import { STATIC } from "@/lib/base";
 import en, { type Dict } from "./en";
 import ru from "./ru";
 import ky from "./ky";
@@ -48,7 +49,7 @@ export const money = (n: number, locale: Locale) => {
 };
 
 /** Partner offers are drawn on request at /offer/<id>. */
-export const listingPath = (id: string) => (id.startsWith("p-") ? `/offer/${id}` : `/listing/${id}`);
+export const listingPath = (id: string) => (id.startsWith("p-") ? (STATIC ? `/offer?id=${id}` : `/offer/${id}`) : `/listing/${id}`);
 
 /** Build a locale-prefixed path. */
 export const href = (locale: Locale, path = "") => `/${locale}${path.startsWith("/") || path === "" ? path : "/" + path}`;
