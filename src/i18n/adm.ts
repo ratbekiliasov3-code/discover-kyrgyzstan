@@ -1,0 +1,25 @@
+import { fb } from "@/lib/fallback";
+/** Admin texts: users, commissions, categories, home page, moderation. */
+export const ADM = fb({
+  en: {
+    events: "Events (Google Analytics)", users: "Users", noUsers: "Nobody has registered in this browser yet", role: { traveller: "Traveller", partner: "Partner" },
+    rates: "Commission", ratesSub: "Base rate is 12%. A partner's rate beats the category's. A booking keeps the rate it was made with", base: "Base", cat: "By category", host: "By partner", save: "Save", saved: "Saved",
+    cats: "Categories", catsSub: "Add a category without code. It appears in the partner form and in the catalogue", catName: "Name", base2: "Looks like", add: "Add category", remove: "Remove",
+    home: "Home page text", homeSub: "Headline and line under it in the first banner. Empty fields keep the original text", h1: "Headline", sub: "Line under it",
+    reasonFor: "Reason shown to the partner", sendReject: "Reject", noReason: "Write the reason first", others: "Paused, rejected and archived",
+  },
+  ru: {
+    events: "События (Google Analytics)", users: "Пользователи", noUsers: "В этом браузере пока никто не регистрировался", role: { traveller: "Путешественник", partner: "Партнёр" },
+    rates: "Комиссия", ratesSub: "Базовая ставка 12%. Ставка партнёра важнее ставки категории. Бронь хранит ту ставку, с которой была создана", base: "Базовая", cat: "По категориям", host: "По партнёрам", save: "Сохранить", saved: "Сохранено",
+    cats: "Категории", catsSub: "Добавьте категорию без кода. Она появится в форме партнёра и в каталоге", catName: "Название", base2: "Похожа на", add: "Добавить категорию", remove: "Удалить",
+    home: "Текст главной", homeSub: "Заголовок и строка под ним в первом баннере. Пустые поля оставляют исходный текст", h1: "Заголовок", sub: "Строка под ним",
+    reasonFor: "Причина для партнёра", sendReject: "Отклонить", noReason: "Сначала напишите причину", others: "На паузе, отклонённые и архив",
+  },
+  ky: {
+    events: "Окуялар (Google Analytics)", users: "Колдонуучулар", noUsers: "Бул браузерде азырынча эч ким катталган эмес", role: { traveller: "Саякатчы", partner: "Өнөктөш" },
+    rates: "Комиссия", ratesSub: "Базалык ставка 12%. Өнөктөштүн ставкасы категориянын ставкасынан маанилүү. Бронь түзүлгөн ставканы сактайт", base: "Базалык", cat: "Категория боюнча", host: "Өнөктөш боюнча", save: "Сактоо", saved: "Сакталды",
+    cats: "Категориялар", catsSub: "Кодсуз категория кошуңуз. Ал өнөктөш формасында жана каталогдо көрүнөт", catName: "Аталышы", base2: "Окшош", add: "Категория кошуу", remove: "Өчүрүү",
+    home: "Башкы беттин тексти", homeSub: "Биринчи баннердеги аталыш жана анын астындагы сап. Бош талаалар баштапкы текстти калтырат", h1: "Аталыш", sub: "Астындагы сап",
+    reasonFor: "Өнөктөш үчүн себеп", sendReject: "Четке кагуу", noReason: "Алгач себебин жазыңыз", others: "Тындырылган, четке кагылган жана архив",
+  },
+});

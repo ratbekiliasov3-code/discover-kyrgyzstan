@@ -1,3 +1,4 @@
+import { fb } from "@/lib/fallback";
 import type { Locale } from "@/lib/types";
 
 /** Copy for the travel helper in the corner. With an API key the server model answers; without one, these lines are assembled from the catalog. */
@@ -144,7 +145,7 @@ const ky: HelperDict = {
   form: { h: "Уюштуруучуга өтүнмө", name: "Аты", contact: "Телефон, WhatsApp же email", msg: "Суроо же даталар", send: "Өтүнмө жөнөтүү", sent: "Өтүнмө сакталды. Прототипте ал браузериңизде калат, иштеген версияда уюштуруучуга жөнөтүлөт.", back: "Артка" },
 };
 
-export const HELPER: Record<Locale, HelperDict> = { en, ru, ky };
+export const HELPER: Record<Locale, HelperDict> = fb({ en, ru, ky });
 
 /** Keyword stems per intent. The intent whose matched stems are longest in total wins; ties go to the earlier one. */
 export const INTENTS: [Intent, string[]][] = [

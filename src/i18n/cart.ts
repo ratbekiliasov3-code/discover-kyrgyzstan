@@ -1,5 +1,6 @@
+import { fb } from "@/lib/fallback";
 /** Texts of the cart, order and payment status. */
-export const CART = {
+export const CART = fb({
   en: {
     add: "Add to cart", added: "Added to cart", open: "Open cart", title: "Cart", sub: "Several services, one order. Each host confirms their own part",
     empty: "The cart is empty", emptyP: "Add tours, stays or transfers and send them all at once", toCatalogue: "Open the catalogue", remove: "Remove",
@@ -21,4 +22,4 @@ export const CART = {
     order: "Заказ", orderCode: "Заказ номери", items: ["кызмат", "кызмат", "кызмат"], awaiting: "Төлөм күтүлүүдө", paid: "Төлөндү", payNote: "Төлөм ээси ырастагандан кийин",
     partial: "Кээ бир кызматтар четке кагылды. Калгандарын сактап же төмөндө жокко чыгарыңыз", payments: "Төлөмдөр", noPayments: "Төлөм күткөн эч нерсе жок", markPaid: "Төлөндү деп белгилөө", paidCount: "Төлөндү",
   },
-};
+});

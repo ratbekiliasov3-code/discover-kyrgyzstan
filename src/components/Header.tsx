@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "./Providers";
 import { AccountMenu } from "./AccountMenu";
 import { CART } from "@/i18n/cart";
+import { track } from "@/lib/analytics";
 import { AllI, BizI, CartI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, TripI, UserI } from "./Icons";
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
@@ -63,7 +64,7 @@ export function Header() {
   const { locale, t, saved, user, ready, currency, setCurrency, cart } = useApp();
   const path = usePathname() || "/";
   const router = useRouter();
-  const rest = path.replace(/^\/(en|ru|ky)(?=\/|$)/, "");
+  const rest = path.replace(/^\/(en|ru|ky|ar|zh)(?=\/|$)/, "");
   const [q, setQ] = useState("");
   const [region, setRegion] = useState("all");
 
@@ -72,6 +73,7 @@ export function Header() {
   const switchTo = (l: Locale) => router.push(href(l, rest || ""));
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (q.trim()) track("search", { term: q.trim() });
     router.push(href(locale, `/explore${q.trim() ? "?q=" + encodeURIComponent(q.trim()) : ""}`));
   };
 

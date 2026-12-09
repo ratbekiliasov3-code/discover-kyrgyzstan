@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { Share } from "./Share";
@@ -8,6 +8,7 @@ import { askAi, useAiEnabled } from "@/lib/ai";
 import type { AiPlan } from "@/lib/ai.server";
 import { fill, href, money, plural } from "@/i18n";
 import { buildPlan } from "@/lib/planner";
+import { track } from "@/lib/analytics";
 import { storage } from "@/lib/storage";
 import type { Interest } from "@/lib/types";
 
@@ -40,7 +41,12 @@ export function Planner() {
   };
 
   useEffect(() => setP(storage.get("dk-plan", START)), []);
-  useEffect(() => { storage.set("dk-plan", p); }, [p]);
+  const first = useRef(true);
+  useEffect(() => {
+    storage.set("dk-plan", p);
+    if (first.current) { first.current = false; return; }
+    track("create_plan", { days: p.days, guests: p.guests });
+  }, [p]);
 
   const rules = useMemo(() => buildPlan(p.days, p.tags, p.guests, locale, t), [p, locale, t]);
   const plan = ai ?? rules;

@@ -1,13 +1,17 @@
 import en, { type Dict } from "./en";
 import ru from "./ru";
 import ky from "./ky";
+import ar from "./ar";
+import zh from "./zh";
 import type { Locale } from "@/lib/types";
 
-export const LOCALES: Locale[] = ["en", "ru", "ky"];
+export const LOCALES: Locale[] = ["en", "ru", "ky", "ar", "zh"];
+/** Languages written from right to left. */
+export const RTL: Locale[] = ["ar"];
 export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_NAMES: Record<Locale, string> = { en: "English", ru: "Русский", ky: "Кыргызча" };
+export const LOCALE_NAMES: Record<Locale, string> = { en: "English", ru: "Русский", ky: "Кыргызча", ar: "العربية", zh: "中文" };
 
-const DICTS: Record<Locale, Dict> = { en, ru, ky };
+const DICTS: Record<Locale, Dict> = { en, ru, ky, ar, zh };
 
 export const isLocale = (s: string): s is Locale => (LOCALES as string[]).includes(s);
 export const getDict = (l: Locale): Dict => DICTS[l];

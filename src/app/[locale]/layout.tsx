@@ -5,8 +5,9 @@ import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { Helper } from "@/components/Helper";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Analytics } from "@/components/Analytics";
 import { Footer } from "@/components/Footer";
-import { LOCALES, getDict, isLocale } from "@/i18n";
+import { LOCALES, RTL, getDict, isLocale } from "@/i18n";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -31,12 +32,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isLocale(locale)) notFound();
   const dict = getDict(locale);
   return (
-    <html lang={locale}>
+    <html lang={locale} dir={RTL.includes(locale) ? "rtl" : "ltr"}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Golos+Text:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
       <body>
         <Providers locale={locale} dict={dict}>
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Footer />
           <Helper />
           <SmoothScroll />
+          <Analytics />
         </Providers>
       </body>
     </html>

@@ -1,9 +1,10 @@
 import type { Locale } from "./types";
+import { deep } from "./fallback";
 
 /* Prepared answers shown while no Claude access is configured (presentations). */
 type Topic = { keys: RegExp; answer: Record<Locale, string> };
 
-const TOPICS: Topic[] = [
+const TOPICS: Topic[] = deep<Topic[]>([
   {
     keys: /visa|виза|визу|визы/i,
     answer: {
@@ -28,13 +29,13 @@ const TOPICS: Topic[] = [
       ky: "Соң-Көл болжол менен 3000 м бийиктикте. Сентябрда күндүз салкын, түнкүсүн аяз болот, көп боз үй лагерлери ушул айда жабылат. Жолго чыгаардан мурун кожоюндан тактаңыз.",
     },
   },
-];
+]);
 
-const OTHER: Record<Locale, string> = {
+const OTHER = deep<Record<Locale, string>>({
   en: "This is a demo with prepared answers. Ask about visas, what to pack for the mountains or the weather at Song-Kul.",
   ru: "Это демо с готовыми ответами. Спросите про визу, что взять в горы или погоду на Сон-Куле.",
   ky: "Бул даяр жооптору бар демо. Виза, тоого эмне алуу же Соң-Көлдөгү аба ырайы жөнүндө сураңыз.",
-};
+});
 
 export const demoAnswer = (locale: Locale, question: string) =>
   TOPICS.find((x) => x.keys.test(question))?.answer[locale] ?? OTHER[locale];

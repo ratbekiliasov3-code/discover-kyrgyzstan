@@ -1,11 +1,13 @@
-export type Locale = "en" | "ru" | "ky";
+export type Locale = "en" | "ru" | "ky" | "ar" | "zh";
+/** Languages every text is written in. Arabic and Chinese fall back to English until they are translated. */
+export type Base = "en" | "ru" | "ky";
 export type LStr = Record<Locale, string>;
 export type LList = Record<Locale, string[]>;
 
 export type Category = "tour" | "stay" | "guide" | "transfer" | "exp" | "rent";
 export type RentKind = "car" | "gear";
 export type Region = "issyk-kul" | "naryn" | "jalal-abad" | "chuy";
-export type Unit = "per_person" | "per_night" | "per_day" | "per_car";
+export type Unit = "per_person" | "per_night" | "per_day" | "per_car" | "per_hour" | "per_group";
 export type Verification = "id" | "biz" | "docs";
 export type Interest = "lakes" | "trekking" | "horses" | "nomad" | "food" | "ski";
 
@@ -50,6 +52,23 @@ export interface Listing {
   deposit?: number;
   /** photos uploaded by a partner, the first one is the cover */
   photos?: string[];
+  /** an all-inclusive package built by an agency or operator; multi-day tours with nights included count too */
+  /** category the admin added; cat holds the built-in one it looks like */
+  customCat?: string;
+  catLabel?: LStr;
+  format?: "package";
+  /** smallest and largest group the offer takes */
+  group?: [number, number];
+  /** what the price does not cover */
+  exc?: LList;
+  /** paid options, price in USD per traveller */
+  extras?: { id: string; name: LStr; price: number }[];
+  /** price for children under 12, as a percentage of the adult price */
+  kid?: number;
+  /** a different price in some months, USD in the offer's own unit */
+  seasonPrice?: { months: number[]; price: number }[];
+  /** travellers (or units) the offer can take on one day */
+  spots?: number;
 }
 
 export interface User {
@@ -72,6 +91,12 @@ export interface Booking {
   status: "sent" | "confirmed" | "declined" | "cancelled";
   /** payment, kept apart from the booking status; set once the host confirms */
   pay?: "awaiting" | "paid";
+  /** children under 12 among the travellers */
+  kids?: number;
+  /** paid options chosen, by name */
+  opts?: string[];
+  /** days or nights the booking covers, so the places stay held for all of them */
+  days?: number;
   /** commission rate this booking was made with */
   rate?: number;
   /** bookings sent together from the cart */
@@ -115,6 +140,16 @@ export interface ListingDraft {
   price: number;
   unit: Unit;
   capacity: number;
+  customCat?: string;
+  format?: "package";
+  groupMin?: number;
+  excludes?: string;
+  /** one paid option per line: "Name = 15" */
+  extras?: string;
+  kid?: number;
+  /** one per line: "6,7,8 = 30" (months 1–12 and the price) */
+  seasonal?: string;
+  spots?: number;
   season: number[];
   languages: string[];
   photos: string[]; // prototype: compressed data URLs, the first one is the cover
@@ -125,7 +160,9 @@ export interface PartnerListing extends ListingDraft {
   /** business name shown to travellers once published */
   host?: string;
   id: string;
-  status: "review" | "live" | "draft";
+  status: "review" | "live" | "draft" | "paused" | "rejected" | "archive";
+  /** shown to the partner when the moderator turns the offer down */
+  reason?: string;
   createdAt: string;
 }
 
@@ -137,6 +174,18 @@ export interface CartItem {
   /** nights or days the service takes */
   days: number;
   travellers: number;
+  kids?: number;
+  opts?: string[];
   quantity: number;
   total: number;
+}
+
+/** A message to the traveller; in production it also goes out by email. */
+export interface Note {
+  email: string;
+  kind: "confirmed" | "declined" | "paid";
+  listingId: string;
+  code: string;
+  at: string;
+  read?: boolean;
 }

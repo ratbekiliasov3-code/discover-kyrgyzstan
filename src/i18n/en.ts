@@ -10,7 +10,7 @@ const en = {
   catsPlural: { tour: "Tours", stay: "Stays", guide: "Guides", transfer: "Transfers", exp: "Experiences", rent: "Rental" },
   regions: { all: "All of Kyrgyzstan", "issyk-kul": "Issyk-Kul and Karakol", naryn: "Naryn and Song-Kul", "jalal-abad": "Arslanbob", chuy: "Bishkek" },
   regionShort: { "issyk-kul": "Issyk-Kul", naryn: "Naryn", "jalal-abad": "Jalal-Abad", chuy: "Chuy" },
-  units: { per_person: "per person", per_night: "per night", per_day: "per day", per_car: "per car" },
+  units: { per_person: "per person", per_night: "per night", per_day: "per day", per_car: "per car", per_hour: "per hour", per_group: "per group" },
   ver: { id: "Identity verified", biz: "Business verified", docs: "Documents checked", verified: "Verified" },
   months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   interests: { lakes: "Lakes", trekking: "Trekking", horses: "Horses", nomad: "Nomad culture", food: "Food", ski: "Skiing" },

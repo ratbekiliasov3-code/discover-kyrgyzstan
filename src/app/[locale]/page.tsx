@@ -7,6 +7,7 @@ import { ArrowI } from "@/components/Icons";
 import { ROUTES, routeTotal } from "@/lib/routes";
 import { Tools } from "@/components/Tools";
 import { HomeMotion } from "@/components/Motion";
+import { HomeText } from "@/components/HomeText";
 import { PLACES } from "@/lib/places";
 import { PHOTOS } from "@/lib/photos";
 import { getListings } from "@/lib/api";
@@ -33,7 +34,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <Rail className="bn" label={t.home.h1} auto={3000}>
           <article className="bn-i bn-valley" role="listitem">
             {PHOTOS["ala-kul"] && <img className="bn-photo" src={PHOTOS["ala-kul"]} alt="" />}
-            <div className="bn-t"><h1>{t.home.h1}</h1><p>{t.home.sub}</p>
+            <div className="bn-t"><h1><HomeText id="h1">{t.home.h1}</HomeText></h1><p><HomeText id="sub">{t.home.sub}</HomeText></p>
               <Link className="btn" href={href(locale, "/explore")}>{fill(t.home.seeAll, { n: all.length })}</Link></div>
           </article>
           <article className="bn-i bn-plan" role="listitem">

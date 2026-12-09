@@ -1,5 +1,6 @@
+import { fb } from "@/lib/fallback";
 /** Texts of the support page. Answers match the ones the corner chat gives. */
-export const SUPPORT = {
+export const SUPPORT = fb({
   en: {
     title: "Support", sub: "Write to us about a booking, payment or your account",
     topic: "Topic", topics: ["Booking", "Payment", "Account", "Other"], name: "Name", contact: "Email or phone", msg: "Message", send: "Send message",
@@ -36,4 +37,4 @@ export const SUPPORT = {
       ["Брондорум кайда?", "«Менин сапарларым» бөлүмүндө. Брондогон почтаңыз менен кириңиз."],
     ],
   },
-};
+});

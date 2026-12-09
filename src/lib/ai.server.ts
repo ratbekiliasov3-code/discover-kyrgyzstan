@@ -9,7 +9,7 @@ import { getDict } from "@/i18n";
 import type { Locale } from "./types";
 
 const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
-const LANG: Record<Locale, string> = { en: "English", ru: "Russian", ky: "Kyrgyz" };
+const LANG: Record<Locale, string> = { en: "English", ru: "Russian", ky: "Kyrgyz", ar: "Arabic", zh: "Simplified Chinese" };
 
 export const aiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY) || process.env.AI_ENABLED === "1";
 

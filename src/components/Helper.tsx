@@ -11,7 +11,7 @@ import { askAi, useAiEnabled } from "@/lib/ai";
 import { HELPER, INTENTS, INTEREST_WORDS, PLACE_WORDS, type Intent } from "@/i18n/helper";
 import { KGS_PER_USD, fill, href, money } from "@/i18n";
 import { storage } from "@/lib/storage";
-import type { Listing } from "@/lib/types";
+import type { Listing, Locale } from "@/lib/types";
 
 type Go = { label: string; to?: string; form?: boolean };
 type Block = { p: string } | { ul: string[] };
@@ -62,7 +62,7 @@ function months(season: number[], names: string[], allYear: string) {
 }
 
 /** Model text → paragraphs and lists; [[listing-id]] and [[form]] tokens → buttons. */
-function parse(text: string, locale: "en" | "ru" | "ky", toListing: (l: Listing) => Go, form: Go): Pick<Msg, "body" | "go"> {
+function parse(text: string, locale: Locale, toListing: (l: Listing) => Go, form: Go): Pick<Msg, "body" | "go"> {
   const go: Go[] = [];
   const named = text.replace(/\[\[([a-z0-9-]+)\]\]/g, (_, id: string) => {
     if (id === "form") { if (!go.includes(form)) go.push(form); return ""; }

@@ -11,7 +11,7 @@ const ky: Dict = {
   catsPlural: { tour: "Турлар", stay: "Жайгашуу", guide: "Гиддер", transfer: "Трансферлер", exp: "Таасирлер", rent: "Ижара" },
   regions: { all: "Бүт Кыргызстан", "issyk-kul": "Ысык-Көл жана Каракол", naryn: "Нарын жана Соң-Көл", "jalal-abad": "Арсланбап", chuy: "Бишкек" },
   regionShort: { "issyk-kul": "Ысык-Көл", naryn: "Нарын", "jalal-abad": "Жалал-Абад", chuy: "Чүй" },
-  units: { per_person: "бир кишиге", per_night: "бир түнгө", per_day: "бир күнгө", per_car: "бир унаага" },
+  units: { per_person: "бир кишиге", per_night: "бир түнгө", per_day: "бир күнгө", per_car: "бир унаага", per_hour: "бир саатка", per_group: "бир топко" },
   ver: { id: "Инсандыгы текшерилген", biz: "Бизнеси текшерилген", docs: "Документтери текшерилген", verified: "Текшерилген" },
   months: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
   interests: { lakes: "Көлдөр", trekking: "Треккинг", horses: "Жылкылар", nomad: "Көчмөн маданияты", food: "Улуттук ашкана", ski: "Лыжа" },

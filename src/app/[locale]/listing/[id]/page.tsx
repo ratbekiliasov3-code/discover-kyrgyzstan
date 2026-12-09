@@ -1,3 +1,6 @@
+import { OFFER } from "@/i18n/offer";
+import { isPackage } from "@/lib/availability";
+import { lowestPrice } from "@/lib/pricing";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -35,6 +38,7 @@ export default async function ListingPage({ params }: { params: Params }) {
   if (!l || !isLocale(lc)) notFound();
   const locale: Locale = lc;
   const t = getDict(locale);
+  const o = OFFER[locale];
   const scores: [string, number][] = [[t.listing.quality, l.rating], [t.listing.value, Math.max(4.4, l.rating - 0.2)], [t.listing.service, Math.min(5, l.rating + 0.05)]];
 
   return (
@@ -55,6 +59,7 @@ export default async function ListingPage({ params }: { params: Params }) {
           <dl className="quick">
             {l.days && <div><dt>{t.trips.duration}</dt><dd>{l.days} {plural(locale, l.days, t.pl.day)}</dd></div>}
             <div><dt>{t.listing.season}</dt><dd>{seasonText(l, t.months, t.common.allYear)}</dd></div>
+            {l.group && <div><dt>{o.group}</dt><dd>{fill(o.groupOf, { a: l.group[0], b: l.group[1] })}</dd></div>}
             <div><dt>{t.listing.languages}</dt><dd>{l.lang}</dd></div>
             <div><dt>{t.trips.place}</dt><dd>{l.place[locale]}</dd></div>
           </dl>
@@ -62,7 +67,10 @@ export default async function ListingPage({ params }: { params: Params }) {
             {l.v.map((k) => <span key={k} className="vchip"><CheckBadge style={{ color: "#c98f00" }} />{t.ver[k]}</span>)}
           </div>
           <p style={{ fontSize: 18, margin: "0 0 26px" }}>{l.desc[locale]}</p>
+          {isPackage(l) && <p className="pk-b">{o.pack}</p>}
           <section><h2>{t.listing.included}</h2><ul className="inc">{l.inc[locale].map((i) => <li key={i}>{i}</li>)}</ul></section>
+          {!!l.exc?.[locale]?.length && <section><h2>{o.notIncluded}</h2><ul className="inc exc">{l.exc[locale].map((i) => <li key={i}>{i}</li>)}</ul></section>}
+          {!!l.extras?.length && <section><h2>{o.extras}</h2><ul className="inc">{l.extras.map((x) => <li key={x.id}>{x.name[locale]} · <Money usd={x.price} /> {o.extraPer}</li>)}</ul></section>}
           {l.itin && (
             <section><h2>{t.listing.dayByDay}</h2>
               <ol className="itin days">{l.itin[locale].map((d, i) => <li key={i}><b>{fill(t.listing.day, { n: i + 1 })}</b><span>{d}</span></li>)}</ol></section>
@@ -89,7 +97,7 @@ export default async function ListingPage({ params }: { params: Params }) {
         <BookingBox l={l} />
       </div>
       <div className="buybar">
-        <span><b><Money usd={l.price} /></b> <span className="mute">{t.units[l.unit]}</span></span>
+        <span><b><Money usd={lowestPrice(l)} /></b> <span className="mute">{t.units[l.unit]}</span></span>
         <a className="btn" href="#book">{t.trips.book}</a>
       </div>
     </div>

@@ -8,8 +8,9 @@ import { Modal } from "./Modal";
 import { AllI, BizI, CloseI, HeartI, HelpI, OutI, TripI, UserI } from "./Icons";
 import { ACC } from "@/i18n/acc";
 import { SUPPORT } from "@/i18n/support";
-import { getBookings, getListing, updateProfile } from "@/lib/api";
-import type { Booking } from "@/lib/types";
+import { NOTE } from "@/i18n/note";
+import { getBookings, getListing, getNotes, readNotes, updateProfile } from "@/lib/api";
+import type { Booking, Note } from "@/lib/types";
 import { href } from "@/i18n";
 
 /** A round letter in the header that opens the account panel. */
@@ -20,6 +21,8 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const [trips, setTrips] = useState<Booking[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
+  useEffect(() => { if (user) setNotes(getNotes(user.email)); }, [user, path, open]);
   const [edit, setEdit] = useState<{ name: string; phone: string } | null>(null);
   const close = useCallback(() => setEdit(null), []);
 
@@ -46,6 +49,8 @@ export function AccountMenu() {
 
   if (!user) return null;
   const a = ACC[locale];
+  const nt = NOTE[locale];
+  const unread = notes.filter((n) => !n.read).length;
   const name = user.business || user.name;
   const partner = user.role === "partner";
   const next = trips[0];
@@ -63,7 +68,7 @@ export function AccountMenu() {
 
   return (
     <div className="acc" ref={ref}>
-      <button type="button" className="acc-b" aria-expanded={open} aria-label={name} onClick={() => setOpen(!open)}>{name[0]?.toUpperCase()}</button>
+      <button type="button" className="acc-b" aria-expanded={open} aria-label={name} onClick={() => setOpen(!open)}>{name[0]?.toUpperCase()}{unread > 0 && <i className="acc-dot" aria-label={`${nt.title}: ${unread}`} />}</button>
       {open && createPortal(
         <div className="acc-scrim" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
         <div className="acc-p" role="dialog" aria-modal="true" aria-label={name}>
@@ -76,6 +81,14 @@ export function AccountMenu() {
             <Link className="acc-next" href={href(locale, "/bookings")} onClick={() => setOpen(false)}><small>{a.next} · {day}</small><b>{nextTitle}</b></Link>
           ) : (
             <Link className="acc-next" href={href(locale, "/explore")} onClick={() => setOpen(false)}><small>{a.none}</small><b>{a.find}</b></Link>
+          )}
+          {notes.length > 0 && (
+            <div className="acc-g acc-n">
+              <p className="acc-nh"><b>{nt.title}</b>{unread > 0 && <button type="button" onClick={() => { readNotes(user.email); setNotes(getNotes(user.email)); }}>{nt.read}</button>}</p>
+              {notes.slice(0, 4).map((n) => (
+                <p key={n.code + n.kind} className={n.read ? "" : "unread"}>{nt[n.kind].replace("{name}", getListing(n.listingId)?.title[locale] ?? "")}<small>{nt.mail} · {new Date(n.at).toLocaleDateString(locale === "ru" ? "ru-RU" : "en-GB")}</small></p>
+              ))}
+            </div>
           )}
           <div className="acc-g">
             {partner && item("/partner", <AllI />, t.nav.dashboard)}

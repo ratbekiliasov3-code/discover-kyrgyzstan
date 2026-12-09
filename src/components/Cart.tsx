@@ -31,7 +31,7 @@ export function Cart() {
   const send = async () => {
     setBusy(true);
     const order = "ORD-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    for (const i of cart) await createBooking({ listingId: i.listingId, date: i.date, travellers: i.travellers, quantity: i.quantity, total: i.total, order }, user?.email, user?.name);
+    for (const i of cart) await createBooking({ listingId: i.listingId, date: i.date, travellers: i.travellers, kids: i.kids, opts: i.opts, days: i.days, quantity: i.quantity, total: i.total, order }, user?.email, user?.name);
     clearCart();
     setBusy(false);
     setDone(order);

@@ -42,7 +42,7 @@ export function RouteBooking({ slug }: { slug: string }) {
   const reserve = async () => {
     setBusy(true);
     const trip = { id: Date.now().toString(36), slug };
-    for (const s of steps) await createBooking({ listingId: s.id, date: addDays(date, s.day - 1), travellers: g, quantity: s.quantity, total: s.total, trip }, user?.email, user?.name);
+    for (const s of steps) await createBooking({ listingId: s.id, date: addDays(date, s.day - 1), travellers: g, days: s.nights ?? s.l.days ?? 1, quantity: s.quantity, total: s.total, trip }, user?.email, user?.name);
     setBusy(false);
     setDone(true);
   };

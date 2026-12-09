@@ -1,4 +1,5 @@
 import type { LStr, LList, Region } from "./types";
+import { deep } from "./fallback";
 
 /** Destination pages. `offers` are the listing ids shown on the page and counted on the home tile. */
 export interface Place {
@@ -12,7 +13,7 @@ export interface Place {
   offers: string[];
 }
 
-export const PLACES: Place[] = [
+export const PLACES: Place[] = deep<Place[]>([
   {
     slug: "issyk-kul", region: "issyk-kul",
     name: { en: "Issyk-Kul", ru: "Иссык-Куль", ky: "Ысык-Көл" },
@@ -112,6 +113,6 @@ export const PLACES: Place[] = [
     todo: { en: ["Walk in the walnut forest", "Hike to the waterfalls", "Stay with a village family"], ru: ["Погулять по ореховому лесу", "Дойти до водопадов", "Пожить в сельской семье"], ky: ["Жаңгак токоюнда сейилдөө", "Шаркыратмаларга жөө баруу", "Айылдагы үй-бүлөдө жашоо"] },
     offers: ["arslanbob-walnut"],
   },
-];
+]);
 
 export const getPlace = (slug: string) => PLACES.find((p) => p.slug === slug);

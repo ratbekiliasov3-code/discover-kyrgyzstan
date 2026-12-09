@@ -5,10 +5,14 @@
  * To connect the backend set NEXT_PUBLIC_API_URL; each function below has the
  * request it is expected to make (see docs/API.md).
  */
-import { COMMISSION_RATE } from "./finance";
+import { parseExtras, parseSeasonal } from "./pricing";
+import { placesLeft } from "./availability";
+import { getCustomCats, rateFor } from "./admin";
+import { track } from "./analytics";
+import { deep } from "./fallback";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
-import type { Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
+import type { Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -44,14 +48,22 @@ function toListing(p: PartnerListing): Listing {
   const both = (en: string, ru: string) => ({ en: en || ru, ru: ru || en, ky: ru || en });
   const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   const same = (x: string[]) => ({ en: x, ru: x, ky: x });
-  return {
+  return deep<Listing>({
     id: p.id, cat: p.cat, region: p.region, price: p.price, unit: p.unit, rating: 0, reviews: 0, v: [],
     title: both(p.titleEn, p.titleRu), place: both(p.place, p.place), desc: both(p.descEn, p.descRu),
     host: p.host || "—", lang: p.languages.join(", "), tags: [], season: p.season, sc: { k: "lake", s: 1 },
-    inc: same(lines(p.includes)), itin: p.cat === "tour" && lines(p.itinerary).length ? same(lines(p.itinerary)) : undefined,
+    inc: same(lines(p.includes)), itin: (p.cat === "tour" || p.format === "package") && lines(p.itinerary).length ? same(lines(p.itinerary)) : undefined,
     photos: p.photos.filter((x) => x.startsWith("data:")),
+    ...(p.customCat && getCustomCats().some((c) => c.id === p.customCat) && { customCat: p.customCat, catLabel: getCustomCats().find((c) => c.id === p.customCat)!.name }),
+    ...(p.format && { format: p.format }),
+    group: [p.groupMin || 1, p.capacity],
+    ...(lines(p.excludes ?? "").length && { exc: same(lines(p.excludes ?? "")) }),
+    ...(parseExtras(p.extras).length && { extras: parseExtras(p.extras) }),
+    ...(p.kid && { kid: p.kid }),
+    ...(parseSeasonal(p.seasonal).length && { seasonPrice: parseSeasonal(p.seasonal) }),
+    ...(p.spots && { spots: p.spots }),
     ...(p.cat === "rent" && { kind: p.kind ?? "car", deposit: p.deposit }),
-  };
+  });
 }
 
 /* ---------- auth ---------- */
@@ -93,6 +105,9 @@ export interface BookingRequest {
   trip?: { id: string; slug: string };
   group?: string;
   order?: string;
+  days?: number;
+  kids?: number;
+  opts?: string[];
 }
 
 // POST /bookings -> {code}
@@ -100,7 +115,8 @@ export async function createBooking(req: BookingRequest, email = "", name = ""):
   if (API) return http<{ code: string }>("/bookings", { method: "POST", body: JSON.stringify(req) });
   await wait(400);
   const code = "DK-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-  storage.set("dk-bookings", [{ ...req, code, email, name, status: "sent", rate: COMMISSION_RATE }, ...storage.get<Booking[]>("dk-bookings", [])]);
+  track("booking_request", { listing: req.listingId, value: req.total });
+  storage.set("dk-bookings", [{ ...req, code, email, name, status: "sent", rate: rateFor(getListing(req.listingId)) }, ...storage.get<Booking[]>("dk-bookings", [])]);
   return { code };
 }
 
@@ -195,13 +211,38 @@ export async function getRequests(): Promise<{ bookings: Booking[]; messages: Me
 // POST /partner/bookings/:code {status}
 export async function answerBooking(code: string, status: "confirmed" | "declined"): Promise<void> {
   if (API) { await http(`/partner/bookings/${code}`, { method: "POST", body: JSON.stringify({ status }) }); return; }
+  if (status === "confirmed") {
+    // Places are held only at confirmation, so check them again here: no overbooking.
+    const b = storage.get<Booking[]>("dk-bookings", []).find((x) => x.code === code);
+    const l = b && getListing(b.listingId);
+    const left = b && l ? placesLeft(l, b.date, b.days ?? l.days ?? 1) : null;
+    if (b && left !== null && b.travellers > left) throw new Error("full");
+  }
+  const hit = storage.get<Booking[]>("dk-bookings", []).find((b) => b.code === code && b.status === "sent");
   storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code && b.status === "sent" ? { ...b, status, ...(status === "confirmed" ? { pay: "awaiting" as const } : {}) } : b)));
+  if (hit) { notify(hit, status); if (status === "confirmed") track("booking_confirmed", { listing: hit.listingId, value: hit.total }); }
+}
+
+/** Leave a message for the traveller. */
+function notify(b: Booking, kind: Note["kind"]) {
+  if (!b.email) return;
+  storage.set("dk-notes", [{ email: b.email, kind, listingId: b.listingId, code: b.code, at: new Date().toISOString() }, ...storage.get<Note[]>("dk-notes", [])].slice(0, 50));
+}
+
+// GET /notifications
+export function getNotes(email: string): Note[] {
+  return storage.get<Note[]>("dk-notes", []).filter((n) => n.email === email);
+}
+export function readNotes(email: string) {
+  storage.set("dk-notes", storage.get<Note[]>("dk-notes", []).map((n) => (n.email === email ? { ...n, read: true } : n)));
 }
 
 // POST /admin/bookings/:code/paid. Until online payment exists the admin confirms it by hand.
 export async function markPaid(code: string): Promise<void> {
   if (API) { await http(`/admin/bookings/${code}/paid`, { method: "POST" }); return; }
+  const hit = storage.get<Booking[]>("dk-bookings", []).find((b) => b.code === code && b.status === "confirmed" && b.pay !== "paid");
   storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code && b.status === "confirmed" ? { ...b, pay: "paid" as const } : b)));
+  if (hit) { notify(hit, "paid"); track("payment_paid", { listing: hit.listingId, value: hit.total }); }
 }
 
 // POST /partner/messages {listingId, email, text}
@@ -211,9 +252,9 @@ export async function replyMessage(listingId: string, email: string, text: strin
 }
 
 // POST /partner/listings/:id/status. In production only a moderator may publish.
-export async function setPartnerStatus(id: string, status: PartnerListing["status"], host: string): Promise<void> {
-  if (API) { await http(`/partner/listings/${id}/status`, { method: "POST", body: JSON.stringify({ status }) }); return; }
-  storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).map((l) => (l.id === id ? { ...l, status, host } : l)));
+export async function setPartnerStatus(id: string, status: PartnerListing["status"], host: string, reason?: string): Promise<void> {
+  if (API) { await http(`/partner/listings/${id}/status`, { method: "POST", body: JSON.stringify({ status, reason }) }); return; }
+  storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).map((l) => (l.id === id ? { ...l, status, host, reason: status === "rejected" ? reason : undefined } : l)));
 }
 
 /* ---------- availability ---------- */

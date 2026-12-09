@@ -4,6 +4,9 @@ import { useApp } from "./Providers";
 import { CheckBadge, Heart } from "./Icons";
 import { href, listingPath, money, plural } from "@/i18n";
 import { gallery } from "@/lib/photos";
+import { isPackage } from "@/lib/availability";
+import { lowestPrice } from "@/lib/pricing";
+import { OFFER } from "@/i18n/offer";
 import { CardPhotos } from "./ListingPhotos";
 import type { Listing } from "@/lib/types";
 
@@ -37,13 +40,13 @@ export function ListingCard({ l }: { l: Listing }) {
       {l.v.length >= 2 && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
       <HeartButton id={l.id} label={l.title[locale]} />
       <div className="cb">
-        <p className="meta">{t.cats[l.cat]} · {l.place[locale]}</p>
+        <p className="meta">{l.catLabel?.[locale] ?? t.cats[l.cat]} · {l.place[locale]}{isPackage(l) && <> · <span className="pk">{OFFER[locale].pack}</span></>}</p>
         <h3><Link href={url}>{l.title[locale]}</Link></h3>
         <p className="rt">
           {l.reviews ? <Stars l={l} /> : <span className="mute">{t.extra.fresh}</span>}
           {l.days && l.days > 1 ? ` · ${l.days} ${plural(locale, l.days, t.pl.day)}` : ""}
         </p>
-        <p className="pr"><b>{money(l.price, locale)}</b> <span className="mute">{t.units[l.unit]}</span></p>
+        <p className="pr"><b>{money(lowestPrice(l), locale)}</b> <span className="mute">{t.units[l.unit]}</span></p>
       </div>
     </article>
   );

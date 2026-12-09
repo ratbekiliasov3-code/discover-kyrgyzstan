@@ -1,10 +1,11 @@
 import type { LStr } from "./types";
+import { deep } from "./fallback";
 
 /** DRAFT texts that describe how the product is meant to work. A lawyer must check them before launch. */
 export const LEGAL_DOCS = ["terms", "privacy", "refunds"] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
-export const LEGAL: Record<LegalDoc, { title: LStr; parts: { h: LStr; p: LStr }[] }> = {
+export const LEGAL = deep<Record<LegalDoc, { title: LStr; parts: { h: LStr; p: LStr }[] }>>({
   terms: {
     title: { en: "Terms of use", ru: "Условия использования", ky: "Колдонуу шарттары" },
     parts: [
@@ -40,4 +41,4 @@ export const LEGAL: Record<LegalDoc, { title: LStr; parts: { h: LStr; p: LStr }[
         p: { en: "You pay nothing. Money already paid is returned in full.", ru: "Вы ничего не платите. Уже оплаченное возвращается полностью.", ky: "Эч нерсе төлөбөйсүз. Төлөнгөн акча толук кайтарылат." } },
     ],
   },
-};
+});

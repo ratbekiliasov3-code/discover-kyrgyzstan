@@ -6,6 +6,7 @@ import { DEMO_PARTNER } from "./AuthForm";
 import { Modal } from "./Modal";
 import { Requests } from "./Requests";
 import { Finance } from "./Finance";
+import { PUB } from "@/i18n/pub";
 import { Availability } from "./Availability";
 import { Gallery } from "./Gallery";
 import { href, money, formatDate } from "@/i18n";
@@ -31,8 +32,8 @@ export function PartnerDashboard() {
   const [viewing, setViewing] = useState<PartnerListing | null>(null);
   const closeView = useCallback(() => setViewing(null), []);
   const pics = (m: PartnerListing) => m.photos.filter((x) => x.startsWith("data:"));
-  const publish = async (m: PartnerListing) => {
-    await setPartnerStatus(m.id, m.status === "live" ? "review" : "live", user!.business || user!.name);
+  const setStatus = async (m: PartnerListing, status: PartnerListing["status"]) => {
+    await setPartnerStatus(m.id, status, user!.business || user!.name);
     setMine(await getPartnerListings());
   };
   const closeRemove = useCallback(() => setRemoving(null), []);
@@ -66,7 +67,7 @@ export function PartnerDashboard() {
   const max = Math.max(...MONTHLY.map((m) => m[1]));
   const fmtDate = (s: string) => formatDate(s, locale, "short");
   const own = [getListing("song-kul-nomads")!, getListing("shyrdak-workshop")!];
-  const statusLabel = { live: p.live, review: p.review, draft: p.draft };
+  const statusLabel = PUB[locale].status;
 
   return (
     <div className="wrap band" style={{ paddingTop: 28 }}>
@@ -114,6 +115,7 @@ export function PartnerDashboard() {
               <div className="myl" key={m.id}>
                 <div><b>{locale !== "en" && m.titleRu ? m.titleRu : m.titleEn}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[m.cat]} · {money(m.price, locale)} {t.units[m.unit]}</span></div>
                 <span className={`st ${m.status === "review" ? "rv-s" : m.status === "live" ? "ok" : "dr"}`}>{statusLabel[m.status]}</span>
+                {m.status === "rejected" && m.reason && <p className="warn" role="status" style={{ gridColumn: "1/-1", margin: 0 }}>{PUB[locale].reasonIs}: {m.reason}</p>}
                 <div className="myl-act">
                   {pics(m).length > 0 && (
                     <button className="myl-ph" onClick={() => setViewing(m)} aria-label={t.extra.photos}>
@@ -121,9 +123,11 @@ export function PartnerDashboard() {
                       <img src={pics(m)[0]} alt="" /><span>{pics(m).length}</span>
                     </button>
                   )}
-                  {m.status !== "draft" && (
-                    <button className={m.status === "live" ? "btn ghost sm" : "btn sm"} onClick={() => publish(m)}>{m.status === "live" ? t.extra.unpublish : t.extra.publish}</button>
+                  {(m.status === "live" || m.status === "paused") && (
+                    <button className="btn ghost sm" onClick={() => setStatus(m, m.status === "live" ? "paused" : "live")}>{m.status === "live" ? PUB[locale].pause : PUB[locale].resume}</button>
                   )}
+                  {m.status !== "archive" && m.status !== "review" && <button className="btn ghost sm" onClick={() => setStatus(m, "archive")}>{PUB[locale].archive}</button>}
+                  {m.status === "archive" && <button className="btn ghost sm" onClick={() => setStatus(m, "draft")}>{PUB[locale].restore}</button>}
                   {m.status === "live" && <Link className="btn ghost sm" href={href(locale, `/offer?id=${m.id}`)}>{t.extra.open}</Link>}
                   <Link className="btn ghost sm" href={href(locale, `/partner/new?edit=${m.id}`)}>{t.trips.edit}</Link>
                   <button className="btn ghost sm" onClick={() => setRemoving(m)}>{t.trips.remove}</button>

@@ -1,3 +1,4 @@
+import { fb } from "@/lib/fallback";
 // Investor page copy, kept apart from the main dictionaries so travellers never load it.
 import type { Locale } from "@/lib/types";
 
@@ -170,4 +171,4 @@ const ky = {
   scenLead: "Брондордун көлөмү бардык сценарийде бирдей. Орточо чек жана комиссия гана өзгөрөт.", pbNone: "5 жылда акталбайт", pbMonths: "{m} ай", scenNote: "Сценарий: {s}", required: "Милдеттүү талаа", errEmail: "Туура email жазыңыз", close: "Жабуу",
 } satisfies InvDict;
 
-export const INV: Record<Locale, InvDict> = { en, ru, ky };
+export const INV: Record<Locale, InvDict> = fb({ en, ru, ky });

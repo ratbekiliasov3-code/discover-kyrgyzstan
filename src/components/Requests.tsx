@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { formatDate, money, plural } from "@/i18n";
 import { CART } from "@/i18n/cart";
+import { OFFER } from "@/i18n/offer";
 import { answerBooking, getListing, getRequests, replyMessage } from "@/lib/api";
 import type { Booking, Message } from "@/lib/types";
 
@@ -20,7 +21,12 @@ export function Requests() {
   const threads = new Map<string, Message[]>();
   messages.forEach((m) => { const k = `${m.listingId}|${m.email}`; threads.set(k, [...(threads.get(k) ?? []), m]); });
 
-  const answer = async (code: string, status: "confirmed" | "declined") => { await answerBooking(code, status); load(); };
+  const [full, setFull] = useState(false);
+  const answer = async (code: string, status: "confirmed" | "declined") => {
+    setFull(false);
+    try { await answerBooking(code, status); } catch { setFull(true); }
+    load();
+  };
   const reply = async (e: React.FormEvent, key: string) => {
     e.preventDefault();
     const text = drafts[key]?.trim();
@@ -35,6 +41,7 @@ export function Requests() {
     <div className="panel reqs">
       <h3>{x.requests}</h3>
       {!bookings.length && !threads.size && <p className="mute">{x.noRequests}</p>}
+      {full && <p className="warn" role="alert">{OFFER[locale].full}</p>}
       {bookings.map((b) => (
         <div className="req" key={b.code}>
           <div>

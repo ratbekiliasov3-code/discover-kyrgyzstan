@@ -7,13 +7,15 @@ import { CatIcon, CheckBadge, Upload } from "./Icons";
 import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money } from "@/i18n";
 import { createPartnerListing, getPartnerListings, updatePartnerListing } from "@/lib/api";
+import { OFFER } from "@/i18n/offer";
+import { getCustomCats, type CustomCat } from "@/lib/admin";
 import { shrinkImage } from "@/lib/image";
 import { askAi, useAiEnabled } from "@/lib/ai";
 import type { Category, ListingDraft, Region, Unit } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp", "rent"];
 const REGS: Region[] = ["issyk-kul", "naryn", "jalal-abad", "chuy"];
-const UNITS: Unit[] = ["per_person", "per_night", "per_day", "per_car"];
+const UNITS: Unit[] = ["per_person", "per_night", "per_day", "per_car", "per_hour", "per_group"];
 const LANGS = ["EN", "RU", "KG", "DE", "FR", "ZH", "AR", "UZ"];
 const DEFAULT_UNIT: Record<Category, Unit> = { tour: "per_person", stay: "per_night", guide: "per_day", transfer: "per_car", exp: "per_person", rent: "per_day" };
 /** Typical commission per category (business model: 5–20%). */
@@ -44,13 +46,15 @@ export function ListingForm() {
   const router = useRouter();
   const editId = useSearchParams().get("edit");
   const [editing, setEditing] = useState<string | null>(null);
+  const [customs, setCustoms] = useState<CustomCat[]>([]);
+  useEffect(() => setCustoms(getCustomCats()), []);
 
   useEffect(() => {
     if (!editId) { setEditing(null); return; }
     getPartnerListings().then((all) => {
       const found = all.find((x) => x.id === editId);
       if (!found) return;
-      const { id, status: _s, createdAt: _c, ...draft } = found;
+      const { id, status: _s, createdAt: _c, reason: _r, host: _h, ...draft } = found;
       setD(draft);
       // Offers saved earlier kept only the file name.
       setPhotos(draft.photos.map((x, i) => (x.startsWith("data:") ? { name: `${i + 1}.jpg`, url: x } : { name: x, url: "" })));
@@ -216,7 +220,10 @@ export function ListingForm() {
             <fieldset className="fs"><legend className="in"><span>{f.category}</span></legend>
               <div className="catpick">
                 {CATS.map((c) => (
-                  <label key={c}><input type="radio" name="cat" checked={d.cat === c} onChange={() => setD((p) => ({ ...p, cat: c, unit: DEFAULT_UNIT[c] }))} /><CatIcon cat={c} />{t.cats[c]}</label>
+                  <label key={c}><input type="radio" name="cat" checked={d.cat === c && !d.customCat} onChange={() => setD((p) => ({ ...p, cat: c, customCat: undefined, unit: DEFAULT_UNIT[c] }))} /><CatIcon cat={c} />{t.cats[c]}</label>
+                ))}
+                {customs.map((c) => (
+                  <label key={c.id}><input type="radio" name="cat" checked={d.customCat === c.id} onChange={() => setD((p) => ({ ...p, cat: c.base, customCat: c.id, unit: DEFAULT_UNIT[c.base] }))} /><CatIcon cat={c.base} />{c.name[locale]}</label>
                 ))}
               </div>
             </fieldset>
@@ -252,7 +259,7 @@ export function ListingForm() {
             {area("descEn", f.descEn, f.descHint)}
             {area("descRu", f.descRu, f.descHint, true)}
             {area("includes", f.includes, f.includesHint)}
-            {d.cat === "tour" && area("itinerary", f.itinerary, f.itineraryHint, true)}
+            {(d.cat === "tour" || d.format === "package") && area("itinerary", f.itinerary, f.itineraryHint, true)}
           </>}
 
           {step === 2 && <>
@@ -266,6 +273,27 @@ export function ListingForm() {
             <p className="calc">{fill(f.commission, { c: `${Math.round(rate * 100)}%`, sum: money(sample, locale), p: money(sample * (1 - rate), locale) })}</p>
             <label className="in" style={{ maxWidth: 260 }}><span>{f.capacity}</span>
               <input type="number" min={1} max={50} value={d.capacity} onChange={(e) => set("capacity", Math.max(1, +e.target.value || 1))} /></label>
+            <details className="more-f" open={!!(d.format || d.kid || d.spots || d.groupMin || d.extras || d.seasonal)}>
+              <summary>{OFFER[locale].form.more}</summary>
+              <div className="row2">
+                <label className="in"><span>{OFFER[locale].form.format}</span>
+                  <select value={d.format ?? ""} onChange={(e) => set("format", e.target.value ? "package" : undefined)}>
+                    <option value="">{OFFER[locale].form.single}</option><option value="package">{OFFER[locale].form.pack}</option>
+                  </select></label>
+                <label className="in"><span>{OFFER[locale].form.groupMin}</span>
+                  <input type="number" min={1} max={d.capacity} value={d.groupMin || ""} onChange={(e) => set("groupMin", Math.max(1, +e.target.value || 1))} /></label>
+              </div>
+              {d.format === "package" && <p className="note">{OFFER[locale].form.packHint}</p>}
+              <div className="row2">
+                <label className="in"><span>{OFFER[locale].form.kid}</span>
+                  <input type="number" min={10} max={100} value={d.kid || ""} onChange={(e) => set("kid", +e.target.value ? Math.min(100, Math.max(10, +e.target.value)) : undefined)} /></label>
+                <label className="in"><span>{OFFER[locale].form.spots}</span>
+                  <input type="number" min={1} value={d.spots || ""} onChange={(e) => set("spots", +e.target.value ? Math.max(1, +e.target.value) : undefined)} /></label>
+              </div>
+              <label className="in"><span>{OFFER[locale].form.excludes}</span><textarea value={d.excludes ?? ""} onChange={(e) => set("excludes", e.target.value)} /></label>
+              <label className="in"><span>{OFFER[locale].form.extras}</span><textarea value={d.extras ?? ""} placeholder={OFFER[locale].form.extrasPh} onChange={(e) => set("extras", e.target.value)} /></label>
+              <label className="in"><span>{OFFER[locale].form.seasonal}</span><textarea value={d.seasonal ?? ""} placeholder={OFFER[locale].form.seasonalPh} onChange={(e) => set("seasonal", e.target.value)} /></label>
+            </details>
             <fieldset className="fs in" data-err={!!showErr("season")}><legend><span style={{ fontWeight: 600 }}>{f.season}</span></legend>
               <div className="months">
                 {t.months.map((m, i) => (

@@ -1,4 +1,5 @@
 import type { Listing, LStr } from "./types";
+import { deep } from "./fallback";
 import { KY } from "./data-ky";
 
 /**
@@ -323,7 +324,33 @@ const SOURCE: Source[] = [
   },
 ];
 
-export const LISTINGS: Listing[] = SOURCE.map((x) => {
+const L3 = (en: string, ru: string, ky: string) => ({ en, ru, ky });
+/** Group size, prices by season, child prices, paid options and places per day. */
+const ENRICH: Record<string, Partial<Listing>> = deep({
+  "song-kul-nomads": {
+    group: [2, 10], kid: 60, spots: 16, seasonPrice: [{ months: [6, 7], price: 270 }],
+    exc: { en: ["Flights and visas", "Travel insurance", "Alcohol", "Tips"], ru: ["Авиабилеты и визы", "Страховка", "Алкоголь", "Чаевые"], ky: ["Авиабилеттер жана визалар", "Камсыздандыруу", "Алкоголь", "Чайпул"] },
+    extras: [{ id: "horse", name: L3("Extra horse ride, 2 hours", "Дополнительная конная прогулка, 2 часа", "Кошумча атчан жүрүү, 2 саат"), price: 20 }, { id: "felt", name: L3("Felt-making workshop", "Мастер-класс по валянию войлока", "Кийиз жасоо сабагы"), price: 12 }],
+  },
+  "ala-kul-trek": {
+    group: [2, 8], spots: 12, seasonPrice: [{ months: [7, 8], price: 340 }],
+    exc: { en: ["Personal gear", "Travel insurance", "Alcohol"], ru: ["Личное снаряжение", "Страховка", "Алкоголь"], ky: ["Жеке жабдуу", "Камсыздандыруу", "Алкоголь"] },
+    extras: [{ id: "porter", name: L3("Porter for your bag", "Носильщик для рюкзака", "Рюкзакка ташуучу"), price: 45 }],
+  },
+  "arslanbob-walnut": {
+    group: [2, 8], kid: 70, spots: 14, seasonPrice: [{ months: [8, 9], price: 200 }],
+    exc: { en: ["Travel insurance", "Personal expenses"], ru: ["Страховка", "Личные расходы"], ky: ["Камсыздандыруу", "Жеке чыгымдар"] },
+  },
+  "chunkurchak-bridge": { group: [1, 12], kid: 50, spots: 24, extras: [{ id: "photo", name: L3("Photo session at the bridge", "Фотосессия на мосту", "Көпүрөдө фотосессия"), price: 10 }] },
+  "ala-archa-day": { group: [1, 12], kid: 50, spots: 24 },
+  "tamga-yurt-camp": { spots: 24, kid: 50, seasonPrice: [{ months: [6, 7], price: 55 }] },
+  "jeti-oguz-horse": { group: [1, 8], kid: 50, spots: 10, extras: [{ id: "photo", name: L3("Photo session on horseback", "Фотосессия верхом", "Атта фотосессия"), price: 10 }] },
+  "shyrdak-workshop": { group: [1, 10], kid: 50, spots: 12 },
+  "skazka-sunset": { kid: 50, spots: 20 },
+  "family-dinner": { group: [1, 8], kid: 50, spots: 12 },
+});
+
+export const LISTINGS: Listing[] = deep(SOURCE.map((x) => {
   const k = KY[x.id];
   return {
     ...x,
@@ -332,15 +359,16 @@ export const LISTINGS: Listing[] = SOURCE.map((x) => {
     desc: { ...x.desc, ky: k.desc },
     inc: { ...x.inc, ky: k.inc },
     itin: x.itin && { ...x.itin, ky: k.itin ?? x.itin.ru },
+    ...ENRICH[x.id],
   };
-});
+}));
 
-export const SAMPLE_REVIEWS: { name: LStr; text: LStr }[] = [
+export const SAMPLE_REVIEWS: { name: LStr; text: LStr }[] = deep([
   { name: { en: "Laura, Germany", ru: "Лаура, Германия", ky: "Лаура, Германия" }, text: { en: "Everything matched the listing. The host met us on time and the food was excellent.", ru: "Всё совпало с описанием. Хозяин встретил вовремя, еда была отличной.", ky: "Баары сүрөттөмөгө туура келди. Кожоюн убагында тосуп алды, тамак эң сонун болду." } },
   { name: { en: "Kenji, Japan", ru: "Кэндзи, Япония", ky: "Кэндзи, Япония" }, text: { en: "Well organised and honest about the weather. Would book this host again.", ru: "Хорошая организация и честно предупредили о погоде. Забронирую снова.", ky: "Жакшы уюштурулган, аба ырайы тууралуу чынын айтышты. Дагы брондойм." } },
   { name: { en: "Amira, UAE", ru: "Амира, ОАЭ", ky: "Амира, БАЭ" }, text: { en: "Clean, safe and friendly. Paying by card through the platform was easy.", ru: "Чисто, безопасно и дружелюбно. Оплатить картой через платформу было просто.", ky: "Таза, коопсуз жана достук маанай. Платформа аркылуу карта менен төлөө оңой болду." } },
   { name: { en: "Tom, UK", ru: "Том, Великобритания", ky: "Том, Улуу Британия" }, text: { en: "Great value. The guide spoke good English and knew every family on the way.", ru: "Отличное соотношение цены и качества. Гид хорошо говорит по-английски и знает всех по пути.", ky: "Баасына татыктуу. Гид англисче жакшы сүйлөйт жана жолдогу ар бир үй-бүлөнү тааныйт." } },
-];
+]);
 
 export const tr = (s: LStr, locale: keyof LStr) => s[locale];
 

@@ -1,5 +1,6 @@
+import { fb } from "@/lib/fallback";
 /** Texts of the finance blocks and the export. */
-export const FIN = {
+export const FIN = fb({
   en: {
     title: "Finance", sub: "Confirmed bookings and what you receive after the platform commission", gross: "Confirmed sales", fee: "Commission", mine: "Yours", open: "Awaiting payment", paidOut: "Received",
     cols: ["Date", "Service", "Total", "Commission", "To you", "Payment"], empty: "Confirmed bookings will appear here", feeNote: "Commission is saved with each booking and does not change later",
@@ -24,4 +25,4 @@ export const FIN = {
     csv: ["Код", "Заказ", "Күнү", "Кызмат", "Категория", "Саякатчы", "Email", "Адам", "Сумма", "Ставка", "Комиссия", "Өнөктөшкө", "Бронь", "Төлөм"],
     status: { sent: "Күтүүдө", confirmed: "Ырасталды", declined: "Четке кагылды", cancelled: "Жокко чыгарылды" }, pay: { awaiting: "Төлөм күтүлүүдө", paid: "Төлөндү", none: "" },
   },
-};
+});

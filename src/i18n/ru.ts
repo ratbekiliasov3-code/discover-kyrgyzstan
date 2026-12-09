@@ -11,7 +11,7 @@ const ru: Dict = {
   catsPlural: { tour: "Туры", stay: "Жильё", guide: "Гиды", transfer: "Трансферы", exp: "Впечатления", rent: "Прокат" },
   regions: { all: "Весь Кыргызстан", "issyk-kul": "Иссык-Куль и Каракол", naryn: "Нарын и Сон-Куль", "jalal-abad": "Арсланбоб", chuy: "Бишкек" },
   regionShort: { "issyk-kul": "Иссык-Куль", naryn: "Нарын", "jalal-abad": "Джалал-Абад", chuy: "Чуй" },
-  units: { per_person: "за человека", per_night: "за ночь", per_day: "за день", per_car: "за машину" },
+  units: { per_person: "за человека", per_night: "за ночь", per_day: "за день", per_car: "за машину", per_hour: "за час", per_group: "за группу" },
   ver: { id: "Личность проверена", biz: "Бизнес проверен", docs: "Документы проверены", verified: "Проверено" },
   months: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
   interests: { lakes: "Озёра", trekking: "Треккинг", horses: "Лошади", nomad: "Кочевая культура", food: "Кухня", ski: "Лыжи" },
