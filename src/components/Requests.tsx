@@ -8,14 +8,14 @@ import { answerBooking, getListing, getRequests, replyMessage } from "@/lib/api"
 import type { Booking, Message } from "@/lib/types";
 
 /** Booking requests and questions from travellers. */
-export function Requests() {
+export function Requests({ onCount }: { onCount?: (n: number) => void }) {
   const { locale, t } = useApp();
   const x = t.extra;
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
-  const load = useCallback(() => getRequests().then((r) => { setBookings(r.bookings); setMessages(r.messages); }), []);
+  const load = useCallback(() => getRequests().then((r) => { setBookings(r.bookings); setMessages(r.messages); onCount?.(r.bookings.filter((b) => b.status === "sent").length); }), [onCount]);
   useEffect(() => { load(); }, [load]);
 
   const threads = new Map<string, Message[]>();
