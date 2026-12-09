@@ -13,7 +13,8 @@ import { deep } from "./fallback";
 import { LISTINGS } from "./data";
 import { storage } from "./storage";
 import { hasSupabase, supabase } from "./supabase";
-import type { CartItem, Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
+import { daysLeft, refundPercent } from "./refund";
+import type { CartItem, CancelRule, Note, Booking, Listing, ListingDraft, Message, PartnerListing, Review, User } from "./types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -65,13 +66,18 @@ export function loadPublished(): Promise<Listing[]> {
   return inflight;
 }
 
-function toListing(p: PartnerListing): Listing {
+export function toListing(p: PartnerListing): Listing {
+  // translations the admin wrote for ky, ar, zh; a missing one falls back (ky to the Russian text, ar and zh to English)
+  const tr = (k: "title" | "desc", base: { en: string; ru: string; ky: string }) => ({
+    ...base, ...(p.tr?.ky?.[k] && { ky: p.tr.ky[k] }), ...(p.tr?.ar?.[k] && { ar: p.tr.ar[k] }), ...(p.tr?.zh?.[k] && { zh: p.tr.zh[k] }),
+  });
   const both = (en: string, ru: string) => ({ en: en || ru, ru: ru || en, ky: ru || en });
   const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   const same = (x: string[]) => ({ en: x, ru: x, ky: x });
   return deep<Listing>({
     id: p.id, cat: p.cat, region: p.region, price: p.price, unit: p.unit, rating: 0, reviews: 0, v: [],
-    title: both(p.titleEn, p.titleRu), place: both(p.place, p.place), desc: both(p.descEn, p.descRu),
+    title: tr("title", both(p.titleEn, p.titleRu)), place: both(p.place, p.place), desc: tr("desc", both(p.descEn, p.descRu)),
+    ...(p.cancel && { cancel: p.cancel }), ...(p.difficulty && { difficulty: p.difficulty }), ...(p.roomType && { roomType: p.roomType }), ...(p.rooms && { rooms: p.rooms }),
     host: p.host || "—", lang: p.languages.join(", "), tags: [], season: p.season, sc: { k: "lake", s: 1 },
     inc: same(lines(p.includes)), itin: (p.cat === "tour" || p.format === "package") && lines(p.itinerary).length ? same(lines(p.itinerary)) : undefined,
     photos: p.photos.filter(isPic),
@@ -89,10 +95,11 @@ function toListing(p: PartnerListing): Listing {
 
 /* ---------- auth ---------- */
 
-type Profile = { name: string | null; email: string | null; role: string; business: string | null; phone: string | null };
+type Profile = { name: string | null; email: string | null; role: string; business: string | null; phone: string | null; verified?: boolean | null };
 const fromProfile = (p: Profile, email: string): User => ({
   name: p.name || email.split("@")[0], email: p.email || email, role: p.role === "partner" ? "partner" : "traveller",
   ...(p.role === "admin" || p.role === "moderator" ? { staff: true } : {}),
+  ...(p.verified ? { verified: true } : {}),
   ...(p.business && { business: p.business }), ...(p.phone && { phone: p.phone }),
 });
 
@@ -102,7 +109,7 @@ export async function currentUser(): Promise<User | null> {
   if (!sb) return null;
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
-  const { data } = await sb.from("profiles").select("name,email,role,business,phone").eq("id", session.user.id).maybeSingle();
+  const { data } = await sb.from("profiles").select("name,email,role,business,phone,verified").eq("id", session.user.id).maybeSingle();
   const m = session.user.user_metadata ?? {};
   return fromProfile(data ?? { name: m.name ?? null, email: session.user.email ?? null, role: "traveller", business: null, phone: null }, session.user.email ?? "");
 }
@@ -209,13 +216,15 @@ type BRow = {
   code: string; listing_id: string; date: string; days: number; travellers: number; quantity: number; kids: number | null; opts: string[] | null;
   total: number | string; rate: number | string | null; status: Booking["status"]; pay: Booking["pay"] | null; order_id: string | null;
   trip: Booking["trip"] | null; name: string | null; email: string | null;
+  refund?: number | string | null; refund_status?: "due" | "done" | null; snapshot?: { cancel?: CancelRule } | null;
 };
-const BCOLS = "code,listing_id,date,days,travellers,quantity,kids,opts,total,rate,status,pay,order_id,trip,name,email";
+const BCOLS = "code,listing_id,date,days,travellers,quantity,kids,opts,total,rate,status,pay,order_id,trip,name,email,refund,refund_status,snapshot";
 const toBooking = (r: BRow): Booking => ({
   code: r.code, listingId: r.listing_id, date: r.date, travellers: r.travellers, quantity: r.quantity, total: Number(r.total),
   email: r.email ?? "", status: r.status, days: r.days,
   ...(r.pay && { pay: r.pay }), ...(r.kids != null && { kids: r.kids }), ...(r.opts?.length && { opts: r.opts }),
   ...(r.rate != null && { rate: Number(r.rate) }), ...(r.order_id && { order: r.order_id }), ...(r.trip && { trip: r.trip }), ...(r.name && { name: r.name }),
+  ...(r.refund != null && { refund: Number(r.refund) }), ...(r.refund_status && { refundStatus: r.refund_status }), ...(r.snapshot?.cancel && { cancelRule: r.snapshot.cancel }),
 });
 
 /** True when the call failed because nobody is signed in: send the person to the sign-in page. */
@@ -269,7 +278,18 @@ export async function cancelBooking(code: string): Promise<void> {
   const sb = supabase();
   if (sb) { const { error } = await sb.rpc("cancel_booking", { p_code: code }); if (error) throw new Error("cancel"); return; }
   if (API) { await http(`/bookings/${code}/cancel`, { method: "POST" }); return; }
-  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code ? { ...b, status: "cancelled" } : b)));
+  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => {
+    if (b.code !== code) return b;
+    const amount = b.pay === "paid" ? Math.round((b.total * refundPercent(b.cancelRule, daysLeft(b.date))) / 100) : 0;
+    return { ...b, status: "cancelled" as const, ...(amount > 0 && { refund: amount, refundStatus: "due" as const }) };
+  }));
+}
+
+/** Staff: the money for a cancelled paid booking has been sent back. */
+export async function markRefunded(code: string): Promise<void> {
+  const sb = supabase();
+  if (sb) { const { error } = await sb.rpc("mark_refunded", { p_code: code }); if (error) throw new Error("not-allowed"); return; }
+  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code ? { ...b, refundStatus: "done" as const } : b)));
 }
 
 /* ---------- reviews and messages ---------- */
@@ -330,9 +350,9 @@ export async function sendMessage(listingId: string, text: string, email = ""): 
 
 /* ---------- partner offers ---------- */
 
-type Row = { id: string; status: PartnerListing["status"]; reason: string | null; host: string | null; data: Omit<ListingDraft, "docs">; created_at: string };
+export type Row = { id: string; status: PartnerListing["status"]; reason: string | null; host: string | null; data: Omit<ListingDraft, "docs">; created_at: string };
 const COLS = "id,status,reason,host,data,created_at";
-const toPartner = (r: Row, docs: ListingDraft["docs"] = {}): PartnerListing => ({
+export const toPartner = (r: Row, docs: ListingDraft["docs"] = {}): PartnerListing => ({
   ...r.data, docs, id: r.id, status: r.status, reason: r.reason ?? undefined, host: r.host ?? undefined, createdAt: r.created_at,
 });
 
@@ -354,6 +374,35 @@ async function uploadPhotos(sb: NonNullable<ReturnType<typeof supabase>>, uid: s
     return sb.storage.from("listing-photos").getPublicUrl(path).data.publicUrl;
   }));
   return out.filter(Boolean);
+}
+
+const storagePath = (url: string, bucket: string) => { const i = url.indexOf(`/${bucket}/`); return i < 0 ? "" : decodeURIComponent(url.slice(i + bucket.length + 2).split("?")[0]); };
+
+/** Delete photo files that no offer uses any more. */
+async function dropPhotos(sb: NonNullable<ReturnType<typeof supabase>>, urls: string[]) {
+  const paths = urls.map((u) => storagePath(u, "listing-photos")).filter(Boolean);
+  if (paths.length) await sb.storage.from("listing-photos").remove(paths);
+}
+
+type DocFiles = Partial<Record<keyof ListingDraft["docs"], File>>;
+/** Put new document files in the private bucket; the offer keeps the path. Old values (file names) stay as they are. */
+async function uploadDocs(sb: NonNullable<ReturnType<typeof supabase>>, uid: string, docs: ListingDraft["docs"], files: DocFiles): Promise<ListingDraft["docs"]> {
+  const out = { ...docs };
+  for (const [k, file] of Object.entries(files) as [keyof ListingDraft["docs"], File][]) {
+    if (!file || !out[k]) continue;
+    const path = `${uid}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}-${file.name.replace(/[^\w.-]+/g, "_")}`;
+    const { error } = await sb.storage.from("partner-docs").upload(path, file, { contentType: file.type });
+    if (error) throw new Error("upload");
+    out[k] = path;
+  }
+  return out;
+}
+/** A link to open a private document, for its owner and for staff. */
+export async function docUrl(path: string): Promise<string | null> {
+  const sb = supabase();
+  if (!sb || !path.includes("/")) return null;
+  const { data } = await sb.storage.from("partner-docs").createSignedUrl(path, 300);
+  return data?.signedUrl ?? null;
 }
 
 async function sessionUid(sb: NonNullable<ReturnType<typeof supabase>>): Promise<string> {
@@ -384,12 +433,13 @@ export async function getAllListings(): Promise<PartnerListing[]> {
 }
 
 // POST /partner/listings (multipart in production: fields + photos + documents)
-export async function createPartnerListing(draft: ListingDraft, status: PartnerListing["status"]): Promise<PartnerListing> {
+export async function createPartnerListing(draft: ListingDraft, status: PartnerListing["status"], files: DocFiles = {}): Promise<PartnerListing> {
   const sb = supabase();
   if (sb) {
     const uid = await sessionUid(sb);
-    const { docs, ...rest } = draft;
+    const { docs: draftDocs, ...rest } = draft;
     const photos = await uploadPhotos(sb, uid, draft.photos);
+    const docs = await uploadDocs(sb, uid, draftDocs, files);
     const { data, error } = await sb.from("listings").insert({ data: { ...rest, photos }, status }).select(COLS).single();
     if (error) throw new Error("save");
     if (Object.keys(docs).length) await sb.from("listing_docs").upsert({ listing_id: data.id, docs });
@@ -403,15 +453,20 @@ export async function createPartnerListing(draft: ListingDraft, status: PartnerL
 }
 
 // PUT /partner/listings/:id
-export async function updatePartnerListing(id: string, draft: ListingDraft, status: PartnerListing["status"]): Promise<void> {
+export async function updatePartnerListing(id: string, draft: ListingDraft, status: PartnerListing["status"], files: DocFiles = {}): Promise<void> {
   const sb = supabase();
   if (sb) {
     const uid = await sessionUid(sb);
-    const { docs, ...rest } = draft;
+    const { docs: draftDocs, ...rest } = draft;
+    const before = (await sb.from("listings").select("data").eq("id", id).maybeSingle()).data?.data as { photos?: string[] } | undefined;
     const photos = await uploadPhotos(sb, uid, draft.photos);
-    const { error } = await sb.from("listings").update({ data: { ...rest, photos }, status }).eq("id", id);
+    const docs = await uploadDocs(sb, uid, draftDocs, files);
+    // keep what the moderator added (translations) when the partner saves again
+    const old = (await sb.from("listings").select("data").eq("id", id).maybeSingle()).data?.data as { tr?: ListingDraft["tr"] } | undefined;
+    const { error } = await sb.from("listings").update({ data: { ...rest, photos, ...(old?.tr && { tr: old.tr }) }, status }).eq("id", id);
     if (error) throw new Error("save");
     await sb.from("listing_docs").upsert({ listing_id: id, docs });
+    await dropPhotos(sb, (before?.photos ?? []).filter((u) => !photos.includes(u)));
     return;
   }
   if (API) { await http(`/partner/listings/${id}`, { method: "PUT", body: JSON.stringify({ ...draft, status }) }); return; }
@@ -422,7 +477,12 @@ export async function updatePartnerListing(id: string, draft: ListingDraft, stat
 // DELETE /partner/listings/:id
 export async function deletePartnerListing(id: string): Promise<void> {
   const sb = supabase();
-  if (sb) { await sb.from("listings").delete().eq("id", id); return; }
+  if (sb) {
+    const before = (await sb.from("listings").select("data").eq("id", id).maybeSingle()).data?.data as { photos?: string[] } | undefined;
+    await sb.from("listings").delete().eq("id", id);
+    await dropPhotos(sb, before?.photos ?? []);
+    return;
+  }
   if (API) { await http(`/partner/listings/${id}`, { method: "DELETE" }); return; }
   storage.set("dk-partner-listings", storage.get<PartnerListing[]>("dk-partner-listings", []).filter((l) => l.id !== id));
 }
@@ -677,4 +737,29 @@ export async function adminCreateListing(draft: ListingDraft, host: string, part
     const r = await sb.rpc("transfer_listing", { p_id: id, p_email: partnerEmail.trim() });
     if (r.error) throw new Error("transfer");
   }
+}
+
+/** Actions in the system: who did what. Staff only. */
+export interface LogRow { at: string; who: string; action: string; target: string; detail: string }
+export async function loadAudit(): Promise<LogRow[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data } = await sb.from("audit_log").select("at,who,action,target,detail").order("at", { ascending: false }).limit(100);
+  return (data ?? []).map((r) => ({ at: r.at, who: r.who ?? "—", action: r.action, target: r.target ?? "", detail: r.detail ?? "" }));
+}
+
+/** Staff: write the ky, ar or zh text of an offer. */
+export async function setTranslation(id: string, lang: "ky" | "ar" | "zh", title: string, desc: string): Promise<void> {
+  const sb = supabase();
+  if (!sb) return;
+  const { error } = await sb.rpc("set_translation", { p_id: id, p_lang: lang, p_title: title, p_desc: desc });
+  if (error) throw new Error("not-allowed");
+}
+
+/** Real reviews of some offers: for the partner's rating. */
+export async function getReviewsFor(ids: string[]): Promise<Review[]> {
+  const sb = supabase();
+  if (!sb || !ids.length) return storage.get<Review[]>("dk-reviews", []).filter((r) => ids.includes(r.listingId) && !r.hidden);
+  const { data } = await sb.from("reviews").select("code,listing_id,name,rating,text,created_at").in("listing_id", ids).eq("hidden", false);
+  return (data ?? []).map((r) => ({ code: r.code, listingId: r.listing_id, name: r.name ?? "—", rating: r.rating, text: r.text, createdAt: r.created_at }));
 }

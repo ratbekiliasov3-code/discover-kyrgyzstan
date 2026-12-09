@@ -8,6 +8,8 @@ import { SUPPORT } from "@/i18n/support";
 import { CART } from "@/i18n/cart";
 import { FIN } from "@/i18n/fin";
 import { ADM } from "@/i18n/adm";
+import { FIN2 } from "@/i18n/final";
+import { isPackage } from "@/lib/availability";
 import { PUB } from "@/i18n/pub";
 import { COMMISSION_RATE } from "@/lib/finance";
 import { EVENTS, eventCounts } from "@/lib/analytics";
@@ -16,7 +18,7 @@ import { getListings, type Ask } from "@/lib/api";
 import { Requests } from "./Requests";
 import { hasSupabase } from "@/lib/supabase";
 import { split, sums } from "@/lib/finance";
-import { getAllListings, getListing, isPic, getRequests, loadAllReviews, loadSupport, loadUsers, markPaid, setPartnerStatus, setReviewHidden, setVerified, type AdminUser } from "@/lib/api";
+import { getAllListings, getListing, isPic, getRequests, loadAllReviews, loadSupport, loadUsers, markPaid, markRefunded, setPartnerStatus, docUrl, loadAudit, setTranslation, type LogRow, setReviewHidden, setVerified, type AdminUser } from "@/lib/api";
 import { deep } from "@/lib/fallback";
 import type { Booking, Category, Locale, LStr, PartnerListing, Review } from "@/lib/types";
 
@@ -56,12 +58,23 @@ function AdminPanel() {
   const st = sums(all);
   const byCat = Object.entries(st.sold.reduce<Record<string, number>>((m, b) => { const c = getListing(b.listingId)?.cat ?? "tour"; m[c] = (m[c] ?? 0) + b.total; return m; }, {})).sort((a, b) => b[1] - a[1]);
   const topCat = byCat[0]?.[1] || 1;
-  const download = () => {
+  const download = (kind: "csv" | "xls" = "csv") => {
     const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
     const rows = all.map((b) => {
       const l = getListing(b.listingId), x = split(b);
       return [b.code, b.order ?? b.trip?.id ?? "", b.date, l?.title[locale] ?? b.listingId, l ? t.cats[l.cat] : "", b.name ?? "", b.email, b.travellers, b.total, `${Math.round((b.rate ?? 0.12) * 100)}%`, x.fee, x.partner, f.status[b.status], b.status === "confirmed" ? f.pay[b.pay === "paid" ? "paid" : "awaiting"] : ""];
     });
+    if (kind === "xls") {
+      // an HTML table with an .xls name opens in Excel, with Cyrillic and numbers intact
+      const esc = (v: string | number) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const html = `<html><head><meta charset="utf-8"></head><body><table border="1">${[f.csv, ...rows].map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8" }));
+      a.download = `discover-kyrgyzstan-bookings-${new Date().toISOString().slice(0, 10)}.xls`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      return;
+    }
     // the BOM lets Excel read Cyrillic; the semicolon is its list separator in ru and ky settings
     const text = "\ufeff" + [f.csv, ...rows].map((r) => r.map(q).join(";")).join("\r\n");
     const a = document.createElement("a");
@@ -71,6 +84,9 @@ function AdminPanel() {
     URL.revokeObjectURL(a.href);
   };
   const unpaid = bookings.filter((b) => b.pay !== "paid");
+  const f2 = FIN2[locale];
+  const pk = (b: Booking) => { const l = getListing(b.listingId); return !!l && isPackage(l); };
+  const refunds = all.filter((b) => b.status === "cancelled" && b.refund);
 
   const a = ADM[locale], pb = PUB[locale];
   const [reasons, setReasons] = useState<Record<string, string>>({});
@@ -95,12 +111,18 @@ function AdminPanel() {
   const title = (m: PartnerListing) => (locale !== "en" && m.titleRu) || m.titleEn;
   const waiting = list?.filter((m) => m.status === "review") ?? [];
   const live = list?.filter((m) => m.status === "live") ?? [];
-  const [tab, setTab] = useState<"overview" | "review" | "pay" | "rates" | "catalog" | "people">("overview");
-  useEffect(() => { loadPay(); }, [tab]);
+  const [tab, setTab] = useState<"overview" | "review" | "pay" | "rates" | "catalog" | "people" | "system">("overview");
+  const [log, setLog] = useState<LogRow[]>([]);
+  const [tr, setTr] = useState({ id: "", lang: "ky" as "ky" | "ar" | "zh", title: "", desc: "" });
+  const pickTr = (id: string, lang: "ky" | "ar" | "zh") => {
+    const m = (list ?? []).find((x) => x.id === id);
+    setTr({ id, lang, title: m?.tr?.[lang]?.title ?? "", desc: m?.tr?.[lang]?.desc ?? "" });
+  };
+  useEffect(() => { loadPay(); if (tab === "system") loadAudit().then(setLog); }, [tab]);
   const [find, setFind] = useState("");
   const TABS: [typeof tab, string, number][] = [
     ["overview", a.tabs.overview, 0], ["review", a.tabs.review, waiting.length], ["pay", a.tabs.pay, unpaid.length],
-    ["rates", a.tabs.rates, 0], ["catalog", a.tabs.catalog, 0], ["people", a.tabs.people, users.length + asks.length],
+    ["rates", a.tabs.rates, 0], ["catalog", a.tabs.catalog, 0], ["people", a.tabs.people, users.length + asks.length], ["system", f2.journal, 0],
   ];
   const shownHosts = hosts.filter((h) => h.toLowerCase().includes(find.trim().toLowerCase()));
 
@@ -130,6 +152,12 @@ function AdminPanel() {
                 <div className="kpi"><span>{f.income}</span><b>{money(st.fee, locale)}</b><span>{f.incomeSub}: {money(st.feePaid, locale)}</span></div>
                 <div className="kpi"><span>{f.lost}</span><b>{all.filter((b) => b.status === "declined" || b.status === "cancelled").length}</b></div>
               </div>
+              <div className="kpis">
+                <div className="kpi"><span>{f2.kTravellers}</span><b>{users.filter((u) => u.role === "traveller").length}</b></div>
+                <div className="kpi"><span>{f2.kPartners}</span><b>{users.filter((u) => u.role === "partner").length}</b><span>{a.verified}: {users.filter((u) => u.verified).length}</span></div>
+                <div className="kpi"><span>{f2.kOffers}</span><b>{live.length}</b></div>
+                <div className="kpi"><span>{f2.kSingle} / {f2.kPackages}</span><b>{all.filter((b) => !pk(b)).length} / {all.filter(pk).length}</b></div>
+              </div>
               <div className="adm-two">
                 <div className="panel catbars"><h3>{f.byCat}</h3>
                   {!byCat.length && <p className="mute">—</p>}
@@ -141,7 +169,7 @@ function AdminPanel() {
                   {EVENTS.map((e) => <div key={e}><span>{e}</span><span className="trk"><i style={{ width: `${((events[e] ?? 0) / Math.max(1, ...Object.values(events))) * 100}%` }} /></span><b>{events[e] ?? 0}</b></div>)}
                 </div>
               </div>
-              <p><button className="btn ghost sm" onClick={download} disabled={!all.length}>{f.export}</button> <span className="mute">{f.exportNote}</span></p>
+              <p><button className="btn ghost sm" onClick={() => download("csv")} disabled={!all.length}>{f.export}</button> <button className="btn ghost sm" onClick={() => download("xls")} disabled={!all.length}>{f2.excel}</button> <span className="mute">{f.exportNote}</span></p>
             </section>
           )}
 
@@ -164,7 +192,9 @@ function AdminPanel() {
                     </div>
                     {photos.length > 0 && <Gallery photos={photos} alt={title(m)} />}
                     <p>{(locale !== "en" && m.descRu) || m.descEn}</p>
-                    <p><b>{x.docs}:</b> {docs.length ? docs.join(", ") : x.noDocs}</p>
+                    <p><b>{x.docs}:</b> {docs.length ? docs.map((d) => d.includes("/")
+                      ? <button key={d} type="button" className="btn ghost sm" style={{ marginInlineStart: 6 }} onClick={async () => { const u = await docUrl(d); if (u) window.open(u, "_blank", "noopener"); }}>{f2.openDoc}: {d.split("/").pop()?.replace(/^[a-z0-9]+-[a-z0-9]{4}-/, "")}</button>
+                      : <span key={d} className="mute"> {d}</span>) : x.noDocs}</p>
                     <div className="adm-checks">
                       {x.checks.map((c, i) => (
                         <label className="tick" key={c}>
@@ -219,6 +249,16 @@ function AdminPanel() {
                 ))}
               </div>
               {bookings.length > unpaid.length && <p className="mute">{c.paidCount}: {bookings.length - unpaid.length}</p>}
+              <h2>{f2.refundsH}: {refunds.filter((b) => b.refundStatus === "due").length}</h2>
+              <div className="panel adm-list">
+                {!refunds.length && <p className="mute">—</p>}
+                {refunds.map((b) => (
+                  <div className="req" key={b.code}>
+                    <div><b>{getListing(b.listingId)?.title[locale]}</b><span className="mute">{b.name || b.email || "—"} · {b.code} · {money(b.refund ?? 0, locale)} · {b.refundStatus === "done" ? f2.refundDone : f2.refundDue}</span></div>
+                    {b.refundStatus === "due" && <button className="btn ghost sm" onClick={async () => { try { await markRefunded(b.code); } catch { flash(a.noRights); } loadPay(); }}>{f2.markRefunded}</button>}
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 
@@ -291,6 +331,35 @@ function AdminPanel() {
                 ))}
               </div>
               <p className="adm-save"><button className="btn" onClick={() => save(setHomeTexts(Object.fromEntries(Object.entries(home).filter(([, v]) => v?.trim()))))}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
+            </section>
+          )}
+
+          {tab === "system" && (
+            <section className="adm-sec">
+              <h2>{f2.translations}</h2>
+              <p className="mute">{f2.translationsSub}</p>
+              <div className="panel">
+                <div className="row2">
+                  <label className="in"><span>{f2.pick}</span>
+                    <select value={tr.id} onChange={(e) => pickTr(e.target.value, tr.lang)}>
+                      <option value="">—</option>
+                      {live.map((m) => <option key={m.id} value={m.id}>{title(m)}</option>)}</select></label>
+                  <label className="in"><span>{f2.lang}</span>
+                    <select value={tr.lang} onChange={(e) => pickTr(tr.id, e.target.value as "ky" | "ar" | "zh")}>
+                      <option value="ky">Кыргызча</option><option value="ar">العربية</option><option value="zh">中文</option></select></label>
+                </div>
+                {tr.id && <>
+                  <label className="in"><span>{f2.title}</span><input dir={tr.lang === "ar" ? "rtl" : "ltr"} value={tr.title} onChange={(e) => setTr({ ...tr, title: e.target.value })} /></label>
+                  <label className="in"><span>{f2.desc}</span><textarea dir={tr.lang === "ar" ? "rtl" : "ltr"} value={tr.desc} onChange={(e) => setTr({ ...tr, desc: e.target.value })} /></label>
+                  <p className="adm-save"><button className="btn" onClick={async () => { try { await setTranslation(tr.id, tr.lang, tr.title.trim(), tr.desc.trim()); flash(a.saved); load(); } catch { flash(a.noRights); } }}>{a.save}</button>{savedMsg && <span role="status" className="mute">{savedMsg}</span>}</p>
+                </>}
+              </div>
+              <h2>{f2.journal}</h2>
+              <p className="mute">{f2.journalSub}</p>
+              <div className="panel adm-list">
+                {!log.length && <p className="mute">{f2.noJournal}</p>}
+                {log.map((r, i) => <div className="req" key={i}><div><b>{r.action} · {r.target}</b><span className="mute">{r.at.slice(0, 16).replace("T", " ")} · {r.who}{r.detail ? ` · ${r.detail}` : ""}</span></div></div>)}
+              </div>
             </section>
           )}
 

@@ -47,8 +47,8 @@ export const money = (n: number, locale: Locale) => {
   return currency === "KGS" ? `${num}\u00a0${locale === "ru" || locale === "ky" ? "сом" : "KGS"}` : "$" + num;
 };
 
-/** Partner offers have no prebuilt page, so they use a query address. */
-export const listingPath = (id: string) => (id.startsWith("p-") ? `/offer?id=${id}` : `/listing/${id}`);
+/** Partner offers are drawn on request at /offer/<id>. */
+export const listingPath = (id: string) => (id.startsWith("p-") ? `/offer/${id}` : `/listing/${id}`);
 
 /** Build a locale-prefixed path. */
 export const href = (locale: Locale, path = "") => `/${locale}${path.startsWith("/") || path === "" ? path : "/" + path}`;

@@ -24,7 +24,16 @@ export interface SceneOpts {
   hz?: number;
 }
 
+export type CancelRule = "flexible" | "moderate" | "strict";
+export type Difficulty = "easy" | "moderate" | "hard";
+
 export interface Listing {
+  /** how much money comes back when a paid booking is cancelled */
+  cancel?: CancelRule;
+  difficulty?: Difficulty;
+  /** hotels: kind of room and how many there are */
+  roomType?: string;
+  rooms?: number;
   id: string;
   cat: Category;
   title: LStr;
@@ -77,6 +86,8 @@ export interface User {
   role: "traveller" | "partner";
   /** admin or moderator account (only known with Supabase) */
   staff?: boolean;
+  /** a moderator has checked this partner */
+  verified?: boolean;
   business?: string;
   phone?: string;
 }
@@ -107,6 +118,11 @@ export interface Booking {
   trip?: { id: string; slug: string };
   /** traveller name, shown to the host */
   name?: string;
+  /** after a paid booking is cancelled: money to give back and whether it was sent */
+  refund?: number;
+  refundStatus?: "due" | "done";
+  /** cancellation rule the offer had when this was booked */
+  cancelRule?: CancelRule;
 }
 
 export interface Review {
@@ -130,6 +146,12 @@ export interface Message {
 }
 
 export interface ListingDraft {
+  cancel?: CancelRule;
+  difficulty?: Difficulty;
+  roomType?: string;
+  rooms?: number;
+  /** translations the admin added */
+  tr?: Partial<Record<"ky" | "ar" | "zh", { title: string; desc: string }>>;
   kind?: RentKind;
   deposit?: number;
   cat: Category;

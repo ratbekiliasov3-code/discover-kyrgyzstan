@@ -9,11 +9,12 @@ import { fill, href, money } from "@/i18n";
 import { adminCreateListing, createPartnerListing, getPartnerListings, isPic, updatePartnerListing } from "@/lib/api";
 import { hasSupabase } from "@/lib/supabase";
 import { ADM } from "@/i18n/adm";
+import { FIN2 } from "@/i18n/final";
 import { OFFER } from "@/i18n/offer";
 import { getCustomCats, loadSettings, type CustomCat } from "@/lib/admin";
 import { shrinkImage } from "@/lib/image";
 import { askAi, useAiEnabled } from "@/lib/ai";
-import type { Category, ListingDraft, Region, Unit } from "@/lib/types";
+import type { CancelRule, Category, Difficulty, ListingDraft, Region, Unit } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp", "rent"];
 const REGS: Region[] = ["issyk-kul", "naryn", "jalal-abad", "chuy"];
@@ -40,6 +41,8 @@ export function ListingForm() {
   const [d, setD] = useState<ListingDraft>(EMPTY);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [agree, setAgree] = useState(false);
+  // the chosen document files, kept apart from the draft; with Supabase they go to the private bucket on save
+  const [docFiles, setDocFiles] = useState<Partial<Record<DocKey, File>>>({});
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<"review" | "draft" | null>(null);
@@ -144,9 +147,9 @@ export function ListingForm() {
     const draft = { ...d, photos: photos.map((p) => p.url || p.name) };
     setFull(false);
     try {
-      if (editing) await updatePartnerListing(editing, draft, status);
+      if (editing) await updatePartnerListing(editing, draft, status, docFiles);
       else if (asAdmin) await adminCreateListing(draft, onBehalf.host, onBehalf.email);
-      else await createPartnerListing(draft, status);
+      else await createPartnerListing(draft, status, docFiles);
     } catch {
       setBusy(false);
       setFull(true);
@@ -280,6 +283,26 @@ export function ListingForm() {
             <p className="calc">{fill(f.commission, { c: `${Math.round(rate * 100)}%`, sum: money(sample, locale), p: money(sample * (1 - rate), locale) })}</p>
             <label className="in" style={{ maxWidth: 260 }}><span>{f.capacity}</span>
               <input type="number" min={1} max={50} value={d.capacity} onChange={(e) => set("capacity", Math.max(1, +e.target.value || 1))} /></label>
+            <div className="row2">
+              <label className="in"><span>{FIN2[locale].rule}</span>
+                <select value={d.cancel ?? "moderate"} onChange={(e) => set("cancel", e.target.value as CancelRule)}>
+                  {(["flexible", "moderate", "strict"] as CancelRule[]).map((r) => <option key={r} value={r}>{FIN2[locale].ruleName[r]}</option>)}</select>
+                <small className="mute">{FIN2[locale].ruleText[d.cancel ?? "moderate"]}</small></label>
+              {d.cat === "tour" && (
+                <label className="in"><span>{FIN2[locale].difficulty}</span>
+                  <select value={d.difficulty ?? ""} onChange={(e) => set("difficulty", (e.target.value || undefined) as Difficulty | undefined)}>
+                    <option value="">—</option>
+                    {(["easy", "moderate", "hard"] as Difficulty[]).map((x) => <option key={x} value={x}>{FIN2[locale].diff[x]}</option>)}</select></label>
+              )}
+            </div>
+            {d.cat === "stay" && (
+              <div className="row2">
+                <label className="in"><span>{FIN2[locale].roomType}</span>
+                  <input value={d.roomType ?? ""} placeholder={FIN2[locale].roomTypePh} onChange={(e) => set("roomType", e.target.value || undefined)} /></label>
+                <label className="in"><span>{FIN2[locale].rooms}</span>
+                  <input type="number" min={1} max={200} value={d.rooms || ""} onChange={(e) => set("rooms", +e.target.value ? Math.max(1, +e.target.value) : undefined)} /></label>
+              </div>
+            )}
             <details className="more-f" open={!!(d.format || d.kid || d.spots || d.groupMin || d.extras || d.seasonal)}>
               <summary>{OFFER[locale].form.more}</summary>
               <div className="row2">
@@ -355,7 +378,7 @@ export function ListingForm() {
                   </div>
                   <span className="btn ghost sm filebtn">{d.docs[k] ? f.replace : f.upload}
                     <input type="file" accept="application/pdf,image/jpeg,image/png" aria-label={`${f.upload}: ${label}`}
-                      onChange={(e) => { const file = e.target.files?.[0]; if (file) set("docs", { ...d.docs, [k]: file.name }); }} /></span>
+                      onChange={(e) => { const file = e.target.files?.[0]; if (file) { set("docs", { ...d.docs, [k]: file.name }); setDocFiles((p) => ({ ...p, [k]: file })); } }} /></span>
                 </div>
               ))}
             </div>

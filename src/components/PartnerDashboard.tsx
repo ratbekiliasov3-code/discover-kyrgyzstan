@@ -12,18 +12,11 @@ import { PTAB } from "@/i18n/ptab";
 import { Availability } from "./Availability";
 import { Gallery } from "./Gallery";
 import { fill, href, money, formatDate } from "@/i18n";
-import { deletePartnerListing, getListing, getPartnerListings, isPic, getRequests, setPartnerStatus } from "@/lib/api";
-import type { PartnerListing } from "@/lib/types";
-
-// SAMPLE dashboard figures for the prototype.
-const BOOKINGS: [string, string, string, string, number, number, "paid" | "pending"][] = [
-  ["Laura M.", "DE", "song-kul-nomads", "2027-06-14", 2, 480, "paid"],
-  ["Kenji S.", "JP", "song-kul-nomads", "2027-06-21", 1, 240, "paid"],
-  ["Amira H.", "AE", "song-kul-nomads", "2027-06-28", 4, 960, "pending"],
-  ["Tom R.", "GB", "shyrdak-workshop", "2027-07-05", 3, 75, "paid"],
-  ["Chen W.", "CN", "song-kul-nomads", "2027-07-12", 2, 480, "pending"],
-];
-const MONTHLY: [number, number][] = [[6, 22], [7, 41], [8, 36], [9, 19], [10, 34], [11, 38]];
+import { FIN } from "@/i18n/fin";
+import { FIN2 } from "@/i18n/final";
+import { sums } from "@/lib/finance";
+import { deletePartnerListing, getListing, getPartnerListings, getReviewsFor, isPic, getRequests, setPartnerStatus } from "@/lib/api";
+import type { Booking, PartnerListing, Review } from "@/lib/types";
 
 export function PartnerDashboard() {
   const { locale, t, user, ready, signIn } = useApp();
@@ -31,6 +24,8 @@ export function PartnerDashboard() {
   const [mine, setMine] = useState<PartnerListing[]>([]);
   const [tab, setTab] = useState<"overview" | "requests" | "offers" | "calendar" | "money">("overview");
   const [waiting, setWaiting] = useState(0);
+  const [bk, setBk] = useState<Booking[]>([]);
+  const [revs, setRevs] = useState<Review[]>([]);
   const pt = PTAB[locale];
 
   const [removing, setRemoving] = useState<PartnerListing | null>(null);
@@ -49,8 +44,8 @@ export function PartnerDashboard() {
   };
 
   useEffect(() => {
-    getPartnerListings().then(setMine);
-    getRequests().then((r) => setWaiting(r.bookings.filter((b) => b.status === "sent").length));
+    getPartnerListings().then((l) => { setMine(l); getReviewsFor(l.filter((m) => m.status === "live").map((m) => m.id)).then(setRevs); });
+    getRequests().then((r) => { setBk(r.bookings); setWaiting(r.bookings.filter((b) => b.status === "sent").length); });
   }, [user]);
 
   if (!ready) return <div className="wrap band" style={{ minHeight: "60vh" }} />;
@@ -70,9 +65,20 @@ export function PartnerDashboard() {
     );
   }
 
-  const max = Math.max(...MONTHLY.map((m) => m[1]));
+  // real figures from this partner's bookings
+  const f2 = FIN2[locale], fin = FIN[locale];
+  const st = sums(bk);
+  const now = new Date();
+  const monthly: [number, number][] = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    const n = bk.filter((b) => b.status !== "declined" && b.status !== "cancelled" && new Date(b.date + "T12:00").getFullYear() === d.getFullYear() && new Date(b.date + "T12:00").getMonth() === d.getMonth()).length;
+    return [d.getMonth(), n];
+  });
+  const max = Math.max(1, ...monthly.map((m) => m[1]));
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const upcoming = bk.filter((b) => (b.status === "confirmed" || b.status === "sent") && b.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+  const rating = revs.length ? revs.reduce((n, r) => n + r.rating, 0) / revs.length : 0;
   const fmtDate = (s: string) => formatDate(s, locale, "short");
-  const own = [getListing("song-kul-nomads")!, getListing("shyrdak-workshop")!];
   const statusLabel = PUB[locale].status;
 
   const TABS: [typeof tab, string, number][] = [
@@ -102,30 +108,30 @@ export function PartnerDashboard() {
                 {waiting > 0 && <button className="btn" onClick={() => setTab("requests")}>{pt.open}</button>}
               </div>
               <div className="kpis">
-                <div className="kpi"><span>{p.kBookings}</span><b>38</b><span className="up">{p.kUp}</span></div>
-                <div className="kpi"><span>{p.kGross}</span><b>{money(9120, locale)}</b><span>38 × {money(240, locale)}</span></div>
-                <div className="kpi"><span>{p.kPayout}</span><b>{money(8026, locale)}</b><span>{p.kPayoutSub}</span></div>
-                <div className="kpi"><span>{p.kRating}</span><b>4.9 ★</b><span>{p.kRatingSub}</span><span>{p.kReply}: 1:40</span></div>
+                <div className="kpi"><span>{p.kBookings}</span><b>{bk.filter((b) => b.status !== "declined" && b.status !== "cancelled").length}</b><span>{fin.confirmed}: {st.sold.length} · {fin.waiting}: {waiting}</span></div>
+                <div className="kpi"><span>{p.kGross}</span><b>{money(st.gross, locale)}</b><span>{st.sold.length ? `${st.sold.length} × ${money(Math.round(st.gross / st.sold.length), locale)}` : "—"}</span></div>
+                <div className="kpi"><span>{p.kPayout}</span><b>{money(st.partner, locale)}</b><span>{fin.open}: {money(st.partnerOpen, locale)}</span></div>
+                <div className="kpi"><span>{f2.myRating}</span><b>{revs.length ? `${rating.toFixed(1)} ★` : "—"}</b><span>{revs.length ? `${revs.length} ${f2.reviewsN}` : f2.noRatingYet}</span></div>
               </div>
-              <div className="panel chart pt-chart"><h3>{p.chart}</h3>
-                <div className="bars">{MONTHLY.map(([m, v]) => <div key={m}><span className="trk"><i style={{ height: `${(v / max) * 100}%` }}><b>{v}</b></i></span><span className="mute">{t.months[m]}</span></div>)}</div>
+              <div className="panel chart pt-chart"><h3>{f2.month}</h3>
+                <div className="bars">{monthly.map(([m, v], i) => <div key={i}><span className="trk"><i style={{ height: `${Math.max(4, (v / max) * 100)}%` }}><b>{v}</b></i></span><span className="mute">{t.months[m]}</span></div>)}</div>
               </div>
               <div className="panel"><h3>{p.upcoming}</h3>
                 <div className="scroll"><table className="stack">
                   <thead><tr><th>{p.cols.guest}</th><th>{p.cols.offer}</th><th>{p.cols.date}</th><th className="num">{p.cols.guests}</th><th className="num">{p.cols.amount}</th><th>{p.cols.status}</th></tr></thead>
-                  <tbody>{BOOKINGS.map((b, i) => (
-                    <tr key={i}>
-                      <td data-l={p.cols.guest}><b>{b[0]}</b> <span className="mute">{b[1]}</span></td>
-                      <td data-l={p.cols.offer}>{getListing(b[2])?.title[locale]}</td>
-                      <td data-l={p.cols.date} className="nowrap">{fmtDate(b[3])}</td>
-                      <td data-l={p.cols.guests} className="num">{b[4]}</td>
-                      <td data-l={p.cols.amount} className="num">{money(b[5], locale)}</td>
-                      <td data-l={p.cols.status}><span className={`st ${b[6] === "paid" ? "ok" : "pd"}`}>{b[6] === "paid" ? p.paid : p.pending}</span></td>
+                  <tbody>{upcoming.map((b) => (
+                    <tr key={b.code}>
+                      <td data-l={p.cols.guest}><b>{b.name || b.email || "—"}</b></td>
+                      <td data-l={p.cols.offer}>{getListing(b.listingId)?.title[locale] ?? b.listingId}</td>
+                      <td data-l={p.cols.date} className="nowrap">{fmtDate(b.date)}</td>
+                      <td data-l={p.cols.guests} className="num">{b.travellers}</td>
+                      <td data-l={p.cols.amount} className="num">{money(b.total, locale)}</td>
+                      <td data-l={p.cols.status}><span className={`st ${b.pay === "paid" ? "ok" : "pd"}`}>{b.pay === "paid" ? p.paid : p.pending}</span></td>
                     </tr>
                   ))}</tbody>
                 </table></div>
               </div>
-              <p className="note">{t.common.sample}</p>
+              {!upcoming.length && <p className="mute">{f2.upcomingEmpty}</p>}
             </section>
           )}
 
@@ -153,16 +159,10 @@ export function PartnerDashboard() {
                         )}
                         {m.status !== "archive" && m.status !== "review" && <button className="btn ghost sm" onClick={() => setStatus(m, "archive")}>{PUB[locale].archive}</button>}
                         {m.status === "archive" && <button className="btn ghost sm" onClick={() => setStatus(m, "draft")}>{PUB[locale].restore}</button>}
-                        {m.status === "live" && <Link className="btn ghost sm" href={href(locale, `/offer?id=${m.id}`)}>{t.extra.open}</Link>}
+                        {m.status === "live" && <Link className="btn ghost sm" href={href(locale, `/offer/${m.id}`)}>{t.extra.open}</Link>}
                         <Link className="btn ghost sm" href={href(locale, `/partner/new?edit=${m.id}`)}>{t.trips.edit}</Link>
                         <button className="btn ghost sm" onClick={() => setRemoving(m)}>{t.trips.remove}</button>
                       </div>
-                    </div>
-                  ))}
-                  {own.map((l) => (
-                    <div className="myl" key={l.id}>
-                      <div><b>{l.title[locale]}</b><span className="mute" style={{ fontSize: 14 }}>{t.cats[l.cat]} · {money(l.price, locale)} {t.units[l.unit]}</span></div>
-                      <span className="st ok">{p.live}</span>
                     </div>
                   ))}
                 </div>
@@ -170,10 +170,7 @@ export function PartnerDashboard() {
               <div className="panel">
                 <h3>{p.verification}</h3>
                 <ul className="ver">
-                  <li><span>{p.vOwner}</span><span className="st ok">{p.sVerified}</span></li>
-                  <li><span>{p.vBiz}</span><span className="st ok">{p.sVerified}</span></li>
-                  <li><span>{p.vLicence}</span><span className="st ok">{p.sChecked}</span></li>
-                  <li><span>{p.vInsurance}</span><span className="st pd">{p.sReview}</span></li>
+                  <li><span>{f2.verState}</span><span className={`st ${user.verified ? "ok" : "pd"}`}>{user.verified ? f2.verYes : f2.verNo}</span></li>
                 </ul>
               </div>
             </section>
@@ -181,7 +178,7 @@ export function PartnerDashboard() {
 
           {tab === "calendar" && (
             <section className="adm-sec">
-              <Availability offers={[...mine.filter((m) => m.status !== "draft").map((m) => ({ id: m.id, title: (locale !== "en" && m.titleRu) || m.titleEn })), ...own.map((l) => ({ id: l.id, title: l.title[locale] }))].reverse()} />
+              <Availability offers={[...mine.filter((m) => m.status !== "draft").map((m) => ({ id: m.id, title: (locale !== "en" && m.titleRu) || m.titleEn }))].reverse()} />
             </section>
           )}
 

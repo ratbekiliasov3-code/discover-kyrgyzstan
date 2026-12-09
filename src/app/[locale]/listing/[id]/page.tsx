@@ -1,4 +1,5 @@
 import { OFFER } from "@/i18n/offer";
+import { FIN2 } from "@/i18n/final";
 import { isPackage } from "@/lib/availability";
 import { lowestPrice } from "@/lib/pricing";
 import Link from "next/link";
@@ -62,6 +63,9 @@ export default async function ListingPage({ params }: { params: Params }) {
             {l.group && <div><dt>{o.group}</dt><dd>{fill(o.groupOf, { a: l.group[0], b: l.group[1] })}</dd></div>}
             <div><dt>{t.listing.languages}</dt><dd>{l.lang}</dd></div>
             <div><dt>{t.trips.place}</dt><dd>{l.place[locale]}</dd></div>
+            {l.cancel && <div><dt>{FIN2[locale].rule}</dt><dd title={FIN2[locale].ruleText[l.cancel]}>{FIN2[locale].ruleName[l.cancel]}</dd></div>}
+            {l.difficulty && <div><dt>{FIN2[locale].difficulty}</dt><dd>{FIN2[locale].diff[l.difficulty]}</dd></div>}
+            {l.roomType && <div><dt>{FIN2[locale].roomType}</dt><dd>{l.roomType}{l.rooms ? ` · ${l.rooms}` : ""}</dd></div>}
           </dl>
           <div className="vlist">
             {l.v.map((k) => <span key={k} className="vchip"><CheckBadge style={{ color: "#c98f00" }} />{t.ver[k]}</span>)}

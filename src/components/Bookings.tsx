@@ -4,6 +4,8 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { useApp } from "./Providers";
 import { Modal } from "./Modal";
 import { formatDate, href, listingPath, money, plural } from "@/i18n";
+import { FIN2 } from "@/i18n/final";
+import { daysLeft, refundPercent } from "@/lib/refund";
 import { cancelBooking, createReview, getBookings, getListing, getReviews } from "@/lib/api";
 import { getRoute } from "@/lib/routes";
 import { CART } from "@/i18n/cart";
@@ -89,6 +91,7 @@ export function Bookings() {
                 <span className={`st ${state === "done" || state === "confirmed" ? "ok" : state === "sent" ? "pd" : "dr"}`}>{state === "confirmed" || state === "declined" ? t.extra[state] : s[state]}</span>
                 {b.status === "confirmed" && <span className={`st ${b.pay === "paid" ? "ok" : "pd"}`} style={{ marginLeft: 8 }}>{b.pay === "paid" ? c.paid : c.awaiting}</span>}
                 <h2><Link href={href(locale, listingPath(l.id))}>{l.title[locale]}</Link></h2>
+                {b.status === "cancelled" && !!b.refund && <p className="mute" style={{ margin: "0 0 4px" }}>{FIN2[locale].refund}: <b>{money(b.refund, locale)}</b> · {b.refundStatus === "done" ? FIN2[locale].refundDone : FIN2[locale].refundDue}</p>}
                 <p className="mute">{formatDate(b.date, locale)} · {getListing(b.listingId)?.cat === "rent" ? `${t.extra.qty}: ${b.travellers}` : `${b.travellers} ${plural(locale, b.travellers, t.pl.traveller)}`} · {b.code}</p>
               </div>
               <div className="trip-end">
@@ -106,6 +109,11 @@ export function Bookings() {
       <Modal open={!!cancelling} onClose={closeCancel} labelledBy="cq">
         <h2 id="cq" style={{ fontSize: 22 }}>{s.cancelQ}</h2>
         <p className="mute">{cancelling && getListing(cancelling.listingId)?.title[locale]}</p>
+        {cancelling?.pay === "paid" && (() => {
+          const pct = refundPercent(cancelling.cancelRule, daysLeft(cancelling.date));
+          const amount = Math.round((cancelling.total * pct) / 100);
+          return <p className={amount ? "" : "warn"} role="status">{amount ? `${FIN2[locale].refundNow}: ${money(amount, locale)} (${pct}%)` : FIN2[locale].refundNone}</p>;
+        })()}
         <div className="mrow">
           <button className="btn ghost" onClick={closeCancel}>{s.keep}</button>
           <button className="btn dark" onClick={confirmCancel}>{s.cancel}</button>

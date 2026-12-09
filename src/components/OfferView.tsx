@@ -8,6 +8,7 @@ import { Gallery } from "./Gallery";
 import { ContactHost, UserReviews } from "./ListingExtras";
 import { Share } from "./Share";
 import { fill, href, money } from "@/i18n";
+import { FIN2 } from "@/i18n/final";
 import { loadPublished } from "@/lib/api";
 import { seasonText } from "@/lib/data";
 import type { Listing } from "@/lib/types";
@@ -26,6 +27,12 @@ export function OfferView() {
         <Link className="btn ghost" href={href(locale, "/explore")}>{t.explore.toExplore}</Link></div></div>
     );
   }
+  return <OfferBody l={l} />;
+}
+
+/** The page of one partner offer. Drawn on the server at /offer/<id> so search engines can read it. */
+export function OfferBody({ l }: { l: Listing }) {
+  const { locale, t } = useApp();
   return (
     <div className="wrap">
       <p className="crumb"><Link href={href(locale, "/explore")}>{t.nav.explore}</Link> › {t.cats[l.cat]}</p>
@@ -39,6 +46,9 @@ export function OfferView() {
             <div><dt>{t.listing.season}</dt><dd>{seasonText(l, t.months, t.common.allYear)}</dd></div>
             <div><dt>{t.listing.languages}</dt><dd>{l.lang}</dd></div>
             <div><dt>{t.trips.place}</dt><dd>{l.place[locale]}</dd></div>
+            {l.cancel && <div><dt>{FIN2[locale].rule}</dt><dd title={FIN2[locale].ruleText[l.cancel]}>{FIN2[locale].ruleName[l.cancel]}</dd></div>}
+            {l.difficulty && <div><dt>{FIN2[locale].difficulty}</dt><dd>{FIN2[locale].diff[l.difficulty]}</dd></div>}
+            {l.roomType && <div><dt>{FIN2[locale].roomType}</dt><dd>{l.roomType}{l.rooms ? ` · ${l.rooms}` : ""}</dd></div>}
           </dl>
           <p style={{ fontSize: 18, margin: "20px 0 26px", whiteSpace: "pre-line" }}>{l.desc[locale]}</p>
           <section><h2>{t.listing.included}</h2><ul className="inc">{l.inc[locale].map((x, i) => <li key={i}>{x}</li>)}</ul></section>
