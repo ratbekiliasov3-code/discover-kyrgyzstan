@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "./Providers";
-import { CatIcon, CheckBadge, Upload } from "./Icons";
+import { CatIcon, Upload } from "./Icons";
 import { DEMO_PARTNER } from "./AuthForm";
 import { fill, href, money } from "@/i18n";
 import { adminCreateListing, createPartnerListing, getPartnerListings, isPic, updatePartnerListing } from "@/lib/api";
@@ -23,7 +23,6 @@ const LANGS = ["EN", "RU", "KG", "DE", "FR", "ZH", "AR", "UZ"];
 const DEFAULT_UNIT: Record<Category, Unit> = { tour: "per_person", stay: "per_night", guide: "per_day", transfer: "per_car", exp: "per_person", rent: "per_day" };
 /** Typical commission per category (business model: 5–20%). */
 const COMMISSION: Record<Category, number> = { tour: 0.15, stay: 0.12, guide: 0.12, transfer: 0.08, exp: 0.15, rent: 0.1 };
-type DocKey = "id" | "registration" | "licence" | "insurance";
 const MAX_PHOTOS = 8;
 
 const EMPTY: ListingDraft = {
@@ -41,10 +40,9 @@ export function ListingForm() {
   const [d, setD] = useState<ListingDraft>(EMPTY);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [agree, setAgree] = useState(false);
-  // the chosen document files, kept apart from the draft; with Supabase they go to the private bucket on save
-  const [docFiles, setDocFiles] = useState<Partial<Record<DocKey, File>>>({});
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [noPartner, setNoPartner] = useState(false);
   const [sent, setSent] = useState<"review" | "draft" | null>(null);
   const [over, setOver] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -68,7 +66,7 @@ export function ListingForm() {
       // Offers saved earlier kept only the file name.
       setPhotos(draft.photos.map((x, i) => (isPic(x) ? { name: `${i + 1}.jpg`, url: x } : { name: x, url: "" })));
       setEditing(id);
-      setMaxSeen(5);
+      setMaxSeen(4);
     });
   }, [editId]);
 
@@ -89,7 +87,6 @@ export function ListingForm() {
   };
 
   const set = <K extends keyof ListingDraft>(k: K, v: ListingDraft[K]) => setD((p) => ({ ...p, [k]: v }));
-  const docRequired = (k: DocKey) => k === "id" || (k === "registration" && d.cat !== "guide") || (k === "licence" && d.cat === "tour");
 
   const errors = (s: number): Record<string, string> => {
     const e: Record<string, string> = {};
@@ -107,8 +104,7 @@ export function ListingForm() {
       if (!d.season.length) e.season = f.errSeason;
     }
     if (s === 3 && !photos.length) e.photos = f.required;
-    if (s === 4) (["id", "registration", "licence", "insurance"] as DocKey[]).forEach((k) => { if (docRequired(k) && !d.docs[k]) e[k] = f.required; });
-    if (s === 5 && !agree) e.agree = f.errAgree;
+    if (s === 4 && !agree) e.agree = f.errAgree;
     return e;
   };
   const err = errors(step);
@@ -140,19 +136,20 @@ export function ListingForm() {
 
   const submit = async (status: "review" | "draft") => {
     if (status === "review") {
-      const bad = [0, 1, 2, 3, 4, 5].find((s) => Object.keys(errors(s)).length);
+      const bad = [0, 1, 2, 3, 4].find((s) => Object.keys(errors(s)).length);
       if (bad !== undefined) { go(bad); setTried(true); return; }
     }
     setBusy(true);
     const draft = { ...d, photos: photos.map((p) => p.url || p.name) };
     setFull(false);
+    setNoPartner(false);
     try {
-      if (editing) await updatePartnerListing(editing, draft, status, docFiles);
+      if (editing) await updatePartnerListing(editing, draft, status);
       else if (asAdmin) await adminCreateListing(draft, onBehalf.host, onBehalf.email);
-      else await createPartnerListing(draft, status, docFiles);
-    } catch {
+      else await createPartnerListing(draft, status);
+    } catch (e) {
       setBusy(false);
-      setFull(true);
+      if ((e as Error).message === "no-partner") setNoPartner(true); else setFull(true);
       return;
     }
     setBusy(false);
@@ -207,7 +204,6 @@ export function ListingForm() {
 
   const rate = COMMISSION[d.cat], sample = d.price > 0 ? d.price : 100;
   const title = (locale === "en" ? d.titleEn : d.titleRu) || f.title;
-  const docs: [DocKey, string][] = [["id", f.docId], ["registration", f.docReg], ["licence", f.docLic], ["insurance", f.docIns]];
 
   return (
     <div className="wrap band" style={{ paddingTop: 28 }} ref={top}>
@@ -223,7 +219,7 @@ export function ListingForm() {
           ))}
         </ol>
 
-        <form className="wbody" onSubmit={(e) => { e.preventDefault(); if (step < 5) next(); else submit("review"); }} noValidate>
+        <form className="wbody" onSubmit={(e) => { e.preventDefault(); if (step < 4) next(); else submit("review"); }} noValidate>
           <h2>{f.steps[step]}</h2>
 
           {step === 0 && <>
@@ -367,24 +363,6 @@ export function ListingForm() {
           </>}
 
           {step === 4 && <>
-            <p className="mute" style={{ margin: 0 }}>{f.docsHint}</p>
-            <div className="docs">
-              {docs.map(([k, label]) => (
-                <div className="doc" key={k} style={showErr(k) ? { borderColor: "var(--red)" } : undefined}>
-                  <div>
-                    <b>{label}</b>{!docRequired(k) && <span className="mute"> · {f.optional}</span>}
-                    {d.docs[k] ? <small className="ok-t"><CheckBadge style={{ width: 14, height: 14, verticalAlign: -2 }} /> {f.uploaded}: {d.docs[k]}</small>
-                      : showErr(k) ? <small style={{ color: "var(--red)" }}>{showErr(k)}</small> : <small>PDF, JPG, PNG</small>}
-                  </div>
-                  <span className="btn ghost sm filebtn">{d.docs[k] ? f.replace : f.upload}
-                    <input type="file" accept="application/pdf,image/jpeg,image/png" aria-label={`${f.upload}: ${label}`}
-                      onChange={(e) => { const file = e.target.files?.[0]; if (file) { set("docs", { ...d.docs, [k]: file.name }); setDocFiles((p) => ({ ...p, [k]: file })); } }} /></span>
-                </div>
-              ))}
-            </div>
-          </>}
-
-          {step === 5 && <>
             <dl className="rv">
               <dt>{f.category}</dt><dd>{t.cats[d.cat]}</dd>
               <dt>{f.titleEn}</dt><dd>{d.titleEn}</dd>
@@ -395,7 +373,6 @@ export function ListingForm() {
               <dt>{f.languages}</dt><dd>{d.languages.join(", ") || "—"}</dd>
               <dt>{f.includes}</dt><dd>{d.includes.split("\n").filter(Boolean).join(" · ")}</dd>
               <dt>{f.photos}</dt><dd>{photos.length}</dd>
-              <dt>{f.steps[4]}</dt><dd>{Object.values(d.docs).filter(Boolean).length} / 4</dd>
             </dl>
             {asAdmin && (
               <>
@@ -413,8 +390,9 @@ export function ListingForm() {
             <div>{step > 0 && <button type="button" className="btn ghost" onClick={() => go(step - 1)}>← {f.back}</button>}</div>
             <div>
               <button type="button" className="btn ghost" onClick={() => submit("draft")} disabled={busy}>{f.saveDraft}</button>
-              <button type="submit" className="btn" disabled={busy}>{busy ? "…" : step < 5 ? `${f.next} →` : f.submit}</button>
+              <button type="submit" className="btn" disabled={busy}>{busy ? "…" : step < 4 ? `${f.next} →` : f.submit}</button>
               {full && <span role="alert" style={{ color: "var(--red)" }}>{hasSupabase ? t.extra.saveFail : t.extra.full}</span>}
+              {noPartner && <span role="alert" style={{ color: "var(--red)" }}>{ADM[locale].noPartner}</span>}
             </div>
           </div>
           {!hasSupabase && <p className="note" style={{ margin: 0 }}>{f.proto}</p>}

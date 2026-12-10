@@ -192,9 +192,9 @@ function AdminPanel() {
                     </div>
                     {photos.length > 0 && <Gallery photos={photos} alt={title(m)} />}
                     <p>{(locale !== "en" && m.descRu) || m.descEn}</p>
-                    <p><b>{x.docs}:</b> {docs.length ? docs.map((d) => d.includes("/")
+                    {docs.length > 0 && <p><b>{x.docs}:</b> {docs.length > 0 ? docs.map((d) => d.includes("/")
                       ? <button key={d} type="button" className="btn ghost sm" style={{ marginInlineStart: 6 }} onClick={async () => { const u = await docUrl(d); if (u) window.open(u, "_blank", "noopener"); }}>{f2.openDoc}: {d.split("/").pop()?.replace(/^[a-z0-9]+-[a-z0-9]{4}-/, "")}</button>
-                      : <span key={d} className="mute"> {d}</span>) : x.noDocs}</p>
+                      : <span key={d} className="mute"> {d}</span>) : null}</p>}
                     <div className="adm-checks">
                       {x.checks.map((c, i) => (
                         <label className="tick" key={c}>

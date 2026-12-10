@@ -729,6 +729,12 @@ export async function setReviewHidden(code: string, hidden: boolean): Promise<vo
 export async function adminCreateListing(draft: ListingDraft, host: string, partnerEmail = ""): Promise<void> {
   const sb = supabase();
   if (!sb) { await createPartnerListing(draft, "review"); return; }
+  // Check the partner account first: a wrong email must not leave a published offer behind an error.
+  if (partnerEmail.trim()) {
+    const exact = partnerEmail.trim().replace(/[\\%_]/g, "\\$&");
+    const found = await sb.from("profiles").select("id").ilike("email", exact).eq("role", "partner").limit(1);
+    if (!found.data?.length) throw new Error("no-partner");
+  }
   const uid = await sessionUid(sb);
   const { docs: _docs, ...rest } = draft;
   const photos = await uploadPhotos(sb, uid, draft.photos);
