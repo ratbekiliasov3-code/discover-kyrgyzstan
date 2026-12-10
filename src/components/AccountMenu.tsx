@@ -9,6 +9,7 @@ import { AllI, BizI, CloseI, HeartI, HelpI, OutI, TripI, UserI } from "./Icons";
 import { ACC } from "@/i18n/acc";
 import { SUPPORT } from "@/i18n/support";
 import { NOTE } from "@/i18n/note";
+import { ADM } from "@/i18n/adm";
 import { getBookings, getListing, getNotes, loadNotes, readNotes, updateProfile } from "@/lib/api";
 import type { Booking, Note } from "@/lib/types";
 import { href } from "@/i18n";
@@ -75,7 +76,7 @@ export function AccountMenu() {
           <button type="button" className="acc-x" autoFocus aria-label={a.close} onClick={() => setOpen(false)}><CloseI /></button>
           <div className="acc-h">
             <i aria-hidden="true">{name[0]?.toUpperCase()}</i>
-            <div><b>{name}</b><span>{user.email}</span><span>{partner ? a.partner : a.traveller}</span></div>
+            <div><b>{name}</b><span>{user.email}</span><span>{user.staff ? ADM[locale].tabs.title : partner ? a.partner : a.traveller}</span></div>
           </div>
           {next && nextTitle ? (
             <Link className="acc-next" href={href(locale, "/bookings")} onClick={() => setOpen(false)}><small>{a.next} · {day}</small><b>{nextTitle}</b></Link>
@@ -91,6 +92,7 @@ export function AccountMenu() {
             </div>
           )}
           <div className="acc-g">
+            {user.staff && item("/admin", <AllI />, ADM[locale].tabs.title)}
             {partner && item("/partner", <AllI />, t.nav.dashboard)}
             {partner && item("/partner/new", <BizI />, t.partner.add)}
             {item("/bookings", <TripI />, t.nav.bookings, trips.length)}
