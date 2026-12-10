@@ -6,6 +6,7 @@ import { useApp } from "./Providers";
 import { AccountMenu } from "./AccountMenu";
 import { CART } from "@/i18n/cart";
 import { track } from "@/lib/analytics";
+import { getCustomCats, loadSettings, type CustomCat } from "@/lib/admin";
 import { AllI, BizI, CartI, CatIcon, FilterI, GlobeI, HeartI, PinI, RouteI, SearchI, TripI, UserI } from "./Icons";
 import { LOCALES, LOCALE_NAMES, href } from "@/i18n";
 import type { Category, Locale } from "@/lib/types";
@@ -41,6 +42,9 @@ function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
   const sp = useSearchParams();
   const onExplore = rest === "/explore";
   const cat = sp.get("cat");
+  // Categories the admin added get their own tab after the built-in ones.
+  const [customs, setCustoms] = useState<CustomCat[]>([]);
+  useEffect(() => { loadSettings().then(() => setCustoms(getCustomCats())); }, [rest]);
   // The header search and region show what the catalogue is filtered by.
   useEffect(() => { onParams(sp.get("q") || "", sp.get("region") || "all"); }, [sp, onParams]);
   const is = (p: string) => (rest === p || rest.startsWith(p + "/") ? "page" : undefined);
@@ -48,9 +52,10 @@ function Tabs({ rest, onParams }: { rest: string; onParams: Sync }) {
     <Link key={key} href={href(locale, to)} className={key === "plan" || key === "trips" || key === "biz" ? "tab sec" : "tab"} aria-current={on ? "page" : undefined}>{icon}<span>{label}</span></Link>
   );
   return (
-    <nav className="tabs" aria-label="Main">
+    <nav className={customs.length ? "tabs more" : "tabs"} aria-label="Main">
       {tab("all", t.home.everything, "/explore", <AllI />, onExplore && !cat)}
       {CATS.map((c) => tab(c, t.catsPlural[c], `/explore?cat=${c}`, <CatIcon cat={c} />, onExplore && cat === c))}
+      {customs.map((c) => tab(c.id, c.name[locale], `/explore?cat=c:${c.id}`, <CatIcon cat={c.base} />, onExplore && cat === `c:${c.id}`))}
       <span className="tabs-sep sec" aria-hidden="true" />
       {tab("plan", t.nav.planner, "/planner", <RouteI />, !!is("/planner"))}
       {tab("trips", t.nav.bookings, "/bookings", <TripI />, !!is("/bookings"))}

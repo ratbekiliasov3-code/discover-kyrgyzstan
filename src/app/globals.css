@@ -1220,3 +1220,9 @@ html[lang="zh"] body,html[lang="zh"] h1,html[lang="zh"] h2,html[lang="zh"] h3,ht
 /* Swiping photos or rows to their end must not pull the whole page sideways (white edges, browser back-swipe sheet) */
 html,body{overscroll-behavior-x:none}
 .row-r,.dest,.bn{overscroll-behavior-x:contain}
+
+/* With the admin's own categories the menu is longer: tighter gaps, and Filters stays in view while the tabs scroll */
+@media (min-width:761px){
+  .tabs.more{gap:10px}
+  .tabs.more .filt{position:sticky;inset-inline-end:0;z-index:1;flex:none;background:var(--bg)}
+}
