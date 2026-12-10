@@ -62,7 +62,7 @@ export function loadPublished(): Promise<Listing[]> {
   // several parts of one page ask at once: one request answers all of them
   // custom categories are needed to name the offers, so settings come first
   inflight ??= loadSettings().then(() => sb.from("listings").select("id,status,reason,host,data,created_at,verified").eq("status", "live").order("created_at", { ascending: false }))
-    .then(({ data }) => { liveCache = (data ?? []).map((r) => ({ ...toListing(toPartner(r as Row)), v: (r as { verified?: boolean }).verified ? (["id", "biz", "docs"] as Listing["v"]) : [] })); return liveCache; })
+    .then(({ data }) => { liveCache = (data ?? []).map((r) => toListing(toPartner(r as Row))); return liveCache; })
     .finally(() => { inflight = null; });
   return inflight;
 }
@@ -76,7 +76,9 @@ export function toListing(p: PartnerListing): Listing {
   const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   const same = (x: string[]) => ({ en: x, ru: x, ky: x });
   return deep<Listing>({
-    id: p.id, cat: p.cat, region: p.region, price: p.price, unit: p.unit, rating: 0, reviews: 0, v: [],
+    id: p.id, cat: p.cat, region: p.region, price: p.price, unit: p.unit, rating: 0, reviews: 0,
+    // an offer goes live only after the admin approves it (the database enforces this), so it carries the check mark
+    v: p.status === "live" ? ["verified"] : [],
     title: tr("title", both(p.titleEn, p.titleRu)), place: both(p.place, p.place), desc: tr("desc", both(p.descEn, p.descRu)),
     ...(p.cancel && { cancel: p.cancel }), ...(p.difficulty && { difficulty: p.difficulty }), ...(p.roomType && { roomType: p.roomType }), ...(p.rooms && { rooms: p.rooms }),
     host: p.host || "—", lang: p.languages.join(", "), tags: [], season: p.season, sc: { k: "lake", s: 1 },

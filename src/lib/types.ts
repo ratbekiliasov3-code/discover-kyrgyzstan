@@ -8,7 +8,8 @@ export type Category = "tour" | "stay" | "guide" | "transfer" | "exp" | "rent";
 export type RentKind = "car" | "gear";
 export type Region = "issyk-kul" | "naryn" | "jalal-abad" | "chuy";
 export type Unit = "per_person" | "per_night" | "per_day" | "per_car" | "per_hour" | "per_group";
-export type Verification = "id" | "biz" | "docs";
+/** "verified": a partner offer the admin has approved. The other three belong to the sample offers. */
+export type Verification = "id" | "biz" | "docs" | "verified";
 export type Interest = "lakes" | "trekking" | "horses" | "nomad" | "food" | "ski";
 
 export type SceneKind = "lake" | "peaks" | "meadow" | "canyon" | "forest" | "city";

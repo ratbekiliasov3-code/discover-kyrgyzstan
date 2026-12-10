@@ -70,7 +70,7 @@ export default async function ListingPage({ params }: { params: Params }) {
           <div className="vlist">
             {l.v.map((k) => <span key={k} className="vchip"><CheckBadge style={{ color: "#c98f00" }} />{t.ver[k]}</span>)}
           </div>
-          <p style={{ fontSize: 18, margin: "0 0 26px" }}>{l.desc[locale]}</p>
+          <p style={{ fontSize: 18, margin: "0 0 26px", whiteSpace: "pre-line" }}>{l.desc[locale]}</p>
           {isPackage(l) && <p className="pk-b">{o.pack}</p>}
           <section><h2>{t.listing.included}</h2><ul className="inc">{l.inc[locale].map((i) => <li key={i}>{i}</li>)}</ul></section>
           {!!l.exc?.[locale]?.length && <section><h2>{o.notIncluded}</h2><ul className="inc exc">{l.exc[locale].map((i) => <li key={i}>{i}</li>)}</ul></section>}

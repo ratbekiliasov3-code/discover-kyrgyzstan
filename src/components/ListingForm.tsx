@@ -91,12 +91,12 @@ export function ListingForm() {
   const errors = (s: number): Record<string, string> => {
     const e: Record<string, string> = {};
     if (s === 0) {
-      if (d.titleEn.trim().length < 10) e.titleEn = f.errTitle;
-      if (d.titleRu.trim().length < 10) e.titleRu = f.errTitle;
+      if (!d.titleEn.trim()) e.titleEn = f.required;
+      if (!d.titleRu.trim()) e.titleRu = f.required;
       if (!d.place.trim()) e.place = f.required;
     }
     if (s === 1) {
-      if (d.descEn.trim().length < 80) e.descEn = f.required;
+      if (!d.descEn.trim()) e.descEn = f.required;
       if (!d.includes.trim()) e.includes = f.required;
     }
     if (s === 2) {

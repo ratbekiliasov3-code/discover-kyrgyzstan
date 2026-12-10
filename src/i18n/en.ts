@@ -108,7 +108,7 @@ const en = {
     steps: ["Basics", "Description", "Price and season", "Photos", "Review"],
     category: "What do you offer?", titleEn: "Title in English", titleRu: "Title in Russian", titleHint: "Short and specific: place, activity, length. Example: Song-Kul lake: 3 days with nomad families",
     region: "Region", place: "Town or place", placePh: "Kochkor, Karakol, Tamga…",
-    descEn: "Description in English", descRu: "Description in Russian", descHint: "What travellers will see and do, who it suits, what to bring. 300–800 characters.",
+    descEn: "Description in English", descRu: "Description in Russian", descHint: "What travellers will see and do, who it suits, what to bring.",
     includes: "What's included", includesHint: "One item per line", itinerary: "Day by day", itineraryHint: "One day per line, for tours only",
     price: "Price, USD", unit: "Price is", capacity: "Max travellers per booking", season: "Months you operate", allYear: "All year",
     languages: "Languages you speak with guests",

@@ -12,8 +12,8 @@ export async function fetchLive(): Promise<Listing[]> {
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, next: { revalidate: 60 },
     });
     if (!res.ok) return [];
-    const rows = (await res.json()) as (Row & { verified?: boolean })[];
-    return rows.map((r) => ({ ...toListing(toPartner(r)), v: r.verified ? (["id", "biz", "docs"] as Listing["v"]) : [] }));
+    const rows = (await res.json()) as Row[];
+    return rows.map((r) => toListing(toPartner(r)));
   } catch (e) {
     console.error("fetchLive failed", e);
     return [];

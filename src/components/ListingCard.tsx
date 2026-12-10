@@ -37,7 +37,7 @@ export function ListingCard({ l }: { l: Listing }) {
   return (
     <article className="card">
       {photos.length > 0 && <CardPhotos photos={photos} href={url} />}
-      {l.v.length >= 2 && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
+      {(l.v.length >= 2 || l.v.includes("verified")) && <span className="badge"><CheckBadge />{t.ver.verified}</span>}
       <HeartButton id={l.id} label={l.title[locale]} />
       <div className="cb">
         <p className="meta">{l.catLabel?.[locale] ?? t.cats[l.cat]} · {l.place[locale]}{isPackage(l) && <> · <span className="pk">{OFFER[locale].pack}</span></>}</p>

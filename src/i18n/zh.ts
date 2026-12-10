@@ -108,7 +108,7 @@ const zh = merge<Dict>(en, {
     steps: ["基本信息", "描述", "价格与季节", "照片", "核对"],
     category: "你提供什么？", titleEn: "英文标题", titleRu: "俄文标题", titleHint: "简短具体：地点、活动、时长。例如：松克尔湖：与游牧家庭同住 3 天",
     region: "地区", place: "城镇或地点", placePh: "科奇科尔、卡拉科尔、塔姆加…",
-    descEn: "英文描述", descRu: "俄文描述", descHint: "旅客将看到和体验什么，适合谁，需要带什么。300–800 字符。",
+    descEn: "英文描述", descRu: "俄文描述", descHint: "旅客将看到和体验什么，适合谁，需要带什么。",
     includes: "包含内容", includesHint: "每行一项", itinerary: "每日行程", itineraryHint: "每行一天，仅适用于旅行团",
     price: "价格（美元）", unit: "计价方式", capacity: "每单最多人数", season: "营业月份", allYear: "全年",
     languages: "你与客人沟通使用的语言",
