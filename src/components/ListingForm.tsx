@@ -191,7 +191,7 @@ export function ListingForm() {
   const input = (k: "titleEn" | "titleRu", label: string, hint?: string, ph?: string) => (
     <label className="in" data-err={!!showErr(k)}>
       <span>{label}</span>
-      <input value={d[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} aria-invalid={!!showErr(k)} />
+      <textarea rows={2} style={{ minHeight: 76 }} value={d[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} aria-invalid={!!showErr(k)} />
       {showErr(k) ? <span className="err">{showErr(k)}</span> : hint && <span className="hint">{hint}</span>}
     </label>
   );
@@ -374,8 +374,8 @@ export function ListingForm() {
           {step === 4 && <>
             <dl className="rv">
               <dt>{f.category}</dt><dd>{t.cats[d.cat]}</dd>
-              <dt>{f.titleEn}</dt><dd>{d.titleEn}</dd>
-              <dt>{f.titleRu}</dt><dd>{d.titleRu}</dd>
+              <dt>{f.titleEn}</dt><dd style={{ whiteSpace: "pre-line" }}>{d.titleEn}</dd>
+              <dt>{f.titleRu}</dt><dd style={{ whiteSpace: "pre-line" }}>{d.titleRu}</dd>
               <dt>{f.place}</dt><dd style={{ whiteSpace: "pre-line" }}>{d.place}, {(d.region === "other" && d.regionName) || t.regionShort[d.region]}</dd>
               <dt>{f.price}</dt><dd>{money(d.price, locale)} {t.units[d.unit]} · {f.capacity}: {d.capacity}</dd>
               <dt>{f.season}</dt><dd>{d.season.length === 12 ? f.allYear : d.season.map((m) => t.months[m]).join(", ")}</dd>

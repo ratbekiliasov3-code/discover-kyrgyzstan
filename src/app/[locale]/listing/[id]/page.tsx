@@ -46,7 +46,7 @@ export default async function ListingPage({ params }: { params: Params }) {
     <div className="wrap">
       <p className="crumb"><Link href={href(locale, "/explore")}>{t.nav.explore}</Link> › <Link href={href(locale, `/explore?region=${l.region}`)}>{l.regionName ?? t.regions[l.region]}</Link> › {t.cats[l.cat]}</p>
       <div className="lh">
-        <h1 className="page-h" style={{ marginTop: 8 }}>{l.title[locale]}</h1>
+        <h1 className="page-h" style={{ marginTop: 8, whiteSpace: "pre-line" }}>{l.title[locale]}</h1>
         <div className="lh-heart"><HeartButton id={l.id} label={l.title[locale]} /></div>
       </div>
       <p className="rt" style={{ marginTop: 10, fontSize: 15 }}>

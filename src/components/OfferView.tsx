@@ -36,7 +36,7 @@ export function OfferBody({ l }: { l: Listing }) {
   return (
     <div className="wrap">
       <p className="crumb"><Link href={href(locale, "/explore")}>{t.nav.explore}</Link> › {t.cats[l.cat]}</p>
-      <h1 className="page-h" style={{ marginTop: 8 }}>{l.title[locale]}</h1>
+      <h1 className="page-h" style={{ marginTop: 8, whiteSpace: "pre-line" }}>{l.title[locale]}</h1>
       <p className="mute">{t.extra.fresh} · {l.place[locale]}, {l.regionName ?? t.regionShort[l.region]}</p>
       <Share title={l.title[locale]} />
       <div className="det">
