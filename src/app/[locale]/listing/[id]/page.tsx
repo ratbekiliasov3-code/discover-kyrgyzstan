@@ -44,14 +44,14 @@ export default async function ListingPage({ params }: { params: Params }) {
 
   return (
     <div className="wrap">
-      <p className="crumb"><Link href={href(locale, "/explore")}>{t.nav.explore}</Link> › <Link href={href(locale, `/explore?region=${l.region}`)}>{t.regions[l.region]}</Link> › {t.cats[l.cat]}</p>
+      <p className="crumb"><Link href={href(locale, "/explore")}>{t.nav.explore}</Link> › <Link href={href(locale, `/explore?region=${l.region}`)}>{l.regionName ?? t.regions[l.region]}</Link> › {t.cats[l.cat]}</p>
       <div className="lh">
         <h1 className="page-h" style={{ marginTop: 8 }}>{l.title[locale]}</h1>
         <div className="lh-heart"><HeartButton id={l.id} label={l.title[locale]} /></div>
       </div>
       <p className="rt" style={{ marginTop: 10, fontSize: 15 }}>
         <span className="star">★</span> <b>{l.rating.toFixed(1)}</b> <span className="mute">({l.reviews} {plural(locale, l.reviews, t.pl.review)})</span>
-        {" "}· {l.place[locale]}, {t.regionShort[l.region]}
+        {" "}· {l.place[locale]}, {l.regionName ?? t.regionShort[l.region]}
       </p>
       <Share title={l.title[locale]} />
       <ListingPhotos photos={gallery(l.id)} title={l.title[locale]} />
@@ -62,7 +62,7 @@ export default async function ListingPage({ params }: { params: Params }) {
             <div><dt>{t.listing.season}</dt><dd>{seasonText(l, t.months, t.common.allYear)}</dd></div>
             {l.group && <div><dt>{o.group}</dt><dd>{fill(o.groupOf, { a: l.group[0], b: l.group[1] })}</dd></div>}
             <div><dt>{t.listing.languages}</dt><dd>{l.lang}</dd></div>
-            <div><dt>{t.trips.place}</dt><dd>{l.place[locale]}</dd></div>
+            <div><dt>{t.trips.place}</dt><dd style={{ whiteSpace: "pre-line" }}>{l.place[locale]}</dd></div>
             {l.cancel && <div><dt>{FIN2[locale].rule}</dt><dd title={FIN2[locale].ruleText[l.cancel]}>{FIN2[locale].ruleName[l.cancel]}</dd></div>}
             {l.difficulty && <div><dt>{FIN2[locale].difficulty}</dt><dd>{FIN2[locale].diff[l.difficulty]}</dd></div>}
             {l.roomType && <div><dt>{FIN2[locale].roomType}</dt><dd>{l.roomType}{l.rooms ? ` · ${l.rooms}` : ""}</dd></div>}

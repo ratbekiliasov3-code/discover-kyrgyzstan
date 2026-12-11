@@ -187,7 +187,7 @@ function AdminPanel() {
                     <div className="adm-review-top">
                       <div>
                         <h3>{title(m)}</h3>
-                        <p className="mute">{t.cats[m.cat]} · {m.place} · {money(m.price, locale)} {t.units[m.unit]}</p>
+                        <p className="mute">{t.cats[m.cat]} · {m.place}{m.region === "other" && m.regionName ? `, ${m.regionName}` : ""} · {money(m.price, locale)} {t.units[m.unit]}</p>
                       </div>
                     </div>
                     {photos.length > 0 && <Gallery photos={photos} alt={title(m)} />}

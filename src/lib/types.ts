@@ -6,7 +6,7 @@ export type LList = Record<Locale, string[]>;
 
 export type Category = "tour" | "stay" | "guide" | "transfer" | "exp" | "rent";
 export type RentKind = "car" | "gear";
-export type Region = "issyk-kul" | "naryn" | "jalal-abad" | "chuy";
+export type Region = "issyk-kul" | "naryn" | "jalal-abad" | "chuy" | "other";
 export type Unit = "per_person" | "per_night" | "per_day" | "per_car" | "per_hour" | "per_group";
 /** "verified": a partner offer the admin has approved. The other three belong to the sample offers. */
 export type Verification = "id" | "biz" | "docs" | "verified";
@@ -40,6 +40,7 @@ export interface Listing {
   title: LStr;
   place: LStr;
   region: Region;
+  regionName?: string; // the partner's own region, when region is "other"
   price: number; // USD
   unit: Unit;
   days?: number;
@@ -159,6 +160,7 @@ export interface ListingDraft {
   titleEn: string;
   titleRu: string;
   region: Region;
+  regionName?: string;
   place: string;
   descEn: string;
   descRu: string;

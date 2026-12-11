@@ -76,7 +76,7 @@ export function toListing(p: PartnerListing): Listing {
   const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
   const same = (x: string[]) => ({ en: x, ru: x, ky: x });
   return deep<Listing>({
-    id: p.id, cat: p.cat, region: p.region, price: p.price, unit: p.unit, rating: 0, reviews: 0,
+    id: p.id, cat: p.cat, region: p.region, ...(p.region === "other" && p.regionName?.trim() && { regionName: p.regionName.trim() }), price: p.price, unit: p.unit, rating: 0, reviews: 0,
     // an offer goes live only after the admin approves it (the database enforces this), so it carries the check mark
     v: p.status === "live" ? ["verified"] : [],
     title: tr("title", both(p.titleEn, p.titleRu)), place: both(p.place, p.place), desc: tr("desc", both(p.descEn, p.descRu)),

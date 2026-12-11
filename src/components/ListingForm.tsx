@@ -17,7 +17,7 @@ import { askAi, useAiEnabled } from "@/lib/ai";
 import type { CancelRule, Category, Difficulty, ListingDraft, Region, Unit } from "@/lib/types";
 
 const CATS: Category[] = ["tour", "stay", "guide", "transfer", "exp", "rent"];
-const REGS: Region[] = ["issyk-kul", "naryn", "jalal-abad", "chuy"];
+const REGS: Region[] = ["issyk-kul", "naryn", "jalal-abad", "chuy", "other"];
 const UNITS: Unit[] = ["per_person", "per_night", "per_day", "per_car", "per_hour", "per_group"];
 const LANGS = ["EN", "RU", "KG", "DE", "FR", "ZH", "AR", "UZ"];
 const DEFAULT_UNIT: Record<Category, Unit> = { tour: "per_person", stay: "per_night", guide: "per_day", transfer: "per_car", exp: "per_person", rent: "per_day" };
@@ -94,6 +94,7 @@ export function ListingForm() {
       if (!d.titleEn.trim()) e.titleEn = f.required;
       if (!d.titleRu.trim()) e.titleRu = f.required;
       if (!d.place.trim()) e.place = f.required;
+      if (d.region === "other" && !d.regionName?.trim()) e.regionName = f.required;
     }
     if (s === 1) {
       if (!d.descEn.trim()) e.descEn = f.required;
@@ -187,7 +188,7 @@ export function ListingForm() {
     );
   }
 
-  const input = (k: "titleEn" | "titleRu" | "place", label: string, hint?: string, ph?: string) => (
+  const input = (k: "titleEn" | "titleRu", label: string, hint?: string, ph?: string) => (
     <label className="in" data-err={!!showErr(k)}>
       <span>{label}</span>
       <input value={d[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} aria-invalid={!!showErr(k)} />
@@ -247,8 +248,14 @@ export function ListingForm() {
             {input("titleRu", f.titleRu)}
             <div className="row2">
               <label className="in"><span>{f.region}</span>
-                <select value={d.region} onChange={(e) => set("region", e.target.value as Region)}>{REGS.map((r) => <option key={r} value={r}>{t.regions[r]}</option>)}</select></label>
-              {input("place", f.place, undefined, f.placePh)}
+                <select value={d.region} onChange={(e) => set("region", e.target.value as Region)}>{REGS.map((r) => <option key={r} value={r}>{t.regions[r]}</option>)}</select>
+                {d.region === "other" && <input value={d.regionName ?? ""} placeholder={f.region} aria-label={t.regions.other} onChange={(e) => set("regionName", e.target.value)} aria-invalid={!!showErr("regionName")} />}
+                {d.region === "other" && showErr("regionName") && <span className="err">{showErr("regionName")}</span>}</label>
+              <label className="in" data-err={!!showErr("place")}>
+                <span>{f.place}</span>
+                <textarea rows={2} style={{ minHeight: 76 }} value={d.place} placeholder={f.placePh} onChange={(e) => set("place", e.target.value)} aria-invalid={!!showErr("place")} />
+                {showErr("place") && <span className="err">{showErr("place")}</span>}
+              </label>
             </div>
           </>}
 
@@ -367,7 +374,7 @@ export function ListingForm() {
               <dt>{f.category}</dt><dd>{t.cats[d.cat]}</dd>
               <dt>{f.titleEn}</dt><dd>{d.titleEn}</dd>
               <dt>{f.titleRu}</dt><dd>{d.titleRu}</dd>
-              <dt>{f.place}</dt><dd>{d.place}, {t.regionShort[d.region]}</dd>
+              <dt>{f.place}</dt><dd style={{ whiteSpace: "pre-line" }}>{d.place}, {(d.region === "other" && d.regionName) || t.regionShort[d.region]}</dd>
               <dt>{f.price}</dt><dd>{money(d.price, locale)} {t.units[d.unit]} · {f.capacity}: {d.capacity}</dd>
               <dt>{f.season}</dt><dd>{d.season.length === 12 ? f.allYear : d.season.map((m) => t.months[m]).join(", ")}</dd>
               <dt>{f.languages}</dt><dd>{d.languages.join(", ") || "—"}</dd>

@@ -37,7 +37,7 @@ export function OfferBody({ l }: { l: Listing }) {
     <div className="wrap">
       <p className="crumb"><Link href={href(locale, "/explore")}>{t.nav.explore}</Link> › {t.cats[l.cat]}</p>
       <h1 className="page-h" style={{ marginTop: 8 }}>{l.title[locale]}</h1>
-      <p className="mute">{t.extra.fresh} · {l.place[locale]}, {t.regionShort[l.region]}</p>
+      <p className="mute">{t.extra.fresh} · {l.place[locale]}, {l.regionName ?? t.regionShort[l.region]}</p>
       <Share title={l.title[locale]} />
       <div className="det">
         <div>
@@ -45,7 +45,7 @@ export function OfferBody({ l }: { l: Listing }) {
           <dl className="quick">
             <div><dt>{t.listing.season}</dt><dd>{seasonText(l, t.months, t.common.allYear)}</dd></div>
             <div><dt>{t.listing.languages}</dt><dd>{l.lang}</dd></div>
-            <div><dt>{t.trips.place}</dt><dd>{l.place[locale]}</dd></div>
+            <div><dt>{t.trips.place}</dt><dd style={{ whiteSpace: "pre-line" }}>{l.place[locale]}</dd></div>
             {l.cancel && <div><dt>{FIN2[locale].rule}</dt><dd title={FIN2[locale].ruleText[l.cancel]}>{FIN2[locale].ruleName[l.cancel]}</dd></div>}
             {l.difficulty && <div><dt>{FIN2[locale].difficulty}</dt><dd>{FIN2[locale].diff[l.difficulty]}</dd></div>}
             {l.roomType && <div><dt>{FIN2[locale].roomType}</dt><dd>{l.roomType}{l.rooms ? ` · ${l.rooms}` : ""}</dd></div>}

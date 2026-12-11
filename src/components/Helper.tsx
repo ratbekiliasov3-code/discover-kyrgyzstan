@@ -166,7 +166,7 @@ export function Helper() {
         return msg([a.unknown], undefined, [exploreGo, formGo]);
       case "route":
         if (l?.itin) return msg([a.routeL], l.itin[locale].map((d, i) => `${fill(t.listing.day, { n: i + 1 })}. ${d}`), placeGo);
-        if (l) return msg([fill(a.routeNone, { place: l.place[locale], region: t.regions[l.region] }), ...(p ? [fill(a.roadP, { road: p.facts.road[locale] })] : [])], undefined, placeGo);
+        if (l) return msg([fill(a.routeNone, { place: l.place[locale], region: l.regionName ?? t.regions[l.region] }), ...(p ? [fill(a.roadP, { road: p.facts.road[locale] })] : [])], undefined, placeGo);
         if (p) return msg([fill(a.roadP, { road: p.facts.road[locale] })], undefined, [{ label: h.go.planner, to: href(locale, "/planner") }]);
         return msg([a.routeG], undefined, [{ label: h.go.planner, to: href(locale, "/planner") }]);
       case "road": {
@@ -184,7 +184,7 @@ export function Helper() {
       case "stay": {
         const all = LISTINGS.filter((x) => x.cat === "stay" || (x.cat === "tour" && x.stayIncl));
         const region = l?.region ?? p?.region;
-        const near = region ? all.filter((x) => x.region === region) : [];
+        const near = region && region !== "other" ? all.filter((x) => x.region === region) : [];
         const yurt = /юрт|yurt|боз үй/i.test(raw) || p?.slug === "song-kul";
         const pool = near.length ? near : all;
         const yurts = pool.filter((x) => x.tags.includes("nomad") || x.sc.it === "yurt" || x.sc.it === "yurts");

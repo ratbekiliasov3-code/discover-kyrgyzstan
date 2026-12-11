@@ -24,7 +24,7 @@ const base = () => ({
 /** The only offers and prices the assistant may use. */
 const catalog = (locale: Locale) =>
   JSON.stringify(LISTINGS.map((l) => ({
-    id: l.id, category: l.cat, title: l.title[locale], place: l.place[locale], region: l.region,
+    id: l.id, category: l.cat, title: l.title[locale], place: l.place[locale], region: l.regionName ?? l.region,
     priceUsd: l.price, unit: l.unit, days: l.days, months: l.season.map((m) => m + 1), nightsIncluded: l.stayIncl,
   })));
 

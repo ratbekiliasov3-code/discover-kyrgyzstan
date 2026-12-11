@@ -1226,3 +1226,6 @@ html,body{overscroll-behavior-x:none}
   .tabs.more{gap:10px}
   .tabs.more .filt{position:sticky;inset-inline-end:0;z-index:1;flex:none;background:var(--bg)}
 }
+
+.in textarea{font-family:inherit}
+.row2:has(textarea){align-items:start}

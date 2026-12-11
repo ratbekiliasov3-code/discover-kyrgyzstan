@@ -7,7 +7,7 @@ export interface PlanItem { name: string; cost: number; id?: string; kind: strin
 export interface PlanDay { place: string; items: PlanItem[] }
 
 const STAY: Partial<Record<Region, string>> = { "issyk-kul": "tamga-yurt-camp", chuy: "bishkek-hotel" };
-const CAR: Record<Region, number> = { "issyk-kul": 95, naryn: 90, "jalal-abad": 140, chuy: 95 };
+const CAR: Record<Region, number> = { "issyk-kul": 95, naryn: 90, "jalal-abad": 140, chuy: 95, other: 0 };
 const ORDER: Region[] = ["naryn", "issyk-kul", "jalal-abad", "chuy"];
 const get = (id: string) => LISTINGS.find((l) => l.id === id)!;
 
@@ -42,7 +42,7 @@ export function buildPlan(D: number, tags: Interest[], N: number, locale: Locale
     if (id) { const s = get(id); add(day, { name: s.title[locale], cost: s.price * rooms, id, stay: true, kind: roomsTxt(rooms) }); }
     else add(day, { name: reg === "naryn" ? t.planner.homestayNaryn : t.planner.homestayJA, cost: (reg === "naryn" ? 25 : 22) * rooms, stay: true, kind: t.planner.k.stay });
   };
-  const placeOf: Record<Region, string> = { "issyk-kul": t.regionShort["issyk-kul"], naryn: t.regionShort.naryn, "jalal-abad": get("arslanbob-walnut").place[locale], chuy: get("bishkek-hotel").place[locale] };
+  const placeOf: Record<Region, string> = { "issyk-kul": t.regionShort["issyk-kul"], naryn: t.regionShort.naryn, "jalal-abad": get("arslanbob-walnut").place[locale], chuy: get("bishkek-hotel").place[locale], other: "" };
 
   const air = get("airport-transfer"), bishkek = placeOf.chuy;
   const d0: PlanDay = { place: bishkek, items: [] };
@@ -54,7 +54,7 @@ export function buildPlan(D: number, tags: Interest[], N: number, locale: Locale
   let cur: Region = "chuy";
   const last = D - 1;
   const pool = [...LISTINGS, ...live]
-    .filter((x) => (x.cat === "tour" || x.cat === "exp") && x.id !== "family-dinner" && (!tags.length || x.tags.some((g) => tags.includes(g))))
+    .filter((x) => x.region !== "other" && (x.cat === "tour" || x.cat === "exp") && x.id !== "family-dinner" && (!tags.length || x.tags.some((g) => tags.includes(g))))
     .sort((a, b) => ORDER.indexOf(a.region) - ORDER.indexOf(b.region) || Number(b.cat === "tour") - Number(a.cat === "tour") || b.rating - a.rating);
 
   for (const x of pool) {
