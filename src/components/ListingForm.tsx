@@ -248,8 +248,10 @@ export function ListingForm() {
             {input("titleRu", f.titleRu)}
             <div className="row2">
               <label className="in"><span>{f.region}</span>
-                <select value={d.region} onChange={(e) => set("region", e.target.value as Region)}>{REGS.map((r) => <option key={r} value={r}>{t.regions[r]}</option>)}</select>
-                {d.region === "other" && <input value={d.regionName ?? ""} placeholder={f.region} aria-label={t.regions.other} onChange={(e) => set("regionName", e.target.value)} aria-invalid={!!showErr("regionName")} />}
+                <select value={d.region} onChange={(e) => setD((p) => ({ ...p, region: e.target.value as Region, regionName: e.target.value === "other" ? p.regionName : undefined }))}>{REGS.map((r) => <option key={r} value={r}>{t.regions[r]}</option>)}</select>
+                <input value={d.regionName ?? ""} aria-label={t.regions.other} aria-invalid={!!showErr("regionName")}
+                  placeholder={{ en: "Or type your own region", ru: "Или напишите свой регион", ky: "Же өз аймагыңызды жазыңыз", ar: "أو اكتب منطقتك", zh: "或填写其他地区" }[locale]}
+                  onChange={(e) => setD((p) => ({ ...p, region: "other", regionName: e.target.value }))} />
                 {d.region === "other" && showErr("regionName") && <span className="err">{showErr("regionName")}</span>}</label>
               <label className="in" data-err={!!showErr("place")}>
                 <span>{f.place}</span>
