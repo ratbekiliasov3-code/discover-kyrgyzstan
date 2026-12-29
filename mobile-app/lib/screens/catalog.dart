@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../app.dart';
-import '../config.dart';
 import '../icons.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -64,9 +63,9 @@ class _CatalogState extends State<CatalogScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
                   child: Row(children: [
-                    const Wordmark(),
+                    Text('discover·kyrgyzstan', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     const _LangMenu(),
                     const AccountButton(),
@@ -75,39 +74,17 @@ class _CatalogState extends State<CatalogScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: _Banner(),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: Text(app.t('home.h1'), style: tt.headlineMedium),
                 ),
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 28, 20, 12),
-                  child: Text(app.t('home.whereToGo'), style: tt.titleLarge),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 176,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    children: [
-                      for (final r in _tiles)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: _RegionTile(r, region == r, app.offers.where((o) => o.region == r).length, () => setState(() => region = region == r ? 'all' : r)),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                   child: TextField(
                     onChanged: (v) => setState(() => q = v),
                     textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(hintText: app.t('explore.searchPh'), prefixIcon: const Padding(padding: EdgeInsets.all(14), child: LineIcon('search', size: 20, color: C.mute))),
+                    decoration: InputDecoration(hintText: app.t('explore.searchPh'), prefixIcon: const Icon(Icons.search, size: 20, color: C.mute)),
                   ),
                 ),
               ),
@@ -131,7 +108,7 @@ class _CatalogState extends State<CatalogScreen> {
                     const Spacer(),
                     TextButton.icon(
                       onPressed: openFilters,
-                      icon: LineIcon('filters', size: 18, color: filtered ? C.lake : C.ink),
+                      icon: Icon(Icons.tune, size: 18, color: filtered ? C.lake : C.ink),
                       label: Text(app.t('explore.filters'), style: tt.labelLarge?.copyWith(fontSize: 14, color: filtered ? C.lake : C.ink)),
                     ),
                   ]),
@@ -180,7 +157,7 @@ class _Chip extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Row(children: [
-            ...[LineIcon(cat, size: 16, color: on ? Colors.white : C.mute), const SizedBox(width: 6)],
+            if (cat != 'all') ...[Icon(catIcons[cat], size: 16, color: on ? Colors.white : C.mute), const SizedBox(width: 6)],
             Text(cat == 'all' ? app.t('explore.all') : app.t('cats.$cat'),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14, color: on ? Colors.white : C.ink)),
           ]),
@@ -202,20 +179,19 @@ class OfferCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             child: Stack(children: [
-            AspectRatio(aspectRatio: 4 / 3, child: o.photos.isEmpty ? Container(color: C.surface, child: Center(child: LineIcon(o.cat, size: 40, color: C.mute))) : Photo(o.photos.first)),
-            Positioned(left: 12, bottom: 12, child: _Pill(app.regionLabel(o))),
-            Positioned(right: 10, top: 10, child: HeartButton(o.id)),
+              AspectRatio(aspectRatio: 4 / 3, child: o.photos.isEmpty ? Container(color: C.surface, child: Icon(catIcons[o.cat], size: 40, color: C.mute)) : Photo(o.photos.first)),
+              Positioned(right: 10, top: 10, child: HeartButton(o.id)),
             ]),
           ),
           const SizedBox(height: 12),
-          Text('${app.t('cats.${o.cat}')} · ${tr(o.place, app.lang)}', style: tt.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+          Text('${app.t('cats.${o.cat}')} · ${tr(o.place, app.lang)}', style: tt.bodyMedium),
           const SizedBox(height: 4),
           Text(tr(o.title, app.lang), style: tt.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 8),
           Row(children: [
-            Text('${from ? '${app.t('explore.up', {'n': ''}).trim()} ' : ''}${app.money(o.lowest)}', style: tt.titleLarge?.copyWith(fontSize: 20, fontFeatures: const [FontFeature.tabularFigures()])),
+            Text('${from ? '${app.t('explore.up', {'n': ''}).trim()} ' : ''}${app.money(o.lowest)}', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(width: 6),
             Text(app.t('units.${o.unit}'), style: tt.bodyMedium),
             const Spacer(),
@@ -243,7 +219,7 @@ class _LangMenu extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: Row(children: [
             Text(app.lang.toUpperCase(), style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 14)),
-            const LineIcon('chevron', size: 16, color: C.mute),
+            const Icon(Icons.expand_more, size: 18, color: C.mute),
           ]),
         ),
       );
@@ -303,101 +279,6 @@ class _FiltersState extends State<_Filters> {
       ),
     );
   }
-}
-
-const _tiles = ['issyk-kul', 'naryn', 'jalal-abad', 'chuy'];
-const _tilePhoto = {'issyk-kul': 'issyk-kul', 'naryn': 'song-kul', 'jalal-abad': 'arslanbob', 'chuy': 'ala-archa'};
-
-/// Logo as on the site: the name with a green dot.
-class Wordmark extends StatelessWidget {
-  const Wordmark({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final st = Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.3);
-    return Text.rich(TextSpan(style: st, children: [
-      const TextSpan(text: 'discover'),
-      TextSpan(text: '\u2022', style: st?.copyWith(color: C.lake)),
-      const TextSpan(text: 'kyrgyzstan'),
-    ]));
-  }
-}
-
-/// The one bright moment of the first screen: the lake, with the promise written on a calm part of the photo.
-class _Banner extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: SizedBox(
-        height: 232,
-        child: Stack(fit: StackFit.expand, children: [
-          const Photo('$siteUrl/photos/ala-kul.jpg'),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00081412), Color(0x33081412), Color(0xCC081412)], stops: [0.2, 0.55, 1]),
-            ),
-          ),
-          Positioned(
-            left: 20, right: 20, bottom: 20,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(app.t('home.h1'), style: tt.headlineSmall?.copyWith(color: Colors.white, fontSize: 24)),
-              const SizedBox(height: 6),
-              Text(app.t('home.sub'), style: tt.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: .86))),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _RegionTile extends StatelessWidget {
-  const _RegionTile(this.region, this.on, this.count, this.onTap);
-  final String region;
-  final bool on;
-  final int count;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 132,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: on ? C.lake : Colors.transparent, width: 2)),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(on ? 18 : 20),
-          child: Stack(fit: StackFit.expand, children: [
-            Photo('$siteUrl/photos/${_tilePhoto[region]}.jpg'),
-            const DecoratedBox(
-              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00081412), Color(0xCC081412)], stops: [0.35, 1])),
-            ),
-            Positioned(
-              left: 12, right: 12, bottom: 12,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(app.t('regionShort.$region'), style: tt.titleSmall?.copyWith(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600), maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
-                Text('$count ${app.plural(count, 'offer')}', style: tt.bodySmall?.copyWith(color: Colors.white.withValues(alpha: .8)), maxLines: 1),
-              ]),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .94), borderRadius: BorderRadius.circular(12)),
-        child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: C.ink)),
-      );
 }
 
 /// Round heart on a photo: keeps an offer in the Saved tab.
