@@ -6,9 +6,10 @@ import { Modal } from "./Modal";
 import { formatDate, href, listingPath, money, plural } from "@/i18n";
 import { FIN2 } from "@/i18n/final";
 import { daysLeft, refundPercent } from "@/lib/refund";
-import { cancelBooking, createReview, getBookings, getListing, getReviews } from "@/lib/api";
+import { payBooking, cancelBooking, createReview, getBookings, getListing, getReviews } from "@/lib/api";
 import { getRoute } from "@/lib/routes";
 import { CART } from "@/i18n/cart";
+import { PAY, checkCard } from "@/i18n/pay";
 import type { Booking } from "@/lib/types";
 
 export function Bookings() {
@@ -21,6 +22,10 @@ export function Bookings() {
   const [rating, setRating] = useState(5);
   const [text, setText] = useState("");
   const [tried, setTried] = useState(false);
+  const [paying, setPaying] = useState<Booking | null>(null);
+  const [card, setCard] = useState({ number: "", expiry: "", cvc: "", holder: "" });
+  const [cardErr, setCardErr] = useState<"bad" | "declined" | null>(null);
+  const [paid, setPaid] = useState(false);
 
   const load = useCallback(async () => {
     setList(await getBookings(user?.email));
@@ -31,6 +36,17 @@ export function Bookings() {
   const closeCancel = useCallback(() => setCancelling(null), []);
   const closeReview = useCallback(() => setReviewing(null), []);
   const openReview = (b: Booking) => { setRating(5); setText(""); setTried(false); setReviewing(b); };
+
+  const openPay = (b: Booking) => { setCard({ number: "", expiry: "", cvc: "", holder: user?.name ?? "" }); setCardErr(null); setPaid(false); setPaying(b); };
+  const closePay = useCallback(() => { setPaying(null); setPaid(false); }, []);
+  const submitPay = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = checkCard(card.number, card.expiry, card.cvc, card.holder);
+    if (r !== "ok") { setCardErr(r); return; }
+    try { await payBooking(paying!.code, card.number.replace(/\s/g, "").slice(-4)); setPaid(true); load(); } catch { setCardErr("declined"); }
+  };
+  const fmtNumber = (v: string) => v.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim();
+  const fmtExpiry = (v: string) => { const d = v.replace(/\D/g, "").slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d; };
 
   const confirmCancel = async () => {
     await cancelBooking(cancelling!.code);
@@ -96,6 +112,7 @@ export function Bookings() {
               </div>
               <div className="trip-end">
                 <b>{money(b.total, locale)}</b>
+                {state === "confirmed" && b.pay !== "paid" && <button className="btn sm" onClick={() => openPay(b)}>{PAY[locale].pay}</button>}
                 {(state === "sent" || state === "confirmed") && <button className="btn ghost sm" onClick={() => setCancelling(b)}>{s.cancel}</button>}
                 {state === "done" && (reviewed.has(b.code) ? <span className="mute">{s.reviewed}</span>
                   : <button className="btn sm" onClick={() => openReview(b)}>{s.review}</button>)}
@@ -105,6 +122,38 @@ export function Bookings() {
           );
         })}
       </div>
+
+      <Modal open={!!paying} onClose={closePay} labelledBy="pq">
+        {paid ? (
+          <div className="ok-box">
+            <div className="ok"><svg width="28" height="28" viewBox="0 0 20 20" fill="var(--ok)"><path d="M8 14.2 3.8 10l1.4-1.4L8 11.4l6.8-6.8 1.4 1.4z" /></svg></div>
+            <h2 id="pq" style={{ fontSize: 22 }}>{PAY[locale].done}</h2>
+            <p className="mute">{PAY[locale].doneP}</p>
+            <button className="btn" style={{ width: "100%", marginTop: 12 }} onClick={closePay}>{PAY[locale].close}</button>
+          </div>
+        ) : (
+          <form onSubmit={submitPay} className="mform" noValidate>
+            <h2 id="pq" style={{ fontSize: 22 }}>{PAY[locale].title}</h2>
+            <p className="mute" style={{ margin: 0 }}>{paying && getListing(paying.listingId)?.title[locale]} · <b>{paying && money(paying.total, locale)}</b></p>
+            <p className="proto">{PAY[locale].demo}</p>
+            <label className="in"><span>{PAY[locale].number}</span>
+              <input inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" value={card.number} onChange={(e) => { setCard({ ...card, number: fmtNumber(e.target.value) }); setCardErr(null); }} /></label>
+            <div className="mrow" style={{ gap: 12 }}>
+              <label className="in" style={{ flex: 1 }}><span>{PAY[locale].expiry}</span>
+                <input inputMode="numeric" autoComplete="cc-exp" placeholder="MM / YY" value={card.expiry} onChange={(e) => { setCard({ ...card, expiry: fmtExpiry(e.target.value) }); setCardErr(null); }} /></label>
+              <label className="in" style={{ flex: 1 }}><span>{PAY[locale].cvc}</span>
+                <input inputMode="numeric" autoComplete="cc-csc" placeholder="123" maxLength={4} value={card.cvc} onChange={(e) => { setCard({ ...card, cvc: e.target.value.replace(/\D/g, "") }); setCardErr(null); }} /></label>
+            </div>
+            <label className="in"><span>{PAY[locale].holder}</span>
+              <input autoComplete="cc-name" value={card.holder} onChange={(e) => { setCard({ ...card, holder: e.target.value }); setCardErr(null); }} /></label>
+            {cardErr && <p className="warn" role="alert">{cardErr === "bad" ? PAY[locale].bad : PAY[locale].declined}</p>}
+            <div className="mrow">
+              <button type="button" className="btn ghost" onClick={() => { setCard({ ...card, number: "4242 4242 4242 4242", expiry: "12 / 34", cvc: "123", holder: card.holder || "Test Traveller" }); setCardErr(null); }}>{PAY[locale].test}</button>
+              <button className="btn">{PAY[locale].submit} {paying && money(paying.total, locale)}</button>
+            </div>
+          </form>
+        )}
+      </Modal>
 
       <Modal open={!!cancelling} onClose={closeCancel} labelledBy="cq">
         <h2 id="cq" style={{ fontSize: 22 }}>{s.cancelQ}</h2>

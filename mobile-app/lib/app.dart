@@ -115,7 +115,7 @@ class AppState extends ChangeNotifier {
 
   /// The signed-in traveller's own bookings (the database lets everyone read only their own).
   Future<List<Map>> myBookings() async {
-    final rows = await sb.from('bookings').select('code,listing_id,date,days,travellers,total,created_at').order('created_at', ascending: false);
+    final rows = await sb.from('bookings').select('code,listing_id,date,days,travellers,total,status,pay,created_at').order('created_at', ascending: false);
     return List<Map>.from(rows as List);
   }
 

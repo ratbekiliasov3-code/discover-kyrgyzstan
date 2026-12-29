@@ -772,3 +772,13 @@ export async function getReviewsFor(ids: string[]): Promise<Review[]> {
   const { data } = await sb.from("reviews").select("code,listing_id,name,rating,text,created_at").in("listing_id", ids).eq("hidden", false);
   return (data ?? []).map((r) => ({ code: r.code, listingId: r.listing_id, name: r.name ?? "—", rating: r.rating, text: r.text, createdAt: r.created_at }));
 }
+
+/** The traveller pays a confirmed booking by card. Demo: nothing is charged, only the last 4 digits are kept. */
+export async function payBooking(code: string, last4: string): Promise<void> {
+  const sb = supabase();
+  if (sb) { const { error } = await sb.rpc("pay_booking_demo", { p_code: code, p_last4: last4 }); if (error) throw new Error("pay"); track("payment_paid", {}); return; }
+  const hit = storage.get<Booking[]>("dk-bookings", []).find((b) => b.code === code && b.status === "confirmed" && b.pay !== "paid");
+  if (!hit) throw new Error("pay");
+  storage.set("dk-bookings", storage.get<Booking[]>("dk-bookings", []).map((b) => (b.code === code ? { ...b, pay: "paid" as const } : b)));
+  notify(hit, "paid"); track("payment_paid", { listing: hit.listingId, value: hit.total });
+}

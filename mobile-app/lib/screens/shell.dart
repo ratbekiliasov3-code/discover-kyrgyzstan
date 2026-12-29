@@ -6,6 +6,7 @@ import '../theme.dart';
 import 'account.dart';
 import 'auth.dart';
 import 'catalog.dart';
+import 'pay.dart';
 
 /// The three tabs at the bottom, as on the website's phone layout.
 class Shell extends StatefulWidget {
@@ -154,7 +155,7 @@ class _TripsState extends State<TripsScreen> {
               if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator(color: C.lake)));
               final list = snap.data ?? const <Map>[];
               if (list.isEmpty) return Padding(padding: const EdgeInsets.only(top: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(app.t('trips.emptyH'), style: tt.titleMedium), const SizedBox(height: 4), Text(app.t('trips.emptyP'), style: tt.bodyMedium)]));
-              return Column(children: [for (final b in list) _Trip(b)]);
+              return Column(children: [for (final b in list) _Trip(b, () => setState(() => rows = app.myBookings()))]);
             },
           ),
       ]),
@@ -163,14 +164,17 @@ class _TripsState extends State<TripsScreen> {
 }
 
 class _Trip extends StatelessWidget {
-  const _Trip(this.b);
+  const _Trip(this.b, this.onPaid);
   final Map b;
+  final VoidCallback onPaid;
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final matches = app.offers.where((o) => o.id == b['listing_id']);
     final o = matches.isEmpty ? null : matches.first;
     final d = DateTime.tryParse('${b['date']}');
+    final confirmed = b['status'] == 'confirmed';
+    final paid = b['pay'] == 'paid';
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -184,7 +188,24 @@ class _Trip extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 12),
-        Text(app.money((b['total'] as num?) ?? 0), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(app.money((b['total'] as num?) ?? 0), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          if (confirmed) ...[
+            const SizedBox(height: 4),
+            Text(paid ? ps('paid') : ps('await'), style: tt.labelSmall?.copyWith(color: paid ? C.lake : const Color(0xFF8A5A00), fontWeight: FontWeight.w600)),
+          ],
+          if (confirmed && !paid) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 16)),
+              onPressed: () async {
+                final ok = await showPay(context, b, o == null ? '${b['code'] ?? ''}' : tr(o.title, app.lang));
+                if (ok == true) onPaid();
+              },
+              child: Text(ps('pay')),
+            ),
+          ],
+        ]),
       ]),
     );
   }
