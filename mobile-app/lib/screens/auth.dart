@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../app.dart';
+import '../icons.dart';
 import '../theme.dart';
 
 /// Opens the sign-in sheet. True when the person ends up signed in.
@@ -13,29 +14,56 @@ Future<bool> showAuth(BuildContext context) async {
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (_) => const _AuthSheet(),
   );
+  if (ok == true && context.mounted) {
+    final u = app.user;
+    final name = (u?.userMetadata?['name'] ?? '').toString().trim();
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      backgroundColor: C.ink,
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 3),
+      content: Row(children: [
+        const Icon(Icons.check_circle, color: Colors.white, size: 20),
+        const SizedBox(width: 10),
+        Expanded(child: Text(name.isNotEmpty ? '$name \u00b7 ${u?.email ?? ''}' : (u?.email ?? ''), style: const TextStyle(color: Colors.white), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ]),
+    ));
+  }
   return ok ?? false;
 }
 
 class AccountButton extends StatelessWidget {
   const AccountButton({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (context, _) => _button(context));
+
+  Widget _button(BuildContext context) {
     final u = app.user;
+    final tt = Theme.of(context).textTheme;
     if (u == null) {
-      return IconButton(onPressed: () => showAuth(context), icon: const Icon(Icons.person_outline, color: C.ink), tooltip: app.t('nav.login'));
+      return IconButton(onPressed: () => showAuth(context), icon: const LineIcon('user', size: 22), tooltip: app.t('nav.login'));
     }
-    final initial = ((u.userMetadata?['name'] ?? u.email ?? '?').toString().trim().isEmpty ? '?' : (u.userMetadata?['name'] ?? u.email ?? '?').toString().trim()[0]).toUpperCase();
+    final name = (u.userMetadata?['name'] ?? '').toString().trim();
+    final who = name.isNotEmpty ? name : (u.email ?? '?');
+    final initial = who.characters.first.toUpperCase();
     return PopupMenuButton<String>(
       color: C.bg,
+      offset: const Offset(0, 48),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       onSelected: (_) => app.sb.auth.signOut(),
       itemBuilder: (_) => [
-        PopupMenuItem(enabled: false, child: Text(u.email ?? '', style: Theme.of(context).textTheme.bodyMedium)),
+        PopupMenuItem(
+          enabled: false,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (name.isNotEmpty) Text(name, style: tt.titleSmall),
+            Text(u.email ?? '', style: tt.bodyMedium),
+          ]),
+        ),
+        const PopupMenuDivider(),
         PopupMenuItem(value: 'out', child: Text(app.t('nav.logout'))),
       ],
       child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: CircleAvatar(radius: 16, backgroundColor: C.lake, child: Text(initial, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500))),
+        padding: const EdgeInsets.all(6),
+        child: CircleAvatar(radius: 18, backgroundColor: C.lake, child: Text(initial, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600))),
       ),
     );
   }

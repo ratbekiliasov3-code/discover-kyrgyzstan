@@ -94,7 +94,9 @@ class _TripsState extends State<TripsScreen> {
   String? forUser;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: app, builder: (context, _) => _body(context));
+
+  Widget _body(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final u = app.user;
     if (u?.id != forUser) {

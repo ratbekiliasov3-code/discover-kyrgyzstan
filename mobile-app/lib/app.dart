@@ -130,8 +130,8 @@ class AppState extends ChangeNotifier {
     offers = samples;
     ready = true;
     notifyListeners();
-    await loadLive();
     sb.auth.onAuthStateChange.listen((_) => notifyListeners());
+    await loadLive();
   }
 
   /// Offers published by partners. A failed request leaves the sample offers in place.
