@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../icons.dart';
 import '../theme.dart';
+import 'account.dart';
 import 'auth.dart';
 import 'catalog.dart';
 
@@ -19,14 +20,14 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    Widget item(int i, String icon, String label) {
+    Widget item(int i, Widget Function(bool on) icon, String label) {
       final on = tab == i;
       return Expanded(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => tab = i),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            LineIcon(icon, size: 24, color: on ? C.lake : C.mute),
+            icon(on),
             const SizedBox(height: 4),
             Text(label, style: tt.labelSmall?.copyWith(color: on ? C.lake : C.mute, fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
           ]),
@@ -36,20 +37,46 @@ class _ShellState extends State<Shell> {
 
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(index: tab, children: const [CatalogScreen(), SavedScreen(), TripsScreen()]),
+      body: IndexedStack(index: tab, children: const [CatalogScreen(), SavedScreen(), TripsScreen(), AccountScreen()]),
       bottomNavigationBar: ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: DecoratedBox(
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .7), border: const Border(top: BorderSide(color: Color(0x1A0E1A18)))),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .38), border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .5)))),
             child: SafeArea(
               top: false,
               child: SizedBox(
                 height: 64,
                 child: Row(children: [
-                  item(0, 'all', app.t('nav.explore')),
-                  item(1, 'heart', app.t('nav.saved')),
-                  item(2, 'trips', app.t('nav.tripsShort')),
+                  item(0, (on) => LineIcon('all', size: 24, color: on ? C.lake : C.mute), app.t('nav.explore')),
+                  item(1, (on) => LineIcon('heart', size: 24, color: on ? C.lake : C.mute), app.t('nav.saved')),
+                  item(2, (on) => LineIcon('trips', size: 24, color: on ? C.lake : C.mute), app.t('nav.tripsShort')),
+                  Expanded(
+                    child: ListenableBuilder(
+                      listenable: app,
+                      builder: (context, _) {
+                        final u = app.user;
+                        final name = (u?.userMetadata?['name'] ?? '').toString().trim();
+                        final on = tab == 3;
+                        final who = name.isNotEmpty ? name : (u?.email ?? '');
+                        return GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => tab = 3),
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            u == null
+                                ? LineIcon('user', size: 24, color: on ? C.lake : C.mute)
+                                : Container(
+                                    width: 26, height: 26,
+                                    decoration: BoxDecoration(color: C.lake, shape: BoxShape.circle, border: Border.all(color: on ? C.ink : Colors.transparent, width: 1.5)),
+                                    child: Center(child: Text(who.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
+                                  ),
+                            const SizedBox(height: 4),
+                            Text(u == null ? app.t('nav.login') : profileLabel(), style: tt.labelSmall?.copyWith(color: on ? C.lake : C.mute, fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
+                          ]),
+                        );
+                      },
+                    ),
+                  ),
                 ]),
               ),
             ),

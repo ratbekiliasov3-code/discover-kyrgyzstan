@@ -1,9 +1,9 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../app.dart';
 import '../icons.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'auth.dart';
 import 'offer.dart';
 
 const _cats = ['tour', 'stay', 'guide', 'transfer', 'exp', 'rent'];
@@ -64,7 +64,6 @@ class _CatalogState extends State<CatalogScreen> {
                     Text('discover·kyrgyzstan', style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     const _LangMenu(),
-                    const AccountButton(),
                   ]),
                 ),
               ),
@@ -84,16 +83,20 @@ class _CatalogState extends State<CatalogScreen> {
                   ),
                 ),
               ),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 64,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                    children: [
-                      for (final c in ['all', ..._cats]) Padding(padding: const EdgeInsets.only(right: 8), child: _Chip(c, cat == c, () => setState(() => cat = c))),
-                    ],
-                  ),
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _PinnedChips(
+                  Row(children: [
+                    Expanded(
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                        children: [
+                          for (final c in ['all', ..._cats]) Padding(padding: const EdgeInsets.only(right: 8), child: _Chip(c, cat == c, () => setState(() => cat = c))),
+                        ],
+                      ),
+                    ),
+                  ]),
                 ),
               ),
               SliverToBoxAdapter(
@@ -296,4 +299,29 @@ class HeartButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The category row stays at the top while the list scrolls, so nobody has to go back up to change it.
+class _PinnedChips extends SliverPersistentHeaderDelegate {
+  _PinnedChips(this.child);
+  final Widget child;
+  @override
+  double get minExtent => 64;
+  @override
+  double get maxExtent => 64;
+  @override
+  bool shouldRebuild(covariant _PinnedChips old) => true;
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: overlapsContent ? .78 : 1),
+              border: Border(bottom: BorderSide(color: overlapsContent ? const Color(0x1A0E1A18) : Colors.transparent)),
+            ),
+            child: child,
+          ),
+        ),
+      );
 }

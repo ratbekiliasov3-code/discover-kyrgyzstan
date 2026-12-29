@@ -56,13 +56,13 @@ class AccountButton extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .72),
+                  color: Colors.white.withValues(alpha: .45),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white.withValues(alpha: .6)),
+                  border: Border.all(color: Colors.white.withValues(alpha: .55)),
                   boxShadow: const [BoxShadow(color: Color(0x1F0E1A18), blurRadius: 24, offset: Offset(0, 8))],
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
