@@ -1229,3 +1229,34 @@ html,body{overscroll-behavior-x:none}
 
 .in textarea{font-family:inherit}
 .row2:has(textarea){align-items:start}
+
+/* ---- home banners: one height and the same text position on every slide; three photos are not hidden under the text ---- */
+.bn-i,.bn-valley.bn-i{height:360px;min-height:0}
+.bn-trio{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.bn-trio img{min-width:0;min-height:0}
+.bn-valley .bn-t,.bn-plan .bn-t,.bn-biz .bn-t{position:absolute;inset:0;max-width:100%;justify-content:flex-end;padding:24px}
+.bn-valley::after{background:linear-gradient(180deg,rgba(8,20,18,.1) 0%,rgba(8,20,18,.7) 45%,rgba(8,20,18,.9) 100%)}
+@media (min-width:761px){
+  .bn-i,.bn-valley.bn-i{height:clamp(280px,26vw,360px)}
+  .bn-valley .bn-t,.bn-plan .bn-t,.bn-biz .bn-t{max-width:min(34em,62%);justify-content:center;padding:32px 32px 32px 88px}
+  .bn-valley::after{background:linear-gradient(90deg,rgba(8,20,18,.82) 0%,rgba(8,20,18,.62) 38%,rgba(8,20,18,0) 72%)}
+}
+@media (min-width:761px) and (max-width:1099px){
+  .bn-trio{grid-template-columns:minmax(0,1fr)}
+  .bn-trio img:not(:first-child){display:none}
+  .bn-plan::after,.bn-biz::after{background:linear-gradient(90deg,rgba(8,20,18,.82) 0%,rgba(8,20,18,.62) 38%,rgba(8,20,18,0) 72%)}
+}
+@media (min-width:1100px){
+  .bn-trio{left:44%}
+  .bn-plan::after,.bn-biz::after{content:none}
+  .bn-plan .bn-t,.bn-biz .bn-t{max-width:44%}
+}
+/* header on a tablet: the region list goes (the filters have it), the search gets its own row */
+@media (min-width:761px) and (max-width:1023px){
+  .hd{flex-wrap:wrap;min-height:0;padding-block:12px;gap:10px}
+  .regw{display:none}
+  .hsearch{order:3;flex-basis:100%}
+  .hd-end{margin-left:auto}
+}
+/* region tiles: "4 offers" stays on one line */
+.dest-i .dn{white-space:nowrap}

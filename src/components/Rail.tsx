@@ -31,15 +31,12 @@ export function Rail({ className, label, children, auto }: { className: string; 
     return () => { el.removeEventListener("scroll", upd); window.removeEventListener("resize", upd); };
   }, [auto]);
 
-  // One unhurried turn to the next slide, while its photos slowly settle from a slight zoom.
+  // One unhurried turn to the next slide (the photos keep one size: no zoom).
   const glide = useRef<gsap.core.Tween | null>(null);
   const stop = (el: HTMLElement) => { glide.current?.kill(); el.style.scrollSnapType = ""; };
   const turn = (el: HTMLElement, every: number) => {
     stop(el);
     const next = Math.round(el.scrollLeft / step(el)) + 1;
-    const slides = [el.children[next], next === el.children.length - 1 ? el.children[0] : null];
-    const photos = slides.flatMap((s) => (s ? Array.from(s.querySelectorAll("img")) : []));
-    if (photos.length) gsap.fromTo(photos, { scale: 1.08 }, { scale: 1, duration: every / 1000 + 1, ease: "sine.out", overwrite: true });
     // Snapping would pull against every frame of the glide.
     el.style.scrollSnapType = "none";
     const at = { x: el.scrollLeft };
