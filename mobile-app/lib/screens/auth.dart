@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../app.dart';
@@ -46,20 +47,42 @@ class AccountButton extends StatelessWidget {
     final who = name.isNotEmpty ? name : (u.email ?? '?');
     final initial = who.characters.first.toUpperCase();
     return PopupMenuButton<String>(
-      color: C.bg,
+      color: Colors.transparent,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      padding: EdgeInsets.zero,
       offset: const Offset(0, 48),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       onSelected: (_) => app.sb.auth.signOut(),
       itemBuilder: (_) => [
-        PopupMenuItem(
-          enabled: false,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (name.isNotEmpty) Text(name, style: tt.titleSmall),
-            Text(u.email ?? '', style: tt.bodyMedium),
-          ]),
+        PopupMenuItem<String>(
+          value: 'out',
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .72),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.white.withValues(alpha: .6)),
+                  boxShadow: const [BoxShadow(color: Color(0x1F0E1A18), blurRadius: 24, offset: Offset(0, 8))],
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  if (name.isNotEmpty) Text(name, style: tt.titleSmall),
+                  Text(u.email ?? '', style: tt.bodyMedium),
+                  const SizedBox(height: 10),
+                  const Divider(height: 1, color: Color(0x240E1A18)),
+                  const SizedBox(height: 10),
+                  Text(app.t('nav.logout'), style: tt.titleSmall?.copyWith(color: C.red)),
+                ]),
+              ),
+            ),
+          ),
         ),
-        const PopupMenuDivider(),
-        PopupMenuItem(value: 'out', child: Text(app.t('nav.logout'))),
       ],
       child: Padding(
         padding: const EdgeInsets.all(6),

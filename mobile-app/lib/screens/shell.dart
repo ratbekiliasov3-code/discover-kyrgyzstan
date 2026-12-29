@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../app.dart';
 import '../icons.dart';
@@ -34,18 +35,24 @@ class _ShellState extends State<Shell> {
     }
 
     return Scaffold(
+      extendBody: true,
       body: IndexedStack(index: tab, children: const [CatalogScreen(), SavedScreen(), TripsScreen()]),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(color: C.bg, border: Border(top: BorderSide(color: C.line))),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(children: [
-              item(0, 'all', app.t('nav.explore')),
-              item(1, 'heart', app.t('nav.saved')),
-              item(2, 'trips', app.t('nav.tripsShort')),
-            ]),
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .7), border: const Border(top: BorderSide(color: Color(0x1A0E1A18)))),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 64,
+                child: Row(children: [
+                  item(0, 'all', app.t('nav.explore')),
+                  item(1, 'heart', app.t('nav.saved')),
+                  item(2, 'trips', app.t('nav.tripsShort')),
+                ]),
+              ),
+            ),
           ),
         ),
       ),
@@ -63,7 +70,7 @@ class SavedScreen extends StatelessWidget {
     final items = app.offers.where((o) => app.isSaved(o.id)).toList();
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+      child: ListView(padding: const EdgeInsets.only(bottom: 112), children: [
         Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 16), child: Text(app.t('nav.saved'), style: tt.headlineMedium)),
         if (items.isEmpty)
           Padding(
@@ -105,7 +112,7 @@ class _TripsState extends State<TripsScreen> {
     }
     return SafeArea(
       bottom: false,
-      child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 32), children: [
+      child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 112), children: [
         Text(app.t('trips.title'), style: tt.headlineMedium),
         const SizedBox(height: 16),
         if (u == null) ...[

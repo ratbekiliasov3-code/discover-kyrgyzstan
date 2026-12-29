@@ -131,7 +131,7 @@ class _CatalogState extends State<CatalogScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 24),
                   itemBuilder: (_, i) => OfferCard(items[i]),
                 ),
-              const SliverToBoxAdapter(child: SizedBox(height: 40)),
+              const SliverToBoxAdapter(child: SizedBox(height: 120)),
             ],
           ),
         ),
