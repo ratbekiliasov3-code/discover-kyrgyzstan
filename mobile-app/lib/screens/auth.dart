@@ -4,17 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../app.dart';
 import '../icons.dart';
 import '../theme.dart';
+import '../widgets.dart';
 
 /// Opens the sign-in sheet. True when the person ends up signed in.
 Future<bool> showAuth(BuildContext context) async {
-  final ok = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: C.bg,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-    builder: (_) => const _AuthSheet(),
-  );
+  final ok = await showGlassSheet<bool>(context, (_) => const _AuthSheet());
   if (ok == true && context.mounted) {
     final u = app.user;
     final name = (u?.userMetadata?['name'] ?? '').toString().trim();

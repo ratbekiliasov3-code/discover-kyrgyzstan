@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'theme.dart';
@@ -66,3 +67,31 @@ class Stepper2 extends StatelessWidget {
     ]);
   }
 }
+
+/// A bottom sheet made of frosted glass: the page shows through it, blurred.
+Future<T?> showGlassSheet<T>(BuildContext context, WidgetBuilder builder, {bool useSafeArea = false}) => showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: useSafeArea,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      barrierColor: const Color(0x590E1A18),
+      builder: (ctx) => ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .76),
+              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .7))),
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(height: 10),
+              Container(width: 36, height: 4, decoration: BoxDecoration(color: const Color(0x4D0E1A18), borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 14),
+              Flexible(child: builder(ctx)),
+            ]),
+          ),
+        ),
+      ),
+    );

@@ -4,15 +4,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'auth.dart';
 
-Future<void> showBooking(BuildContext context, Offer o) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: C.bg,
-      showDragHandle: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => _Booking(o),
-    );
+Future<void> showBooking(BuildContext context, Offer o) => showGlassSheet(context, (_) => _Booking(o), useSafeArea: true);
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 String _iso(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';

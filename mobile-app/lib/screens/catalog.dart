@@ -36,13 +36,9 @@ class _CatalogState extends State<CatalogScreen> {
 
   bool get filtered => region != 'all' || maxPrice < 400 || sort != 'rec';
 
-  void openFilters() => showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: C.bg,
-        showDragHandle: true,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-        builder: (_) => _Filters(
+  void openFilters() => showGlassSheet(
+        context,
+        (_) => _Filters(
           region: region, maxPrice: maxPrice, sort: sort,
           onApply: (r, m, s) => setState(() { region = r; maxPrice = m; sort = s; }),
         ),
