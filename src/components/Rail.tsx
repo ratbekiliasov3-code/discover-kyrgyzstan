@@ -22,8 +22,8 @@ export function Rail({ className, label, children, auto }: { className: string; 
     if (!el) return;
     const upd = () => {
       // The copy is fully in view: show the real first slide in its place.
-      if (auto && el.scrollLeft >= step(el) * (el.children.length - 1) - 2) jump(el, 0);
-      setCan(auto ? { l: true, r: true } : { l: el.scrollLeft > 8, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 8 });
+      if (auto && Math.abs(el.scrollLeft) >= Math.abs(step(el)) * (el.children.length - 1) - 2) jump(el, 0);
+      setCan(auto ? { l: true, r: true } : { l: Math.abs(el.scrollLeft) > 8, r: Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 8 });
     };
     upd();
     el.addEventListener("scroll", upd, { passive: true });
@@ -58,9 +58,10 @@ export function Rail({ className, label, children, auto }: { className: string; 
     const el = ref.current;
     if (!el) return;
     stop(el);
-    if (!auto) { el.scrollBy({ left: d * Math.max(280, el.clientWidth * 0.7), behavior: "smooth" }); return; }
+    const dir = getComputedStyle(el).direction === "rtl" ? -1 : 1; // right to left: the row starts at the right and scrolls with negative numbers
+    if (!auto) { el.scrollBy({ left: dir * d * Math.max(280, el.clientWidth * 0.7), behavior: "smooth" }); return; }
     // Back from the first slide goes to the last real one (the copy sits after it).
-    if (d < 0 && el.scrollLeft < 8) { el.scrollTo({ left: step(el) * (el.children.length - 2), behavior: "smooth" }); return; }
+    if (d < 0 && Math.abs(el.scrollLeft) < 8) { el.scrollTo({ left: step(el) * (el.children.length - 2), behavior: "smooth" }); return; }
     el.scrollBy({ left: d * step(el), behavior: "smooth" });
   };
   return (
