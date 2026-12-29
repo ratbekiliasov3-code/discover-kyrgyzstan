@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'config.dart';
-import 'screens/catalog.dart';
+import 'screens/shell.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -21,7 +21,8 @@ class DiscoverApp extends StatelessWidget {
           title: 'Discover Kyrgyzstan',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          home: app.ready ? const CatalogScreen() : const Scaffold(body: SizedBox.shrink()),
+          builder: (_, child) => ColoredBox(color: C.surface, child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: child))),
+          home: app.ready ? const Shell() : const Scaffold(body: SizedBox.shrink()),
         ),
       );
 }

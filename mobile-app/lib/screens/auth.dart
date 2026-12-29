@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 import '../app.dart';
+import '../icons.dart';
 import '../theme.dart';
 
 /// Opens the sign-in sheet. True when the person ends up signed in.
@@ -22,7 +23,7 @@ class AccountButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final u = app.user;
     if (u == null) {
-      return IconButton(onPressed: () => showAuth(context), icon: const Icon(Icons.person_outline, color: C.ink), tooltip: app.t('nav.login'));
+      return IconButton(onPressed: () => showAuth(context), icon: const LineIcon('user', size: 22), tooltip: app.t('nav.login'));
     }
     final initial = ((u.userMetadata?['name'] ?? u.email ?? '?').toString().trim().isEmpty ? '?' : (u.userMetadata?['name'] ?? u.email ?? '?').toString().trim()[0]).toUpperCase();
     return PopupMenuButton<String>(

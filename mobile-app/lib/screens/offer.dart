@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../app.dart';
+import '../icons.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'booking.dart';
@@ -42,7 +43,7 @@ class _OfferScreenState extends State<OfferScreen> {
             SizedBox(
               height: 340,
               child: o.photos.isEmpty
-                  ? Container(color: C.surface, child: Center(child: Icon(catIcons[o.cat], size: 48, color: C.mute)))
+                  ? Container(color: C.surface, child: Center(child: LineIcon(o.cat, size: 48, color: C.mute)))
                   : PageView.builder(itemCount: o.photos.length, onPageChanged: (i) => setState(() => page = i), itemBuilder: (_, i) => Photo(o.photos[i])),
             ),
             if (o.photos.length > 1)

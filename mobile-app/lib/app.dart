@@ -105,6 +105,19 @@ class AppState extends ChangeNotifier {
   Map<String, Map> dicts = {};
   bool ready = false;
   bool liveFailed = false;
+  final Set<String> saved = {};
+
+  bool isSaved(String id) => saved.contains(id);
+  void toggleSaved(String id) {
+    if (!saved.remove(id)) saved.add(id);
+    notifyListeners();
+  }
+
+  /// The signed-in traveller's own bookings (the database lets everyone read only their own).
+  Future<List<Map>> myBookings() async {
+    final rows = await sb.from('bookings').select('code,listing_id,date,days,travellers,total,created_at').order('created_at', ascending: false);
+    return List<Map>.from(rows as List);
+  }
 
   SupabaseClient get sb => Supabase.instance.client;
   User? get user => sb.auth.currentUser;
