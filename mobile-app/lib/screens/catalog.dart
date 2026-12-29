@@ -18,6 +18,51 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogState extends State<CatalogScreen> {
   String q = '', cat = 'all', region = 'all', sort = 'rec';
   double maxPrice = 400;
+  final scroll = ScrollController();
+  final chipsKey = GlobalKey();
+  final stuck = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    scroll.addListener(_watchChips);
+  }
+
+  @override
+  void dispose() {
+    scroll.dispose();
+    stuck.dispose();
+    super.dispose();
+  }
+
+  /// The category row leaves the page at the top: from then on a glass copy of it stays over the list.
+  void _watchChips() {
+    _checkChips();
+    // The row is laid out after the scroll event, so look again once the frame is done.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _checkChips();
+    });
+  }
+
+  void _checkChips() {
+    final box = chipsKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) {
+      // The in-page row is far above the screen and not built any more.
+      stuck.value = scroll.hasClients && scroll.offset > 0;
+      return;
+    }
+    final top = box.localToGlobal(Offset.zero).dy;
+    final inset = MediaQuery.of(context).padding.top;
+    stuck.value = top < inset - 0.5;
+  }
+
+  Widget chipsRow() => ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        children: [
+          for (final c in ['all', ..._cats]) Padding(padding: const EdgeInsets.only(right: 8), child: _Chip(c, cat == c, () => setState(() => cat = c))),
+        ],
+      );
 
   List<Offer> get results {
     final words = q.trim().toLowerCase();
@@ -51,10 +96,12 @@ class _CatalogState extends State<CatalogScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
+        child: Stack(children: [
+        RefreshIndicator(
           color: C.lake,
           onRefresh: app.loadLive,
           child: CustomScrollView(
+            controller: scroll,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
               SliverToBoxAdapter(
@@ -83,22 +130,7 @@ class _CatalogState extends State<CatalogScreen> {
                   ),
                 ),
               ),
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _PinnedChips(
-                  Row(children: [
-                    Expanded(
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                        children: [
-                          for (final c in ['all', ..._cats]) Padding(padding: const EdgeInsets.only(right: 8), child: _Chip(c, cat == c, () => setState(() => cat = c))),
-                        ],
-                      ),
-                    ),
-                  ]),
-                ),
-              ),
+              SliverToBoxAdapter(child: SizedBox(key: chipsKey, height: 64, child: chipsRow())),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
@@ -134,6 +166,25 @@ class _CatalogState extends State<CatalogScreen> {
             ],
           ),
         ),
+        Positioned(
+          top: 0, left: 0, right: 0,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: stuck,
+            builder: (_, on, _) => on
+                ? ClipRect(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: Container(
+                        height: 64,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .16), border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: .5)))),
+                        child: chipsRow(),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+        ]),
       ),
     );
   }
@@ -299,29 +350,4 @@ class HeartButton extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The category row stays at the top while the list scrolls, so nobody has to go back up to change it.
-class _PinnedChips extends SliverPersistentHeaderDelegate {
-  _PinnedChips(this.child);
-  final Widget child;
-  @override
-  double get minExtent => 64;
-  @override
-  double get maxExtent => 64;
-  @override
-  bool shouldRebuild(covariant _PinnedChips old) => true;
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: overlapsContent ? .78 : 1),
-              border: Border(bottom: BorderSide(color: overlapsContent ? const Color(0x1A0E1A18) : Colors.transparent)),
-            ),
-            child: child,
-          ),
-        ),
-      );
 }

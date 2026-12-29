@@ -75,15 +75,15 @@ Future<T?> showGlassSheet<T>(BuildContext context, WidgetBuilder builder, {bool 
       useSafeArea: useSafeArea,
       backgroundColor: Colors.transparent,
       elevation: 0,
-      barrierColor: const Color(0x590E1A18),
+      barrierColor: const Color(0x330E1A18),
       builder: (ctx) => ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .76),
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .7))),
+              color: Colors.white.withValues(alpha: .46),
+              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .55))),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const SizedBox(height: 10),

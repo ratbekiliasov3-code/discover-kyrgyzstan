@@ -29,7 +29,7 @@ class _ShellState extends State<Shell> {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             icon(on),
             const SizedBox(height: 4),
-            Text(label, style: tt.labelSmall?.copyWith(color: on ? C.lake : C.mute, fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
+            Text(label, style: tt.labelSmall?.copyWith(color: on ? C.lake : const Color(0xFF2E3B39), fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
           ]),
         ),
       );
@@ -40,38 +40,39 @@ class _ShellState extends State<Shell> {
       body: IndexedStack(index: tab, children: const [CatalogScreen(), SavedScreen(), TripsScreen(), AccountScreen()]),
       bottomNavigationBar: ClipRect(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
           child: DecoratedBox(
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .38), border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .5)))),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .5)))),
             child: SafeArea(
               top: false,
               child: SizedBox(
                 height: 64,
                 child: Row(children: [
-                  item(0, (on) => LineIcon('all', size: 24, color: on ? C.lake : C.mute), app.t('nav.explore')),
-                  item(1, (on) => LineIcon('heart', size: 24, color: on ? C.lake : C.mute), app.t('nav.saved')),
-                  item(2, (on) => LineIcon('trips', size: 24, color: on ? C.lake : C.mute), app.t('nav.tripsShort')),
+                  item(0, (on) => LineIcon('all', size: 24, color: on ? C.lake : const Color(0xFF2E3B39)), app.t('nav.explore')),
+                  item(1, (on) => LineIcon('heart', size: 24, color: on ? C.lake : const Color(0xFF2E3B39)), app.t('nav.saved')),
+                  item(2, (on) => LineIcon('trips', size: 24, color: on ? C.lake : const Color(0xFF2E3B39)), app.t('nav.tripsShort')),
                   Expanded(
                     child: ListenableBuilder(
                       listenable: app,
                       builder: (context, _) {
                         final u = app.user;
                         final name = (u?.userMetadata?['name'] ?? '').toString().trim();
-                        final on = tab == 3;
+                        final on = tab == 3 && u != null;
                         final who = name.isNotEmpty ? name : (u?.email ?? '');
                         return GestureDetector(
                           behavior: HitTestBehavior.opaque,
-                          onTap: () => setState(() => tab = 3),
+                          // A guest gets the half-page sign-in sheet over the screen they are on; a signed-in person gets the profile.
+                          onTap: () => u == null ? showAuth(context) : setState(() => tab = 3),
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             u == null
-                                ? LineIcon('user', size: 24, color: on ? C.lake : C.mute)
+                                ? LineIcon('user', size: 24, color: on ? C.lake : const Color(0xFF2E3B39))
                                 : Container(
                                     width: 26, height: 26,
                                     decoration: BoxDecoration(color: C.lake, shape: BoxShape.circle, border: Border.all(color: on ? C.ink : Colors.transparent, width: 1.5)),
                                     child: Center(child: Text(who.characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600))),
                                   ),
                             const SizedBox(height: 4),
-                            Text(u == null ? app.t('nav.login') : profileLabel(), style: tt.labelSmall?.copyWith(color: on ? C.lake : C.mute, fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
+                            Text(u == null ? app.t('nav.login') : profileLabel(), style: tt.labelSmall?.copyWith(color: on ? C.lake : const Color(0xFF2E3B39), fontWeight: on ? FontWeight.w600 : FontWeight.w500)),
                           ]),
                         );
                       },
