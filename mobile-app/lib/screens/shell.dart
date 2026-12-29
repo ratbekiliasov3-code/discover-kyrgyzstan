@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../icons.dart';
 import '../theme.dart';
+import 'auth.dart';
 import 'catalog.dart';
 
 /// The three tabs at the bottom, as on the website's phone layout.
@@ -33,7 +34,7 @@ class _ShellState extends State<Shell> {
     }
 
     return Scaffold(
-      body: IndexedStack(index: tab, children: const [CatalogScreen(), SavedScreen()]),
+      body: IndexedStack(index: tab, children: const [CatalogScreen(), SavedScreen(), TripsScreen()]),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(color: C.bg, border: Border(top: BorderSide(color: C.line))),
         child: SafeArea(
@@ -43,6 +44,7 @@ class _ShellState extends State<Shell> {
             child: Row(children: [
               item(0, 'all', app.t('nav.explore')),
               item(1, 'heart', app.t('nav.saved')),
+              item(2, 'trips', app.t('nav.tripsShort')),
             ]),
           ),
         ),
@@ -76,6 +78,76 @@ class SavedScreen extends StatelessWidget {
           )
         else
           for (final o in items) Padding(padding: const EdgeInsets.only(bottom: 24), child: OfferCard(o)),
+      ]),
+    );
+  }
+}
+
+class TripsScreen extends StatefulWidget {
+  const TripsScreen({super.key});
+  @override
+  State<TripsScreen> createState() => _TripsState();
+}
+
+class _TripsState extends State<TripsScreen> {
+  Future<List<Map>>? rows;
+  String? forUser;
+
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final u = app.user;
+    if (u?.id != forUser) {
+      forUser = u?.id;
+      rows = u == null ? null : app.myBookings();
+    }
+    return SafeArea(
+      bottom: false,
+      child: ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 32), children: [
+        Text(app.t('trips.title'), style: tt.headlineMedium),
+        const SizedBox(height: 16),
+        if (u == null) ...[
+          Text(app.t('auth.loginSub'), style: tt.bodyMedium),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: () => showAuth(context), child: Text(app.t('nav.login'))),
+        ] else
+          FutureBuilder<List<Map>>(
+            future: rows,
+            builder: (_, snap) {
+              if (snap.connectionState != ConnectionState.done) return const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator(color: C.lake)));
+              final list = snap.data ?? const <Map>[];
+              if (list.isEmpty) return Padding(padding: const EdgeInsets.only(top: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(app.t('trips.emptyH'), style: tt.titleMedium), const SizedBox(height: 4), Text(app.t('trips.emptyP'), style: tt.bodyMedium)]));
+              return Column(children: [for (final b in list) _Trip(b)]);
+            },
+          ),
+      ]),
+    );
+  }
+}
+
+class _Trip extends StatelessWidget {
+  const _Trip(this.b);
+  final Map b;
+  @override
+  Widget build(BuildContext context) {
+    final tt = Theme.of(context).textTheme;
+    final matches = app.offers.where((o) => o.id == b['listing_id']);
+    final o = matches.isEmpty ? null : matches.first;
+    final d = DateTime.tryParse('${b['date']}');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(border: Border.all(color: C.line), borderRadius: BorderRadius.circular(16)),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(o == null ? '${b['code'] ?? ''}' : tr(o.title, app.lang), style: tt.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text('${d == null ? b['date'] : app.date(d)} \u00b7 ${b['code'] ?? ''}', style: tt.bodyMedium),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        Text(app.money((b['total'] as num?) ?? 0), style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       ]),
     );
   }
