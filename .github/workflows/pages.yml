@@ -35,6 +35,21 @@ jobs:
           # Public values (the same ones every visitor's browser receives). Never put the service_role key here.
           NEXT_PUBLIC_SUPABASE_URL: https://trftzpajeomuiqsqbajy.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_Zlu4MerBMrUAjL8gqr7qSA_8tuZG1kp
+      # The mobile app (Flutter) is built for the web too and lives at /app/. If this part fails the site is still published without it.
+      - uses: subosito/flutter-action@v2
+        continue-on-error: true
+        with:
+          channel: stable
+          cache: true
+      - name: Build the app
+        continue-on-error: true
+        working-directory: mobile-app
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /discover-kyrgyzstan/app/ --pwa-strategy=none
+      - name: Add the app to the site
+        if: hashFiles('mobile-app/build/web/index.html') != ''
+        run: mkdir -p out/app && cp -R mobile-app/build/web/. out/app/
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
