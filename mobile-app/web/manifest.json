@@ -1,6 +1,6 @@
 {
-    "name": "discover_kyrgyzstan",
-    "short_name": "discover_kyrgyzstan",
+    "name": "Discover Kyrgyzstan",
+    "short_name": "Discover KG",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
